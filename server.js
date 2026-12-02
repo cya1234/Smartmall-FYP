@@ -25,9 +25,7 @@ import {
 } from './lib/survey.js';
 import { scoreOutfit, aestheticStatus } from './lib/aesthetic.js';
 import { runTryOn, tryOnStatus } from './lib/tryon.js';
-import { buildBlindBox, detectScenario, SCENARIOS } from './lib/blindbox.js';
 import { runPriceAgent, PLATFORMS } from './lib/priceAgent.js';
-import { draftListing, publishListing, getListings, buyListing, consignableItems, ecoSummary, conditionOptions } from './lib/resale.js';
 import { createPoll, getPolls, getPoll, simulateVotes, castVote, GROUPS, socialImpact } from './lib/social.js';
 import { getMemoryContext, getInsights, getWardrobeCoverage } from './lib/memory.js';
 import { predictReturnRisk, predictCartRisk } from './lib/returnPredict.js';
@@ -241,7 +239,7 @@ async function handleApi(req, res, pathname) {
   if (parts[1] === 'assistant' && method === 'POST') {
     const body = JSON.parse((await readBody(req)) || '{}');
     if (!body.query || typeof body.query !== 'string') return sendJson(res, 400, { error: 'query required' });
-    const answer = await runAssistant(body.query, body.lang || 'zh');
+    const answer = await runAssistant(body.query, body.lang || 'zh', Array.isArray(body.history) ? body.history.slice(-8) : []);
     recordSearch({
       kind: 'assistant',
       query: body.query,
@@ -370,28 +368,6 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, result.error ? 404 : 200, result);
   }
 
-  // ---- Feature 1: AI scenario blind box ----------------------------------
-  if (parts[1] === 'blindbox') {
-    if (parts[2] === 'scenarios') {
-      return sendJson(res, 200, {
-        scenarios: Object.values(SCENARIOS).map((s) => ({
-          id: s.id, emoji: s.emoji, label: s.label, label_zh: s.label_zh, blurb: s.blurb, blurb_zh: s.blurb_zh,
-        })),
-      });
-    }
-    if (method === 'POST') {
-      const body = JSON.parse((await readBody(req)) || '{}');
-      const result = buildBlindBox({
-        query: body.query || '',
-        scenarioId: body.scenarioId || null,
-        budget: body.budget != null ? Number(body.budget) : null,
-        lang: body.lang || 'zh',
-        useWardrobe: body.useWardrobe !== false,
-      });
-      return sendJson(res, 200, result);
-    }
-  }
-
   // ---- Feature 2: cross-platform price agent ------------------------------
   if (parts[1] === 'price-agent') {
     if (parts[2] === 'platforms') return sendJson(res, 200, { platforms: PLATFORMS });
@@ -399,38 +375,6 @@ async function handleApi(req, res, pathname) {
       const body = JSON.parse((await readBody(req)) || '{}');
       return sendJson(res, 200, runPriceAgent({ productIds: body.productIds || [], lang: body.lang || 'zh' }));
     }
-  }
-
-  // ---- Feature 3: second-hand consignment ---------------------------------
-  if (parts[1] === 'resale') {
-    if (parts[2] === 'consignable') return sendJson(res, 200, { items: consignableItems(), conditions: conditionOptions() });
-    if (parts[2] === 'meta') return sendJson(res, 200, { conditions: conditionOptions(), eco: ecoSummary() });
-    if (parts[2] === 'draft' && method === 'POST') {
-      const body = JSON.parse((await readBody(req)) || '{}');
-      const draft = draftListing({
-        productId: body.productId, condition: body.condition || 'good',
-        monthsOwned: body.monthsOwned != null ? Number(body.monthsOwned) : 6,
-        wears: body.wears != null ? Number(body.wears) : null,
-        note: body.note || '', lang: body.lang || 'zh',
-      });
-      return draft ? sendJson(res, 200, draft) : sendJson(res, 404, { error: 'product not found' });
-    }
-    if (parts[2] && parts[3] === 'buy' && method === 'POST') {
-      const l = buyListing(parts[2]);
-      return l ? sendJson(res, 200, l) : sendJson(res, 404, { error: 'listing not available' });
-    }
-    if (method === 'POST') {
-      const body = JSON.parse((await readBody(req)) || '{}');
-      const l = publishListing({
-        productId: body.productId, condition: body.condition || 'good',
-        monthsOwned: body.monthsOwned != null ? Number(body.monthsOwned) : 6,
-        wears: body.wears != null ? Number(body.wears) : null,
-        note: body.note || '', price: body.price != null ? Number(body.price) : null,
-        lang: body.lang || 'zh',
-      });
-      return l ? sendJson(res, 200, l) : sendJson(res, 404, { error: 'product not found' });
-    }
-    return sendJson(res, 200, { listings: getListings(), eco: ecoSummary() });
   }
 
   // ---- Feature 4: private try-on voting -----------------------------------

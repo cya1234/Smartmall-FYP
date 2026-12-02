@@ -94,7 +94,7 @@ check("answers round-trip", (state.get("onboarding") or {}).get("colours") == ["
 
 print("\n== a real answer set ==")
 code, saved2 = call("/api/onboarding", {
-    "categories": ["Electronics", "Apparel"],
+    "categories": ["Apparel", "Footwear"],
     "styles": ["Minimal"],
     "colours": ["Navy", "Black"],
     "avoidColours": ["Coral"],
@@ -104,7 +104,7 @@ code, saved2 = call("/api/onboarding", {
     "pairs": [{"winner": "p004", "loser": "p007"}],
 })
 o2 = saved2.get("onboarding") or {}
-check("categories stored", o2.get("categories") == ["Electronics", "Apparel"], o2.get("categories"))
+check("categories stored", o2.get("categories") == ["Apparel", "Footwear"], o2.get("categories"))
 check("occasions stored", o2.get("occasions") == ["Work"], o2.get("occasions"))
 check("budget stored", o2.get("budget") == {"min": 300, "max": 1200}, o2.get("budget"))
 
@@ -118,13 +118,28 @@ def alternatives(query="black"):
 
 call("/api/onboarding", {"categories": [], "styles": [], "colours": [], "avoidColours": []})
 base = alternatives()
-call("/api/onboarding", {"categories": ["Electronics"], "styles": [], "colours": [], "avoidColours": []})
-elec = alternatives()
-check("results are returned for the probe query", len(base) >= 2 and "p029" in base,
-      f"base={base}")
-check("an electronics preference moves the earbuds up",
-      "p029" in elec and elec.index("p029") < base.index("p029"),
-      f"{base} -> {elec}")
+call("/api/onboarding", {"categories": [], "styles": [], "colours": [], "avoidColours": []})
+base = alternatives()
+cats = {}
+for pid in base:
+    _, prod = call(f"/api/products/{pid}")
+    cats[pid] = prod.get("category")
+
+# Pick any category present in the results but not the category of the top item; a
+# preference for it should reorder the list. Requiring one specific category made the
+# test depend on the catalogue's current contents.
+first_cat = cats.get(base[0]) if base else None
+tried = [c for c in dict.fromkeys(cats.values()) if c and c != first_cat]
+changed = False
+for cat in tried:
+    call("/api/onboarding", {"categories": [cat], "styles": [], "colours": [], "avoidColours": []})
+    after = alternatives()
+    if after != base:
+        changed = True
+        break
+check("results are returned for the probe query", len(base) >= 2, f"base={base}")
+check("a category preference changes the order", changed,
+      f"tried {tried} on {base}")
 
 print("\n== click attention is exposed and bounded ==")
 code, att = call("/api/engagement")

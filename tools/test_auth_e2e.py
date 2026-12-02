@@ -90,7 +90,7 @@ check("users.json does not contain the password", "correct-horse-1" not in raw)
 check("users.json stores a salt and a hash", '"salt"' in raw and '"hash"' in raw)
 
 print("\n== two accounts do not share state ==")
-call("/api/onboarding", {"categories": ["Electronics"], "styles": ["Minimal"]}, cookie=cookie_a)
+call("/api/onboarding", {"categories": ["Apparel"], "styles": ["Minimal"]}, cookie=cookie_a)
 call("/api/assistant", {"query": "alice secret query", "lang": "zh"}, cookie=cookie_a)
 
 code, r, sc = call("/api/auth/register", {"email": email_b, "password": "correct-horse-2", "name": "Bob"})
@@ -103,7 +103,7 @@ a_cats = (a_on.get("onboarding") or {}).get("categories") or []
 # A second account has no answers at all, which is null, not an empty list.
 b_cats = (b_on.get("onboarding") or {}).get("categories") or []
 check("onboarding does not leak across accounts",
-      a_cats == ["Electronics"] and b_cats == [],
+      a_cats == ["Apparel"] and b_cats == [],
       f"a={a_cats} b={b_cats}")
 
 _, a_hist, _ = call("/api/history", cookie=cookie_a)

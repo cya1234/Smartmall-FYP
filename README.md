@@ -10,14 +10,12 @@ Open the site and every AI capability is reachable from the top navigation.
 
 | # | Module | What it does | Code |
 |---|---|---|---|
-| 1 | **造型盒** — Scenario blind box | Give a budget + scenario ("預算 2000，下個月去北海道滑雪"). The AI assembles a *complete* kit in necessity order, trimmed to the budget, with a styling reason per item and three price tiers. | `lib/blindbox.js` · `public/js/views/blindbox.js` |
 | 2 | **情境購物助手** — Contextual assistant | LLM+RAG-style parse → retrieve → bundle → explain. | `lib/assistant.js` · `views/assistant.js` |
 | 3 | **多模態視覺搜尋** — Visual search | **Marqo-FashionSigLIP + FAISS**, with Chinese queries normalised to English fashion terms first. A photo and/or text modifier is encoded and fused into one unified query embedding, then matched by cosine similarity. Evaluated on a 94-query bilingual set: **Recall@5 97.9 %** (from 84.0 % on the previous backbone). Falls back to a colour heuristic if the service is offline. Reached from the camera icon in the header search bar. | `ai-service/visual_search_service.py` · `lib/visualSearch.js` |
 | 4 | **價格趨勢預測** — Price forecasting | **Real Meta Prophet**, with the HK/Greater-China sale calendar as explicit holiday regressors. Returns a 30-day forecast with an 80% interval, a Buy Now / Wait advisory and a holdout comparison against two baselines. Falls back to a linear trend if the service is offline. | `ai-service/forecast_service.py` · `lib/forecast.js` |
 | 5 | **門市現貨與導航** — O2O store pickup | 8 real Hong Kong districts with MTR exits and trading hours. Shows cross-store stock when an item is sold out online, same-day pickup, and one-tap Google Maps directions. | `lib/stores.js` · `views/stores.js` |
 | 6 | **虛擬試穿** — Virtual try-on | Diffusion-style garment synthesis onto your photo (simulated). | `lib/tryon.js` · `views/tryon.js` |
 | 7 | **跨平台比價與議價** — Price agent | Scans 7 marketplaces, auto-claims coupons, then negotiates a bulk price with the seller in a live transcript. | `lib/priceAgent.js` · `views/priceagent.js` |
-| 8 | **二手流轉一鍵託管** — Resale consignment | AI writes the listing + prices it, one click publishes it, another shopper can buy it — closing the buy→wear→resell loop with eco metrics. | `lib/resale.js` · `views/resale.js` |
 | 9 | **私密試穿投票** — Private friend voting | Share a try-on to a friends-only group; friends vote and comment; a verdict is produced. Friends-only, 24h expiry, never indexed. | `lib/social.js` · `views/tryon.js` |
 | 10 | **記憶與個人化畫像** — Long-term memory | Remembers purchases, sizes, style, budget and returns. Ask "去海島婚禮穿什麼" and it builds the look **around the linen shirt you bought 3 months ago** instead of selling a whole new set. | `lib/memory.js` · `views/memory.js` |
 | 11 | **退貨預測 + 智慧客服** — Return prediction & support | Predicts return risk from body data + return history and recommends a size *before* you buy; on return, guides your photos, detects the defect and drafts the return form. | `lib/returnPredict.js`, `lib/support.js` · `views/support.js` |
@@ -27,7 +25,7 @@ Open the site and every AI capability is reachable from the top navigation.
 
 The top navigation is deliberately five items — 首頁 · 商店 · 搭配顧問 · 門市 · 我的 — the same
 shape as a real storefront. Image search lives on the camera icon inside the header search bar,
-and the remaining tools (trial room, price trends, resale, support, merchant dashboard) sit in
+and the remaining tools (trial room, price trends, support, merchant dashboard) sit in
 the footer and the home feature grid instead of competing for nav space.
 
 ## Run it
@@ -99,7 +97,7 @@ public — there is no authentication in front of it.
 
 **Deploy.** Because there are zero dependencies and `npm start` is the entry point, this drops
 onto Render / Railway / Fly.io unchanged. Free tiers sleep when idle, and the in-memory state
-(resale listings, polls, return forms) resets on restart.
+(polls, return forms) resets on restart.
 
 > Keep the server window open while friends are using the site. Everyone connected shares the
 > **same demo profile** (`data/profile.json`), so resale listings and friend-vote polls are
@@ -107,13 +105,11 @@ onto Render / Railway / Fly.io unchanged. Free tiers sleep when idle, and the in
 
 ## Demos worth trying
 
-1. **Blind box** → leave the prefilled `預算 2000 元，下個月去北海道滑雪` and generate.
    The AI returns a ski jacket + snow pants + goggles + beanie inside HK$2,000 and tells you
    the thermal base layer falls outside the budget, with the minimum budget needed.
 2. **Assistant** → ask `我下個月要去海島婚禮，穿什麼好？`. The first bundle is built around the
    linen shirt already in your wardrobe (marked 已有, priced at zero) with matching chinos.
 3. **Price agent** → select items (or "compare my cart") and launch. Watch the negotiation.
-4. **Resale** → pick a wardrobe item, generate the AI draft, publish it, then buy it back in
    the marketplace below.
 5. **Try-on** → upload any photo, pick a garment, then share to 閨蜜團 and simulate replies.
 6. **Support** → the defect classifier reacts to the actual photo you upload (brightness, edge
@@ -132,9 +128,7 @@ SmartMall/
 │   ├── store.js            # catalog + profile + currency + deterministic price history
 │   ├── memory.js           # long-term profile, size tendency, wardrobe matching, insights
 │   ├── assistant.js        # intent → retrieval → memory-aware bundles → explanation
-│   ├── blindbox.js         # scenario slot plans, budget trimming, tiers, rationale
 │   ├── priceAgent.js       # platform offers, coupons, negotiation transcript
-│   ├── resale.js           # listing generation + marketplace store + eco accounting
 │   ├── social.js           # private groups, polls, voting, verdicts
 │   ├── returnPredict.js    # size advisor + return-risk model
 │   ├── support.js          # guided return sessions + photo defect classification
@@ -166,9 +160,7 @@ SmartMall/
 | POST | `/api/assistant` | `{query, lang}` → memory-aware bundles |
 | POST | `/api/visual-search` | `{colors[], query}` |
 | POST | `/api/tryon` | `{productId}` |
-| GET | `/api/blindbox/scenarios` · POST `/api/blindbox` | scenario kit generation |
 | GET | `/api/price-agent/platforms` · POST `/api/price-agent` | comparison + negotiation |
-| GET/POST | `/api/resale`, `/api/resale/draft`, `/api/resale/consignable`, `/api/resale/:id/buy` | consignment + marketplace |
 | GET/POST | `/api/social/groups`, `/api/social/polls`, `/api/social/polls/:id/{simulate,vote}` | private voting |
 | GET/PATCH | `/api/profile`, `/api/memory/insights` | long-term memory |
 | GET | `/api/return-risk/:id?size=` · POST `/api/return-risk/cart` | size advisor |
@@ -522,7 +514,7 @@ score by `1 + 0.25 × affinity`, computed from the chosen categories, styles and
 
 ```
 no preference      -> p034  p009  p029
-Electronics        -> p029  p034  p009     (the earbuds move to first)
+Apparel            -> p009  p034  p029     (the shirt moves to first)
 Apparel            -> p009  p034  p029
 ```
 
@@ -663,11 +655,10 @@ how to reset between rounds. Short version:
 
 ## Catalogue and sizing
 
-52 products across seven categories. **Electronics has 14 items** (audio, wearables,
-power and seven computer accessories: keyboard, mouse, hub, stand, webcam, SSD,
-monitor), up from 2 — a category with two products is not a category.
+50 products across six categories. The range is fashion only: apparel, footwear, accessories and winter wear,
+plus a small home and beauty corner. The electronics and computer-accessory lines were removed so the catalogue stays about clothing.
 
-The twelve new items are drawn, not photographed, and `imageCredit` says `(illustration)`
+All product photos come from the Myntra fashion dataset, including the twelve garments added when the catalogue was re-focused on clothing.
 rather than pretending otherwise. `python tools/add_tech_products.py` regenerates both
 the records and the images; it is idempotent.
 
@@ -698,7 +689,6 @@ render `XS…XXL` for everything, including shoes.
 | Apparel, winter | yes, XS–XXL |
 | Footwear | yes, HK/EU 36–46 |
 | Hat, beanie, gloves, socks | yes, S–XL |
-| **Electronics, computer accessories** | **no** |
 | Bags, watches, eyewear, scarves | no |
 | Home, beauty | no |
 
@@ -710,6 +700,33 @@ A size selector on a pair of earbuds is a bug, not a feature, so the page shows
 `#/tryon` offers **ten sample people** — the four CatVTON demo photos plus six
 catalogue model shots — so the feature can be tried without photographing yourself.
 Built by `python tools/build_person_samples.py`, served from `/assets/persons/`.
+
+## The floating assistant, and follow-ups
+
+The assistant used to be a page, which meant nobody found it. It is now a button in the
+corner of every page (`public/js/chatWidget.js`), and it remembers the conversation.
+
+Follow-ups work **without a language model in the middle**, on purpose. The promise that
+made the assistant trustworthy is that it can only quote what its tools returned; handing
+the dialogue to a free-text model would break exactly that. Instead a reference is
+rewritten into a standalone question:
+
+```
+you: 有冇滑雪外套？
+it : 找到 6 件…（p031, p032, …）
+you: 第二件有咩碼          ->  "粉雪外套 有咩碼"
+you: 幾錢？                ->  "高山滑雪外套 幾錢"
+```
+
+`lib/agent/context.js` does the rewriting (ordinals, pronouns, bare attribute questions),
+and the server reports `followUp: {used, reason, rewritten}` so the UI can show that it
+used the previous turn rather than pretending to understand.
+
+```
+node tools/test_followup.mjs      # 10 checks: what it rewrites, and what it refuses to
+```
+
+`?chat=1` opens the widget on load, which makes a link that points straight at it possible.
 
 ## Swapping in real AI
 
@@ -725,7 +742,6 @@ fixed input/output contract; only the internals change:
   `lib/forecast.js` (linear trend retained as the offline fallback). See below.
 - **Price agent** → replace simulated listings with licensed marketplace/affiliate APIs and
   the scripted dialogue with an LLM negotiation policy.
-- **Resale** → generate the copy with an LLM and price it with a demand model.
 - **Return prediction** → train a gradient-boosted / neural model on order-level data; the
   `{riskScore, recommendedSize, factors, advice}` output is unchanged.
 - **Support vision** → send the photo to a defect-classification CNN instead of the

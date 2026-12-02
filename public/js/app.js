@@ -7,13 +7,11 @@ import { t, getLang, setLang, onLangChange } from './i18n.js';
 import { render as home } from './views/home.js';
 import { render as shop } from './views/shop.js';
 import { render as product } from './views/product.js';
-import { render as blindbox } from './views/blindbox.js';
 import { render as assistant } from './views/assistant.js';
 import { render as visual } from './views/visual.js';
 import { render as forecast } from './views/forecast.js';
 import { render as tryon } from './views/tryon.js';
 import { render as priceagent } from './views/priceagent.js';
-import { render as resale } from './views/resale.js';
 import { render as memory } from './views/memory.js';
 import { render as support } from './views/support.js';
 import { render as dashboard } from './views/dashboard.js';
@@ -25,12 +23,13 @@ import { render as login } from './views/login.js';
 import { render as aesthetic } from './views/aesthetic.js';
 import { render as cart } from './views/cart.js';
 import { initExitIntent } from './exitIntent.js';
+ import { mountChatWidget } from './chatWidget.js';
 
 const app = document.getElementById('app');
 const state = {
   shopCategory: '', shopQuery: '', shopBudget: '',
   tryonProduct: null, lastPoll: null,
-  blindboxResult: null, resaleProduct: null, supportProduct: null,
+  supportProduct: null,
   dashDays: 7,
 };
 
@@ -55,7 +54,7 @@ function setActiveNav(route) {
   const map = {
     '': '', shop: 'shop', assistant: 'assistant', visual: 'visual', forecast: 'forecast',
     tryon: 'tryon', cart: 'cart', product: 'shop', blindbox: 'blindbox',
-    priceagent: 'priceagent', resale: 'resale', memory: 'memory', support: 'support',
+    priceagent: 'priceagent', memory: 'memory', support: 'support',
     dashboard: 'dashboard', stores: 'stores', closet: 'closet',
   };
   const active = map[route] ?? '';
@@ -90,7 +89,6 @@ async function render() {
     case '': home(app, ctx); break;
     case 'shop': shop(app, ctx); break;
     case 'product': await product(app, ctx, param); break;
-    case 'blindbox': blindbox(app, ctx); break;
     case 'assistant': assistant(app, ctx); break;
     case 'visual': visual(app, ctx); break;
     case 'forecast': await forecast(app, ctx); break;
@@ -101,7 +99,6 @@ async function render() {
     case 'login': await login(app, ctx); break;
     case 'aesthetic': await aesthetic(app, ctx); break;
     case 'priceagent': priceagent(app, ctx); break;
-    case 'resale': resale(app, ctx); break;
     case 'memory': memory(app, ctx); break;
     case 'support': support(app, ctx); break;
     case 'dashboard': await dashboard(app, ctx); break;
@@ -171,6 +168,9 @@ async function boot() {
 
   // Exit-intent coupon offer (records analytics for the merchant dashboard).
   initExitIntent(ctx);
+
+  // 每一頁都有的浮動聊天小工具
+  mountChatWidget(ctx);
 }
 
 boot();

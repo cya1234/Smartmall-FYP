@@ -14,42 +14,18 @@
     },
     "pairs": []
    },
-   "onboardedAt": "2026-11-25T10:51:06.510Z",
+   "onboardedAt": "2026-12-02T12:10:21.509Z",
    "history": [
     {
-     "at": "2026-11-25T10:51:07.030Z",
-     "kind": "text",
-     "query": "滑雪",
-     "lang": "zh",
-     "results": 5,
-     "productId": null
-    },
-    {
-     "at": "2026-11-25T10:51:07.054Z",
-     "kind": "assistant",
-     "query": "我下個月要去海島婚禮，穿什麼好？",
-     "lang": "zh",
-     "results": 0,
-     "productId": null
-    },
-    {
-     "at": "2026-11-25T10:51:07.211Z",
-     "kind": "visual",
-     "query": "a blue ski jacket",
-     "lang": "zh",
-     "results": 12,
-     "productId": null
-    },
-    {
-     "at": "2026-11-25T10:51:09.897Z",
+     "at": "2026-12-02T12:10:23.324Z",
      "kind": "assistant",
      "query": "海島婚禮穿什麼",
      "lang": "zh",
-     "results": 0,
+     "results": 6,
      "productId": null
     },
     {
-     "at": "2026-11-25T10:51:09.900Z",
+     "at": "2026-12-02T12:10:23.327Z",
      "kind": "visual",
      "query": "a red dress",
      "lang": "zh",
@@ -668,6 +644,111 @@
    ]
   },
   "7174c87f-9a50-485c-a2c3-178e1ba6bd62": {
+   "onboarding": null,
+   "onboardedAt": null,
+   "history": []
+  },
+  "1babc46f-9a1b-4f8b-9876-2f7960a02c94": {
+   "onboarding": {
+    "categories": [
+     "Apparel"
+    ],
+    "styles": [
+     "Minimal"
+    ],
+    "colours": [],
+    "avoidColours": [],
+    "occasions": [],
+    "materials": [],
+    "budget": {
+     "min": null,
+     "max": null
+    },
+    "pairs": []
+   },
+   "onboardedAt": "2026-12-02T12:08:00.559Z",
+   "history": [
+    {
+     "at": "2026-12-02T12:08:00.562Z",
+     "kind": "assistant",
+     "query": "alice secret query",
+     "lang": "zh",
+     "results": 0,
+     "productId": null
+    }
+   ]
+  },
+  "a91a5083-0b33-4755-b2d5-d460d56f361a": {
+   "onboarding": null,
+   "onboardedAt": null,
+   "history": []
+  },
+  "af34a7a2-4fcc-460c-9004-cdfcc09e65f3": {
+   "onboarding": {
+    "categories": [
+     "Apparel"
+    ],
+    "styles": [
+     "Minimal"
+    ],
+    "colours": [],
+    "avoidColours": [],
+    "occasions": [],
+    "materials": [],
+    "budget": {
+     "min": null,
+     "max": null
+    },
+    "pairs": []
+   },
+   "onboardedAt": "2026-12-02T12:08:51.475Z",
+   "history": [
+    {
+     "at": "2026-12-02T12:08:51.496Z",
+     "kind": "assistant",
+     "query": "alice secret query",
+     "lang": "zh",
+     "results": 0,
+     "productId": null
+    }
+   ]
+  },
+  "4e2c04d2-603d-48f7-b386-ffb924d330a6": {
+   "onboarding": null,
+   "onboardedAt": null,
+   "history": []
+  },
+  "c565c6c8-adc8-4384-a045-4b410bd5994e": {
+   "onboarding": {
+    "categories": [
+     "Apparel"
+    ],
+    "styles": [
+     "Minimal"
+    ],
+    "colours": [],
+    "avoidColours": [],
+    "occasions": [],
+    "materials": [],
+    "budget": {
+     "min": null,
+     "max": null
+    },
+    "pairs": []
+   },
+   "onboardedAt": "2026-12-02T12:10:21.759Z",
+   "history": [
+    {
+     "at": "2026-12-02T12:10:21.763Z",
+     "kind": "assistant",
+     "query": "alice secret query",
+     "lang": "zh",
+     "results": 0,
+     "productId": null
+    }
+   ]
+  },
+  "97e43327-97ab-4a42-bf60-a2749dd85421": {
    "onboarding": null,
    "onboardedAt": null,
    "history": []

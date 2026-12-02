@@ -2,14 +2,12 @@
 import { productCard, esc, t, isZh } from '../ui.js';
 
 const FEATURES = [
-  { key: 'blindbox', route: 'blindbox', emoji: '🎁', accent: true },
   { key: 'assistant', route: 'assistant', emoji: '👗' },
   { key: 'visual', route: 'visual', emoji: '🔍' },
   { key: 'forecast', route: 'forecast', emoji: '📈' },
   { key: 'stores', route: 'stores', emoji: '🏬' },
   { key: 'tryon', route: 'tryon', emoji: '🧥' },
   { key: 'price', route: 'priceagent', emoji: '🤝' },
-  { key: 'resale', route: 'resale', emoji: '♻️' },
   { key: 'memory', route: 'memory', emoji: '⭐' },
   { key: 'support', route: 'support', emoji: '💬' },
 ];
@@ -44,7 +42,7 @@ export function render(root, ctx) {
           <h1>${esc(t('home.hero.title'))} <span class="grad">${esc(t('home.hero.titleAccent'))}</span></h1>
           <p>${esc(t('home.hero.sub'))}</p>
           <div class="hero-cta">
-            <button class="btn btn-primary" data-go="blindbox">${esc(t('home.hero.cta1'))}</button>
+            <button class="btn btn-primary" data-go="shop">${esc(t('home.hero.cta1'))}</button>
             <button class="btn btn-ghost" data-go="assistant">${esc(t('home.hero.cta2'))}</button>
           </div>
         </div>

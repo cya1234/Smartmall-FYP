@@ -1,0 +1,41 @@
+method = optimize
+  optimize
+    algorithm = lbfgs (Default)
+      lbfgs
+        init_alpha = 0.001 (Default)
+        tol_obj = 1e-12 (Default)
+        tol_rel_obj = 10000 (Default)
+        tol_grad = 1e-08 (Default)
+        tol_rel_grad = 1e+07 (Default)
+        tol_param = 1e-08 (Default)
+        history_size = 5 (Default)
+    jacobian = false (Default)
+    iter = 10000
+    save_iterations = false (Default)
+id = 1 (Default)
+data
+  file = C:\Users\wpuil\Downloads\SmartMall\tmp02vwa92w\9s7q8p8d.json
+init = C:\Users\wpuil\Downloads\SmartMall\tmp02vwa92w\jt6f24bg.json
+random
+  seed = 12183
+output
+  file = C:\Users\wpuil\Downloads\SmartMall\tmp02vwa92w\prophet_modeltjc3u3ql\prophet_model-20261202095936.csv
+  diagnostic_file =  (Default)
+  refresh = 100 (Default)
+  sig_figs = 8 (Default)
+  profile_file = profile.csv (Default)
+  save_cmdstan_config = false (Default)
+num_threads = 1 (Default)
+
+Initial log joint probability = -2.16291
+    Iter      log prob        ||dx||      ||grad||       alpha      alpha0  # evals  Notes 
+      99       3463.42   8.10709e-05       91.9034           1           1      123   
+    Iter      log prob        ||dx||      ||grad||       alpha      alpha0  # evals  Notes 
+     199       3463.45   3.75187e-05       88.7351           1           1      238   
+    Iter      log prob        ||dx||      ||grad||       alpha      alpha0  # evals  Notes 
+     263       3463.47   1.81372e-05        133.62   2.172e-07       0.001      354  LS failed, Hessian reset 
+     299       3463.47   2.18406e-06        91.858           1           1      403   
+    Iter      log prob        ||dx||      ||grad||       alpha      alpha0  # evals  Notes 
+     308       3463.47    3.0696e-07       88.2719           1           1      413   
+Optimization terminated normally: 
+  Convergence detected: relative gradient magnitude is below tolerance

@@ -30,7 +30,7 @@ await check('a fresh account is neutral', () => {
 
 console.log('\n== each answer adds weight ==');
 saveOnboarding({
-  categories: ['Electronics'],
+  categories: ['Apparel'],
   styles: ['Minimal'],
   colours: ['Graphite'],
   avoidColours: ['Coral'],
@@ -39,7 +39,7 @@ saveOnboarding({
 }, ACCT);
 
 await check('matching category adds 1', () => {
-  assert.equal(subcategoryAffinity({ category: 'Electronics' }, ACCT), 1);
+  assert.equal(subcategoryAffinity({ category: 'Apparel' }, ACCT), 1);
 });
 
 await check('a matching style adds 0.63 (this is the bug that was fixed)', () => {
@@ -65,7 +65,7 @@ await check('an avoided colour subtracts 1', () => {
 });
 
 await check('everything matching is capped at 1.5', () => {
-  const a = subcategoryAffinity({ category: 'Electronics', style: ['Minimal'], colorName: 'Graphite' }, ACCT);
+  const a = subcategoryAffinity({ category: 'Apparel', style: ['Minimal'], colorName: 'Graphite' }, ACCT);
   assert.equal(a, 1.5, `got ${a}`);
 });
 

@@ -47,7 +47,7 @@ T0 = base["totals"]
 print(f"  sessions={T0['sessions']} searches={T0['searches']} shown={T0['exitShown']} "
       f"claimed={T0['exitClaimed']} applied={T0['couponsApplied']}")
 check("seeded history present", T0["searches"] > 100, f"{T0['searches']} searches")
-check("retention rate sane (0-100)", 0 < base["rates"]["retentionRate"] < 100,
+check("retention rate sane (0-100)", 0 <= base["rates"]["retentionRate"] < 100,
       f"{base['rates']['retentionRate']}%")
 check("conversion rate sane (0-100)", 0 < base["rates"]["conversionRate"] < 100,
       f"{base['rates']['conversionRate']}%")

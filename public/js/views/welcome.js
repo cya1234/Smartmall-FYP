@@ -8,7 +8,7 @@
 import { postJSON } from '../api.js';
 import { esc, t, isZh, toast, mediaInner } from '../ui.js';
 
-const CATEGORIES = ['Apparel', 'Footwear', 'Accessories', 'Winter & Snow', 'Home', 'Electronics'];
+const CATEGORIES = ['Apparel', 'Footwear', 'Accessories', 'Winter & Snow', 'Home'];
 const STYLES = ['Minimal', 'Smart Casual', 'Classic', 'Street', 'Sporty', 'Bold'];
 const COLOURS = ['Black', 'White', 'Navy', 'Beige', 'Grey', 'Green', 'Rust', 'Coral', 'Pink'];
 const OCCASIONS = ['Work', 'Weekend', 'Travel', 'Party', 'Sport', 'Home'];
