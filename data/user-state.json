@@ -14,10 +14,10 @@
     },
     "pairs": []
    },
-   "onboardedAt": "2026-12-02T12:10:21.509Z",
+   "onboardedAt": "2026-12-09T02:44:38.309Z",
    "history": [
     {
-     "at": "2026-12-02T12:10:23.324Z",
+     "at": "2026-12-09T02:44:40.345Z",
      "kind": "assistant",
      "query": "海島婚禮穿什麼",
      "lang": "zh",
@@ -25,7 +25,7 @@
      "productId": null
     },
     {
-     "at": "2026-12-02T12:10:23.327Z",
+     "at": "2026-12-09T02:44:40.361Z",
      "kind": "visual",
      "query": "a red dress",
      "lang": "zh",
@@ -749,6 +749,76 @@
    ]
   },
   "97e43327-97ab-4a42-bf60-a2749dd85421": {
+   "onboarding": null,
+   "onboardedAt": null,
+   "history": []
+  },
+  "438b0dd6-3acf-481b-8c8c-0eb0b192d47e": {
+   "onboarding": {
+    "categories": [
+     "Apparel"
+    ],
+    "styles": [
+     "Minimal"
+    ],
+    "colours": [],
+    "avoidColours": [],
+    "occasions": [],
+    "materials": [],
+    "budget": {
+     "min": null,
+     "max": null
+    },
+    "pairs": []
+   },
+   "onboardedAt": "2026-12-09T02:43:44.835Z",
+   "history": [
+    {
+     "at": "2026-12-09T02:43:44.837Z",
+     "kind": "assistant",
+     "query": "alice secret query",
+     "lang": "zh",
+     "results": 0,
+     "productId": null
+    }
+   ]
+  },
+  "f633f269-9405-4452-8a57-80b3936fc200": {
+   "onboarding": null,
+   "onboardedAt": null,
+   "history": []
+  },
+  "10fc7fc4-7317-4b40-995e-bae511310e9a": {
+   "onboarding": {
+    "categories": [
+     "Apparel"
+    ],
+    "styles": [
+     "Minimal"
+    ],
+    "colours": [],
+    "avoidColours": [],
+    "occasions": [],
+    "materials": [],
+    "budget": {
+     "min": null,
+     "max": null
+    },
+    "pairs": []
+   },
+   "onboardedAt": "2026-12-09T02:44:38.569Z",
+   "history": [
+    {
+     "at": "2026-12-09T02:44:38.571Z",
+     "kind": "assistant",
+     "query": "alice secret query",
+     "lang": "zh",
+     "results": 0,
+     "productId": null
+    }
+   ]
+  },
+  "f94f69d0-32f5-4dda-aed2-54b36fd1d469": {
    "onboarding": null,
    "onboardedAt": null,
    "history": []

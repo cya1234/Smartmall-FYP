@@ -8,7 +8,7 @@
 // lib/*.js behind stable JSON contracts so real models can be swapped in later.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, normalize } from 'node:path';
@@ -35,6 +35,7 @@ import {
   recordSearch, getHistory, clearHistory, saveOnboarding, getOnboarding, hasOnboarded, GUEST,
 } from './lib/userState.js';
 import { attention, resetCache as resetEngagementCache } from './lib/engagement.js';
+import { createOrder, getOrder, listOrders } from './lib/orders.js';
 import { experimentSummary } from './lib/experiment.js';
 import {
   register, login, logout, userForToken, sessionFromRequest,
@@ -350,6 +351,55 @@ async function handleApi(req, res, pathname) {
   }
 
   // POST /api/tryon  — CatVTON synthesis (falls back to the overlay preview)
+  // ---- Orders (demo checkout + status tracking) ---------------------------
+  if (parts[1] === 'orders') {
+    if (method === 'POST') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const res2 = createOrder({
+        items: body.items || [],
+        total: body.total != null ? body.total : null,
+        currency: body.currency || 'HKD',
+        lang: body.lang || 'zh',
+        store: body.store || null,
+      });
+      return sendJson(res, res2.error ? 400 : 200, res2);
+    }
+    if (parts[2]) {
+      const o = getOrder(parts[2], new URL(req.url, 'http://localhost').searchParams.get('lang') || 'zh');
+      return o ? sendJson(res, 200, o) : sendJson(res, 404, { error: 'not found' });
+    }
+    const url = new URL(req.url, 'http://localhost');
+    return sendJson(res, 200, { orders: listOrders({ limit: Number(url.searchParams.get('limit')) || 10, lang: url.searchParams.get('lang') || 'zh' }) });
+  }
+
+  // GET /api/tryon/garments — the curated CatVTON demo set, grouped by category.
+  // Deliberately a short, hand-picked list rather than every garment: try-on quality
+  // depends on the input photo, and a clear front-facing garment is what works.
+  if (parts[1] === 'tryon' && parts[2] === 'garments') {
+    try {
+      const raw = JSON.parse(readFileSync(new URL('./data/tryon-garments.json', import.meta.url)));
+      const garments = (raw.garments || [])
+        .map((g) => {
+          const p = getProduct(g.productId);
+          if (!p) return null;
+          return {
+            id: p.id,
+            name: p.name,
+            name_zh: p.name_zh,
+            image: p.image,
+            colorName: p.colorName,
+            category: g.category,
+            note: g.note,
+            verified: Boolean(g.verified),
+          };
+        })
+        .filter(Boolean);
+      return sendJson(res, 200, { categories: raw.categories || [], garments, model: raw.model });
+    } catch (err) {
+      return sendJson(res, 200, { categories: [], garments: [], error: err.message });
+    }
+  }
+
   if (parts[1] === 'tryon' && parts[2] === 'status') {
     const h = await tryOnStatus();
     return sendJson(res, 200, h

@@ -1,0 +1,29 @@
+{
+  "_readme": "Curated garments for the CatVTON demo. Selected from the licensed catalogue for input quality: front-facing, one garment clearly visible, minimal occlusion, clean silhouette on a plain background. Selection is deliberate rather than 'every item in these subcategories'; the try-on page reads this file. `verified` records whether an actual synthesis was run for that garment.",
+  "model": "CatVTON mask-free, 768x1024, 20 steps, DDIM",
+  "categories": [
+    { "id": "dresses", "zh": "連身裙", "en": "Dresses" },
+    { "id": "tops", "zh": "上衣／針織", "en": "Tops & knitwear" },
+    { "id": "outerwear", "zh": "外套", "en": "Outerwear" },
+    { "id": "bottoms", "zh": "下身", "en": "Bottoms" }
+  ],
+  "garments": [
+    { "productId": "p001", "category": "dresses", "note": "粉色連身裙，正面全身，背景乾淨", "verified": false },
+    { "productId": "p002", "category": "dresses", "note": "藍色連身裙，站姿正面", "verified": false },
+    { "productId": "p003", "category": "dresses", "note": "桃紅露肩裙，輪廓清晰", "verified": false },
+    { "productId": "p065", "category": "dresses", "note": "黑色單肩裙", "verified": false },
+    { "productId": "p066", "category": "dresses", "note": "藍色娃娃裙", "verified": false },
+    { "productId": "p068", "category": "dresses", "note": "灰色連身裙", "verified": false },
+    { "productId": "p005", "category": "tops", "note": "淺藍襯衫，正面，無遮擋", "verified": false },
+    { "productId": "p053", "category": "tops", "note": "藍色緞面上衣，剪裁清晰", "verified": false },
+    { "productId": "p054", "category": "tops", "note": "綠色上衣，正面", "verified": false },
+    { "productId": "p063", "category": "tops", "note": "灰色連帽衛衣，正面", "verified": false },
+    { "productId": "p071", "category": "tops", "note": "藍色長袖針織", "verified": false },
+    { "productId": "p072", "category": "tops", "note": "白色條紋毛衣，平鋪，最適合試穿輸入", "verified": false },
+    { "productId": "p008", "category": "outerwear", "note": "奶油色風衣，正面全開", "verified": false },
+    { "productId": "p039", "category": "outerwear", "note": "綠色運動外套，正面", "verified": false },
+    { "productId": "p070", "category": "outerwear", "note": "橄欖綠拼色羽絨外套，平鋪，輪廓乾淨", "verified": false },
+    { "productId": "p057", "category": "bottoms", "note": "海軍藍牛仔褲", "verified": false },
+    { "productId": "p074", "category": "bottoms", "note": "黑色長褲，平鋪", "verified": false }
+  ]
+}

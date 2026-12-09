@@ -1,4 +1,5 @@
 // js/ui.js — shared rendering helpers (i18n + currency aware).
+import { isWishlisted } from './wishlist.js';
 import { t, bi, money, currency, isZh } from './i18n.js';
 
 export function esc(s) {
@@ -47,8 +48,12 @@ export function thumbHTML(p, size = '4rem') {
   </div>`;
 }
 
-export function productCard(p) {
+export function productCard(p, opts = {}) {
+  const wishlisted = opts.wishlisted ?? isWishlisted(p.id);
   return `<article class="product-card" data-id="${esc(p.id)}" role="link" tabindex="0" aria-label="${esc(pName(p))}">
+    <button class="wish-btn${wishlisted ? ' on' : ''}" data-wish="${esc(p.id)}"
+            aria-label="${wishlisted ? 'Remove from saved' : 'Save item'}"
+            aria-pressed="${wishlisted ? 'true' : 'false'}">${wishlisted ? '❤️' : '🤍'}</button>
     ${thumbHTML(p)}
     <div class="product-body">
       <div class="product-brand">${esc(p.brand)}</div>

@@ -22,8 +22,12 @@ import { render as welcome } from './views/welcome.js';
 import { render as login } from './views/login.js';
 import { render as aesthetic } from './views/aesthetic.js';
 import { render as cart } from './views/cart.js';
+import { render as wishlist } from './views/wishlist.js';
+import { render as order } from './views/order.js';
+import { resetSeo } from './seo.js';
 import { initExitIntent } from './exitIntent.js';
  import { mountChatWidget } from './chatWidget.js';
+import { toggleWishlist } from './wishlist.js';
 
 const app = document.getElementById('app');
 const state = {
@@ -53,7 +57,7 @@ function parseRoute() {
 function setActiveNav(route) {
   const map = {
     '': '', shop: 'shop', assistant: 'assistant', visual: 'visual', forecast: 'forecast',
-    tryon: 'tryon', cart: 'cart', product: 'shop', blindbox: 'blindbox',
+    order: 'order', tryon: 'tryon', cart: 'cart', product: 'shop', blindbox: 'blindbox',
     priceagent: 'priceagent', memory: 'memory', support: 'support',
     dashboard: 'dashboard', stores: 'stores', closet: 'closet',
   };
@@ -80,6 +84,7 @@ function applyStaticI18n() {
 }
 
 async function render() {
+  try { resetSeo(); } catch { /* non-fatal */ }
   const { path, param } = parseRoute();
   setActiveNav(path);
   applyStaticI18n();
@@ -103,6 +108,8 @@ async function render() {
     case 'support': support(app, ctx); break;
     case 'dashboard': await dashboard(app, ctx); break;
     case 'stores': await stores(app, ctx); break;
+    case 'wishlist': await wishlist(app, ctx); break;
+    case 'order': await order(app, ctx, param); break;
     case 'cart': cart(app, ctx); break;
     default:
       app.innerHTML = `<div class="container"><div class="empty"><div class="e">404</div><h3>Page not found</h3></div></div>`;
@@ -142,6 +149,22 @@ async function loadAccount() {
   }
 }
 
+
+/** Heart buttons work on every page: one delegated handler instead of wiring each grid. */
+function wireWishlist(ctx) {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-wish]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const added = toggleWishlist(btn.dataset.wish);
+    btn.textContent = added ? '❤️' : '🤍';
+    btn.classList.toggle('on', added);
+    btn.setAttribute('aria-pressed', added ? 'true' : 'false');
+    toast(added ? (getLang() === 'zh' ? '已加入收藏' : 'Saved') : (getLang() === 'zh' ? '已移除收藏' : 'Removed'));
+  });
+}
+
 async function boot() {
   try {
     ctx.products = await getJSON('/api/products');
@@ -171,6 +194,7 @@ async function boot() {
 
   // 每一頁都有的浮動聊天小工具
   mountChatWidget(ctx);
+  wireWishlist(ctx);
 }
 
 boot();

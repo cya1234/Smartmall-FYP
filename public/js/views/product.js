@@ -2,6 +2,8 @@
 import { getJSON } from '../api.js';
 import { fmtPrice, toast, hexA, pName, pDesc, esc, t, isZh, mediaInner } from '../ui.js';
 import { addToCart } from '../cart.js';
+import { isWishlisted } from '../wishlist.js';
+import { productSeo } from '../seo.js';
 import { track } from '../exitIntent.js';
 import { renderPriceChart } from '../chart.js';
 
@@ -17,6 +19,8 @@ export async function render(root, ctx, id) {
     return;
   }
   try { track('product_view', p.id); } catch { /* analytics is best-effort */ }
+  // Search-engine metadata for this product: title, description, Open Graph, JSON-LD.
+  try { productSeo(p); } catch { /* metadata is best-effort */ }
 
   const attrs = [
     `${p.colorName}`,
@@ -47,6 +51,10 @@ export async function render(root, ctx, id) {
             </div>
             <button class="btn btn-primary" data-add>${esc(t('pp.addCart'))}</button>
             <button class="btn btn-accent" data-tryon>${esc(t('pp.tryOn'))}</button>
+            <button class="btn btn-ghost wish-detail${isWishlisted(p.id) ? ' on' : ''}" data-wish="${esc(p.id)}"
+                    aria-pressed="${isWishlisted(p.id) ? 'true' : 'false'}">
+              ${isWishlisted(p.id) ? '❤️' : '🤍'} ${esc(isZh() ? '收藏' : 'Save')}
+            </button>
           </div>
         </div>
       </div>

@@ -157,6 +157,23 @@ export async function render(root, ctx) {
     if (coupon?.code) {
       try { await postJSON('/api/analytics/coupon/apply', { code: coupon.code }); } catch { /* non-fatal */ }
     }
+    // Create a real order record, so the shopper gets a status page rather than a
+    // dead-end confirmation screen.
+    try {
+      const res = await postJSON('/api/orders', {
+        items: lines.map((l) => ({ id: l.id, qty: l.qty, size: l.size })),
+        total,
+        lang: isZh() ? 'zh' : 'en',
+      });
+      if (res && res.order) {
+        clearCart();
+        try { localStorage.removeItem('smartmall-coupon'); } catch { /* ignore */ }
+        updateBadge();
+        ctx.state.orderId = res.order.id;
+        ctx.navigate('/order');
+        return;
+      }
+    } catch { /* fall through to the plain confirmation */ }
     clearCart();
     try { localStorage.removeItem('smartmall-coupon'); } catch { /* ignore */ }
     updateBadge();

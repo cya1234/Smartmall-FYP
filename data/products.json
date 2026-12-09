@@ -398,16 +398,16 @@
  },
  {
   "id": "p008",
-  "image": "/assets/products/p008.png",
-  "name": "Vintage Denim Jacket",
+  "image": "/assets/products/p008.jpg",
+  "name": "Cream Belted Trench Coat",
   "brand": "Rodeo",
   "category": "Apparel",
   "subcategory": "Jacket",
   "price": 78.0,
   "currency": "USD",
-  "color": "#3b5b7a",
-  "colorName": "Indigo",
-  "material": "Denim",
+  "color": "#EFE8DA",
+  "colorName": "Cream",
+  "material": "Cotton gabardine",
   "style": [
    "Casual",
    "Vintage"
@@ -428,19 +428,18 @@
   "emoji": "🧥",
   "rating": 4.5,
   "reviews": 178,
-  "description": "A timeless washed denim jacket that layers over almost anything and only gets better with wear.",
+  "description": "Cream belted trench coat. Photographed product shot from the Myntra catalogue.",
   "tags": [
-   "denim",
-   "casual",
    "jacket",
-   "spring",
-   "autumn",
-   "vintage",
-   "unisex",
-   "layer"
+   "外套",
+   "風衣",
+   "trench",
+   "cream",
+   "apparel",
+   "classic"
   ],
-  "name_zh": "復古牛仔外套",
-  "description_zh": "經典水洗牛仔外套，幾乎可搭配任何造型，越穿越有味道。",
+  "name_zh": "奶油色腰帶風衣",
+  "description_zh": "奶油色腰帶風衣，棉質華達呢，附腰帶。建議乾洗或低溫手洗。",
   "slots": [
    "outerwear",
    "midlayer"
@@ -450,7 +449,8 @@
    "stretch": "none"
   },
   "returnRate": 13,
-  "illustration": true
+  "illustration": true,
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / Cream"
  },
  {
   "id": "p009",
@@ -959,62 +959,6 @@
   "imageCredit": "Formal Shoes / Brown"
  },
  {
-  "id": "p018",
-  "image": "/assets/products/p018.png",
-  "name": "Wide-Brim Straw Sun Hat",
-  "brand": "Isle & Co",
-  "category": "Accessories",
-  "subcategory": "Hat",
-  "price": 34.0,
-  "currency": "USD",
-  "color": "#e0c48a",
-  "colorName": "Natural Straw",
-  "material": "Straw",
-  "style": [
-   "Breezy",
-   "Bohemian"
-  ],
-  "occasion": [
-   "Outdoor",
-   "Vacation",
-   "Wedding"
-  ],
-  "season": [
-   "Summer"
-  ],
-  "climate": [
-   "Tropical",
-   "Warm"
-  ],
-  "gender": "Women",
-  "emoji": "👒",
-  "rating": 4.3,
-  "reviews": 56,
-  "description": "A wide-brim straw hat that delivers serious sun coverage and instant vacation energy.",
-  "tags": [
-   "hat",
-   "straw",
-   "summer",
-   "tropical",
-   "outdoor",
-   "vacation",
-   "women",
-   "sun"
-  ],
-  "name_zh": "寬簷草帽",
-  "description_zh": "寬簷草帽提供絕佳遮陽效果，一秒切換度假氛圍。",
-  "slots": [
-   "headwear",
-   "accessory"
-  ],
-  "fit": {
-   "runs": "true",
-   "stretch": "none"
-  },
-  "returnRate": 8,
-  "illustration": true
- },
- {
   "id": "p019",
   "name": "Structured Leather Tote",
   "brand": "Meridian",
@@ -1476,121 +1420,6 @@
   "imageCredit": "Perfume and Body Mist / Blue"
  },
  {
-  "id": "p027",
-  "image": "/assets/products/p027.png",
-  "name": "Ceramic Aroma Diffuser",
-  "brand": "Haven",
-  "category": "Home",
-  "subcategory": "Decor",
-  "price": 46.0,
-  "currency": "USD",
-  "color": "#e7e1d5",
-  "colorName": "Bone White",
-  "material": "Ceramic",
-  "style": [
-   "Minimal",
-   "Cozy"
-  ],
-  "occasion": [
-   "Home"
-  ],
-  "season": [
-   "Spring",
-   "Summer",
-   "Autumn",
-   "Winter"
-  ],
-  "climate": [
-   "Mild",
-   "Warm",
-   "Cool",
-   "Cold"
-  ],
-  "gender": "Unisex",
-  "emoji": "🕯️",
-  "rating": 4.4,
-  "reviews": 93,
-  "description": "An ultrasonic aroma diffuser wrapped in matte ceramic — soft light and scent for any room.",
-  "tags": [
-   "diffuser",
-   "home",
-   "decor",
-   "aroma",
-   "cozy",
-   "unisex",
-   "relax"
-  ],
-  "name_zh": "陶瓷香氛擴香機",
-  "description_zh": "霧面陶瓷外殼的超音波擴香機，為任何空間帶來柔光與香氣。",
-  "slots": [
-   "home"
-  ],
-  "fit": {
-   "runs": "true",
-   "stretch": "none"
-  },
-  "returnRate": 7,
-  "illustration": true
- },
- {
-  "id": "p028",
-  "image": "/assets/products/p028.png",
-  "name": "Stoneware Dinnerware Set",
-  "brand": "Haven",
-  "category": "Home",
-  "subcategory": "Dining",
-  "price": 118.0,
-  "currency": "USD",
-  "color": "#cbd3c4",
-  "colorName": "Sage",
-  "material": "Stoneware",
-  "style": [
-   "Minimal",
-   "Classic"
-  ],
-  "occasion": [
-   "Home",
-   "Party"
-  ],
-  "season": [
-   "Spring",
-   "Summer",
-   "Autumn",
-   "Winter"
-  ],
-  "climate": [
-   "Mild",
-   "Warm",
-   "Cool",
-   "Cold"
-  ],
-  "gender": "Unisex",
-  "emoji": "🍽️",
-  "rating": 4.6,
-  "reviews": 67,
-  "description": "A 16-piece stoneware dinner set in a muted sage glaze — hosting made beautiful.",
-  "tags": [
-   "dinnerware",
-   "home",
-   "dining",
-   "party",
-   "hosting",
-   "unisex",
-   "stoneware"
-  ],
-  "name_zh": "石陶餐具組",
-  "description_zh": "16 件式灰綠釉石陶餐具組，讓宴客也成為一種美感。",
-  "slots": [
-   "home"
-  ],
-  "fit": {
-   "runs": "true",
-   "stretch": "none"
-  },
-  "returnRate": 9,
-  "illustration": true
- },
- {
   "id": "p031",
   "name": "Alpine Shell Ski Jacket",
   "name_zh": "高山防水滑雪外套",
@@ -1864,16 +1693,16 @@
  },
  {
   "id": "p036",
-  "image": "/assets/products/p036.png",
+  "image": "/assets/products/p036.jpg",
   "name": "Merino Knit Beanie",
-  "name_zh": "美麗諾羊毛毛帽",
+  "name_zh": "灰色針織冷帽",
   "brand": "Meridian",
   "category": "Winter & Snow",
   "subcategory": "Beanie",
   "price": 13.0,
   "currency": "USD",
-  "color": "#8c4a3f",
-  "colorName": "Rust",
+  "color": "#9AA0A6",
+  "colorName": "Grey",
   "material": "Merino Wool",
   "style": [
    "Cozy",
@@ -1896,7 +1725,7 @@
   "rating": 4.7,
   "reviews": 143,
   "description": "A soft merino beanie with a double-layer band that covers the ears on chairlift rides.",
-  "description_zh": "柔軟美麗諾羊毛毛帽，雙層帽緣完整包覆耳朵，纜車上也暖呼呼。",
+  "description_zh": "灰色針織冷帽，柔軟保暖。建議手洗，平放晾乾。",
   "tags": [
    "beanie",
    "hat",
@@ -1915,7 +1744,8 @@
    "stretch": "high"
   },
   "returnRate": 5,
-  "illustration": true
+  "illustration": true,
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Caps / Grey"
  },
  {
   "id": "p037",
@@ -2359,14 +2189,14 @@
  },
  {
   "id": "p057",
-  "name": "Peter England Men Party Blue Jeans",
+  "name": "Denizen Women Navy Blue Jeans",
   "brand": "Myntra",
   "category": "Apparel",
   "subcategory": "Jeans",
   "price": 79,
   "currency": "USD",
-  "color": "#2B4C7E",
-  "colorName": "Blue",
+  "color": "#1F2E4D",
+  "colorName": "Navy Blue",
   "material": "Denim",
   "style": [
    "Casual",
@@ -2391,7 +2221,7 @@
   "rating": 4.6,
   "reviews": 900,
   "description": "Peter England Men Party Blue Jeans. Photographed product shot from the Myntra catalogue.",
-  "description_zh": "牛仔褲，藍色，日常穿著。",
+  "description_zh": "牛仔褲，海軍藍。材質：Denim。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
   "tags": [
    "jeans",
    "牛仔褲",
@@ -2401,7 +2231,7 @@
    "casual",
    "fashion"
   ],
-  "name_zh": "藍色牛仔褲",
+  "name_zh": "海軍藍牛仔褲",
   "slots": [
    "bottom"
   ],
@@ -2411,7 +2241,7 @@
   },
   "returnRate": 14,
   "image": "/assets/products/p057.jpg",
-  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jeans / Blue"
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jeans / Navy Blue"
  },
  {
   "id": "p058",
@@ -2804,5 +2634,575 @@
   "returnRate": 8,
   "image": "/assets/products/p064.jpg",
   "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweatshirts / Blue"
+ },
+ {
+  "id": "p065",
+  "name": "Forever New Women's Top Black Dress",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Dress",
+  "price": 119,
+  "currency": "USD",
+  "color": "#1F2328",
+  "colorName": "Black",
+  "material": "Viscose blend",
+  "style": [
+   "Elegant",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "👗",
+  "rating": 4.6,
+  "reviews": 606,
+  "description": "Arrow Woman Women Blue Dress. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "連身裙，黑色。材質：Viscose blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "黑色連身裙",
+  "tags": [
+   "dresses",
+   "連身裙",
+   "藍色",
+   "blue",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 16,
+  "image": "/assets/products/p065.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Dresses / Black",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p066",
+  "name": "109F Blue A-Line Dress",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Dress",
+  "price": 119,
+  "currency": "USD",
+  "color": "#2B4C7E",
+  "colorName": "Blue",
+  "material": "Viscose blend",
+  "style": [
+   "Elegant",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "👗",
+  "rating": 4.4,
+  "reviews": 668,
+  "description": "Gini and Jony Girl's Vanya White Polka Dot Kidswear. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "連身裙，藍色。材質：Viscose blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "藍色連身裙",
+  "tags": [
+   "dresses",
+   "連身裙",
+   "白色",
+   "white",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 16,
+  "image": "/assets/products/p066.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Dresses / Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p067",
+  "name": "Gini and Jony Girls Black Dress",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Dress",
+  "price": 119,
+  "currency": "USD",
+  "color": "#1F2328",
+  "colorName": "Black",
+  "material": "Viscose blend",
+  "style": [
+   "Elegant",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "👗",
+  "rating": 4.7,
+  "reviews": 743,
+  "description": "Gini and Jony Girls Black Dress. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "連身裙，黑色。材質：Viscose blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "黑色連身裙",
+  "tags": [
+   "dresses",
+   "連身裙",
+   "黑色",
+   "black",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 16,
+  "image": "/assets/products/p067.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Dresses / Black",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p068",
+  "name": "United Colors of Benetton Women Solid Grey Dresses",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Dress",
+  "price": 119,
+  "currency": "USD",
+  "color": "#8A9099",
+  "colorName": "Grey",
+  "material": "Viscose blend",
+  "style": [
+   "Elegant",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "👗",
+  "rating": 4.5,
+  "reviews": 135,
+  "description": "United Colors of Benetton Women Solid Grey Dresses. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "連身裙，灰色。材質：Viscose blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "灰色連身裙",
+  "tags": [
+   "dresses",
+   "連身裙",
+   "灰色",
+   "grey",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 16,
+  "image": "/assets/products/p068.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Dresses / Grey",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p069",
+  "name": "Forever New Women Stone Cream Jacket",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jacket",
+  "price": 189,
+  "currency": "USD",
+  "color": "#EFE8DA",
+  "colorName": "Cream",
+  "material": "Cotton twill",
+  "style": [
+   "Classic",
+   "Smart Casual"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "🧥",
+  "rating": 4.7,
+  "reviews": 549,
+  "description": "Forever New Women Stone Cream Jacket. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "外套，奶油色。材質：Cotton twill。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "奶油色外套",
+  "tags": [
+   "jackets",
+   "外套",
+   "奶油色",
+   "cream",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "outerwear"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p069.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / Cream",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p070",
+  "name": "Nike Men Casual Olive Jacket",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jacket",
+  "price": 189,
+  "currency": "USD",
+  "color": "#5B6142",
+  "colorName": "Olive",
+  "material": "Cotton twill",
+  "style": [
+   "Classic",
+   "Smart Casual"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "🧥",
+  "rating": 4.6,
+  "reviews": 186,
+  "description": "Forever New Women Indigo Wash Blue Jacket. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "外套，橄欖綠。材質：Cotton twill。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "橄欖綠外套",
+  "tags": [
+   "jackets",
+   "外套",
+   "藍色",
+   "blue",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "outerwear"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p070.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / Olive",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p071",
+  "name": "United Colors of Benetton Men Solid Blue Sweater",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweater",
+  "price": 89,
+  "currency": "USD",
+  "color": "#2B4C7E",
+  "colorName": "Blue",
+  "material": "Merino blend",
+  "style": [
+   "Cozy",
+   "Minimal"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Men",
+  "emoji": "🧶",
+  "rating": 4.2,
+  "reviews": 66,
+  "description": "United Colors of Benetton Men Solid Blue Sweater. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "毛衣，藍色。材質：Merino blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "藍色毛衣",
+  "tags": [
+   "sweaters",
+   "毛衣",
+   "藍色",
+   "blue",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p071.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweaters / Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p072",
+  "name": "Scullers Men Stripes White Sweaters",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweater",
+  "price": 89,
+  "currency": "USD",
+  "color": "#F2F3F5",
+  "colorName": "White",
+  "material": "Merino blend",
+  "style": [
+   "Cozy",
+   "Minimal"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Men",
+  "emoji": "🧶",
+  "rating": 4.3,
+  "reviews": 349,
+  "description": "United Colors Of Benetton Men Heavy Winter Grey Sweaters. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "毛衣，白色。材質：Merino blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "白色毛衣",
+  "tags": [
+   "sweaters",
+   "毛衣",
+   "灰色",
+   "grey",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p072.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweaters / White",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p073",
+  "name": "Turtle Check Men Navy Blue Shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shirt",
+  "price": 79,
+  "currency": "USD",
+  "color": "#1F2E4D",
+  "colorName": "Navy Blue",
+  "material": "Cotton poplin",
+  "style": [
+   "Smart Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Men",
+  "emoji": "👔",
+  "rating": 4.5,
+  "reviews": 513,
+  "description": "Turtle Check Men Navy Blue Shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "襯衫，海軍藍。材質：Cotton poplin。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "海軍藍襯衫",
+  "tags": [
+   "shirts",
+   "襯衫",
+   "海軍藍",
+   "navy blue",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 9,
+  "image": "/assets/products/p073.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shirts / Navy Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p074",
+  "name": "John Miller Men Solid Type Black Trousers",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Trousers",
+  "price": 99,
+  "currency": "USD",
+  "color": "#1F2328",
+  "colorName": "Black",
+  "material": "Cotton twill",
+  "style": [
+   "Classic",
+   "Minimal"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Cool",
+   "Cold"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.7,
+  "reviews": 609,
+  "description": "John Miller Men Solid Type Black Trousers. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "長褲，黑色。材質：Cotton twill。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "name_zh": "黑色長褲",
+  "tags": [
+   "trousers",
+   "長褲",
+   "黑色",
+   "black",
+   "apparel",
+   "fashion"
+  ],
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "none"
+  },
+  "returnRate": 14,
+  "image": "/assets/products/p074.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Black",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
  }
 ]

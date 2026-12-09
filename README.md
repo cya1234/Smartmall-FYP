@@ -655,8 +655,9 @@ how to reset between rounds. Short version:
 
 ## Catalogue and sizing
 
-50 products across six categories. The range is fashion only: apparel, footwear, accessories and winter wear,
-plus a small home and beauty corner. The electronics and computer-accessory lines were removed so the catalogue stays about clothing.
+57 products across five categories. The range is fashion only: apparel, footwear, accessories, winter wear and a small
+beauty corner. Every image is product photography with a source credit — there are no
+drawn or generated garment images left in the catalogue. The electronics and computer-accessory lines were removed so the catalogue stays about clothing.
 
 All product photos come from the Myntra fashion dataset, including the twelve garments added when the catalogue was re-focused on clothing.
 rather than pretending otherwise. `python tools/add_tech_products.py` regenerates both
@@ -700,6 +701,37 @@ A size selector on a pair of earbuds is a bug, not a feature, so the page shows
 `#/tryon` offers **ten sample people** — the four CatVTON demo photos plus six
 catalogue model shots — so the feature can be tried without photographing yourself.
 Built by `python tools/build_person_samples.py`, served from `/assets/persons/`.
+
+## Storefront services
+
+| Service | State |
+|---|---|
+| Catalogue, search, filtering, product pages | live |
+| Cart and checkout | live |
+| **Orders and status tracking** | live — `POST /api/orders`, `#/order/<id>` |
+| Accounts and guest checkout | live |
+| **Wishlist** | live — heart on every card, `#/wishlist`, browser-local |
+| CATVTON try-on with curated demo garments | live |
+| **Per-product SEO metadata** | live — title, description, OG, canonical, Product JSON-LD |
+| Payment, real fulfilment status | not implemented — the demo says so on the page |
+
+Orders live in `lib/orders.js` (in memory, like the rest of the demo state). The status
+advances on a timer rather than from a warehouse scan, and the order page states that
+plainly instead of implying a real fulfilment pipeline.
+
+`IMPLEMENTATION_REPORT.md` is the status report: what was enabled, what assets were
+added, what is still pending, and the asset-rights and privacy notes.
+
+### Try-on demo garments
+
+`data/tryon-garments.json` is a curated set of 17 garments across dresses, tops,
+outerwear and bottoms, chosen for input quality (front-facing, one garment visible,
+clean silhouette) rather than "everything in these subcategories". The try-on page groups
+them by category. Each entry records why it was picked and whether a real synthesis has
+been run for it; none have yet, which the file states.
+
+`python tools/test_storefront_e2e.py` checks the demo set, the catalogue metadata rules,
+the order API, the SEO tags and the try-on privacy controls — 31 checks.
 
 ## The floating assistant, and follow-ups
 

@@ -1,13 +1,15 @@
 // js/views/tryon.js — virtual try-on (simulated diffusion) + private friend voting.
 import { postJSON, getJSON } from '../api.js';
 import { toast, hexA, esc, pName, t, isZh, mediaInner } from '../ui.js';
-import { loadPhoto, savePhoto, toStorableDataUrl } from '../closetPhoto.js';
+import { loadPhoto, savePhoto, toStorableDataUrl, clearPhoto } from '../closetPhoto.js';
 
 export function render(root, ctx) {
-  const garments = ctx.products.filter((p) => ['Dress', 'Shirt', 'Sweater', 'Jacket', 'Ski Jacket', 'Fleece', 'Trousers', 'Ski Pants'].includes(p.subcategory));
-  const initial = ctx.state.tryonProduct && ctx.products.find((p) => p.id === ctx.state.tryonProduct)
-    ? ctx.state.tryonProduct
-    : garments[0]?.id;
+  // The demo garment set is curated in data/tryon-garments.json and served by
+  // /api/tryon/garments: a short, hand-picked list rather than every garment, because
+  // try-on quality depends on the input photo.
+  let garments = [];
+  let demoCategories = [];
+  let garment = null;
 
   root.innerHTML = `
     <section class="container">
@@ -26,6 +28,8 @@ export function render(root, ctx) {
               <p class="muted small">${esc(isZh() ? "建議：正面、腰部以上半身、光線均勻" : "Tip: front-facing, waist-up, even lighting" )}</p>
               <button class="btn btn-ghost" id="upload-btn">📷 ${esc(t('tryon.uploadTitle'))}</button>
               <input type="file" id="photo-input" accept="image/*" class="hidden" />
+              <button class="btn btn-ghost hidden" id="delete-photo" style="margin-top:8px">🗑 ${esc(t('tryon.deletePhoto'))}</button>
+              <p class="tryon-privacy">🔒 ${esc(t('tryon.privacy'))}</p>
               <p class="muted small" style="margin:14px 0 6px">${esc(t('tryon.orSample'))}</p>
               <div class="sample-people" id="sample-people"></div>
             </div>
@@ -46,14 +50,9 @@ export function render(root, ctx) {
         </div>
 
         <div>
-          <h3 style="margin:0 0 12px">${esc(t('sv.selectGarment'))}</h3>
-          <div class="garment-list" style="grid-template-columns:1fr 1fr">
-            ${garments.map((g) => `<div class="garment ${g.id === initial ? 'active' : ''}" data-id="${g.id}">
-              <div class="g-emoji">${mediaInner(g, '1.7rem')}</div>
-              <div class="g-name">${esc(pName(g))}</div>
-              <div class="muted small">${esc(g.colorName)}</div>
-            </div>`).join('')}
-          </div>
+          <h3 style="margin:0 0 6px">${esc(t('tryon.demoTitle'))}</h3>
+          <p class="muted small" style="margin:0 0 12px">${esc(t('tryon.demoSub'))}</p>
+          <div id="demo-garments"><div class="muted small">${esc(t('common.loading'))}</div></div>
         </div>
       </div>
 
@@ -70,7 +69,6 @@ export function render(root, ctx) {
   const pollHost = root.querySelector('#sv-poll');
 
   let photo = null;
-  let garment = garments.find((g) => g.id === initial) || garments[0];
   let groupId = 'bff';
   let groups = [];
 
@@ -111,6 +109,7 @@ export function render(root, ctx) {
       drawPreview();
       // Remember the photo for the virtual closet, downscaled to fit storage.
       try { savePhoto(toStorableDataUrl(img)); } catch { /* quota or private mode */ }
+      setDeleteVisible(true);
       toast(isZh() ? '照片已載入，選擇服飾即可試穿' : 'Photo loaded — pick a garment');
     };
     img.src = src;
@@ -218,14 +217,78 @@ export function render(root, ctx) {
     }
   }
 
-  root.querySelectorAll('.garment').forEach((el) =>
-    el.addEventListener('click', () => {
-      root.querySelectorAll('.garment').forEach((x) => x.classList.remove('active'));
-      el.classList.add('active');
-      garment = garments.find((g) => g.id === el.dataset.id);
-      ctx.state.tryonProduct = garment.id;
-      if (photo) synthesize();
-    }));
+  // ---- Curated demo garments ----------------------------------------------
+  async function loadDemoGarments() {
+    const host = root.querySelector('#demo-garments');
+    if (!host) return;
+    try {
+      const d = await getJSON('/api/tryon/garments');
+      demoCategories = d.categories || [];
+      garments = (d.garments || []).map((g) => {
+        const full = ctx.products.find((p) => p.id === g.id) || {};
+        return { ...full, id: g.id, category: g.category, note: g.note, verified: g.verified };
+      });
+      if (!garments.length) throw new Error('empty');
+    } catch {
+      // Fall back to the old behaviour if the curated list cannot be loaded.
+      garments = ctx.products
+        .filter((p) => ['Dress', 'Shirt', 'Sweater', 'Jacket', 'Fleece', 'Trousers'].includes(p.subcategory))
+        .slice(0, 12)
+        .map((p) => ({ ...p, category: 'tops' }));
+      demoCategories = [{ id: 'tops', zh: '服飾', en: 'Garments' }];
+    }
+
+    const wanted = ctx.state.tryonProduct;
+    garment = garments.find((g) => g.id === wanted) || garments[0] || null;
+    if (garment) ctx.state.tryonProduct = garment.id;
+
+    host.innerHTML = demoCategories.map((cat) => {
+      const items = garments.filter((g) => g.category === cat.id);
+      if (!items.length) return '';
+      return `<h4 class="demo-cat">${esc(isZh() ? cat.zh : cat.en)}</h4>
+        <div class="garment-list" style="grid-template-columns:repeat(3,1fr)">
+          ${items.map((g) => `<div class="garment ${g.id === garment?.id ? 'active' : ''}" data-id="${esc(g.id)}">
+            <div class="g-emoji">${mediaInner(g, '1.7rem')}</div>
+            <div class="g-name">${esc(pName(g))}</div>
+            <div class="muted small">${esc(g.colorName || '')}</div>
+          </div>`).join('')}
+        </div>`;
+    }).join('');
+
+    host.querySelectorAll('.garment').forEach((el) =>
+      el.addEventListener('click', () => {
+        host.querySelectorAll('.garment').forEach((x) => x.classList.remove('active'));
+        el.classList.add('active');
+        garment = garments.find((g) => g.id === el.dataset.id) || garment;
+        ctx.state.tryonProduct = garment.id;
+        if (photo) synthesize();
+      }));
+  }
+  loadDemoGarments();
+
+  // ---- Delete the uploaded photo ------------------------------------------
+  // The brief requires that a shopper can remove what they uploaded. The photo lives in
+  // this browser's storage only (see closetPhoto.js), so removing it means clearing the
+  // canvas, the stored copy and any result derived from it.
+  const deleteBtn = root.querySelector('#delete-photo');
+  function setDeleteVisible(on) {
+    if (!deleteBtn) return;
+    deleteBtn.classList.toggle('hidden', !on);
+  }
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', () => {
+      photo = null;
+      clearPhoto();
+      canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.classList.add('hidden');
+      resultImg.classList.add('hidden');
+      resultImg.removeAttribute('src');
+      placeholder.classList.remove('hidden');
+      note.textContent = '';
+      setDeleteVisible(false);
+      toast(t('tryon.deleted'));
+    });
+  }
 
   // ---- Share to private group --------------------------------------------
   root.querySelector('#sv-share').addEventListener('click', async () => {

@@ -112,34 +112,57 @@ print("\n== onboarding actually changes the ranking ==")
 # The point of the survey is not to store answers, it is to reorder results. "black"
 # spans categories (streetwear, a watch, earbuds), so a category preference must move
 # the matching item up rather than merely being recorded.
+def scored(query="black"):
+    _, r = call("/api/assistant", {"query": query, "lang": "zh"})
+    return {a["id"]: a.get("score", 0) for a in (r.get("alternatives") or [])}
+
+
 def alternatives(query="black"):
     _, r = call("/api/assistant", {"query": query, "lang": "zh"})
     return [a["id"] for a in (r.get("alternatives") or [])]
 
 call("/api/onboarding", {"categories": [], "styles": [], "colours": [], "avoidColours": []})
-base = alternatives()
-call("/api/onboarding", {"categories": [], "styles": [], "colours": [], "avoidColours": []})
-base = alternatives()
-cats = {}
-for pid in base:
-    _, prod = call(f"/api/products/{pid}")
-    cats[pid] = prod.get("category")
 
-# Pick any category present in the results but not the category of the top item; a
-# preference for it should reorder the list. Requiring one specific category made the
-# test depend on the catalogue's current contents.
-first_cat = cats.get(base[0]) if base else None
-tried = [c for c in dict.fromkeys(cats.values()) if c and c != first_cat]
-changed = False
-for cat in tried:
-    call("/api/onboarding", {"categories": [cat], "styles": [], "colours": [], "avoidColours": []})
-    after = alternatives()
-    if after != base:
-        changed = True
+def categories_of(ids):
+    cats = {}
+    for pid in ids:
+        _, prod = call(f"/api/products/{pid}")
+        cats[pid] = prod.get("category")
+    return cats
+
+# Discover a probe query that spans categories: after the catalogue became fashion-only,
+# "black" returns apparel almost exclusively, so preferring a category could not change
+# the order and the assertion depended on the catalogue rather than on the behaviour.
+probe = None
+for q in ("black", "bag", "shirt", "外套", "針織", "連身裙", "shoes"):
+    ids = alternatives(q)
+    if len(ids) >= 2 and len(set(categories_of(ids).values())) >= 2:
+        probe = q
         break
+check("found a query spanning categories", probe is not None, f"probe={probe}")
+
+base = alternatives(probe or "black")
+cats = categories_of(base)
+first_cat = cats.get(base[0]) if base else None
+target_cat = next((c for c in dict.fromkeys(cats.values()) if c and c != first_cat), None)
+
 check("results are returned for the probe query", len(base) >= 2, f"base={base}")
-check("a category preference changes the order", changed,
-      f"tried {tried} on {base}")
+
+if target_cat:
+    before = scored(probe or "black")
+    call("/api/onboarding", {"categories": [target_cat], "styles": [], "colours": [], "avoidColours": []})
+    after = scored(probe or "black")
+    matching = [pid for pid, c in cats.items() if c == target_cat]
+    raised = [pid for pid in matching if after.get(pid, 0) > before.get(pid, -1)]
+    # Items outside the preferred category must not be raised.
+    others = [pid for pid, c in cats.items() if c != target_cat]
+    raised_others = [pid for pid in others if after.get(pid, 0) > before.get(pid, -1)]
+    check("a category preference raises matching items", bool(raised),
+          f"{target_cat}: raised {raised} of {matching}")
+    check("it does not raise other categories", not raised_others,
+          f"unexpectedly raised {raised_others}")
+else:
+    check("a category preference raises matching items", False, "no second category in results")
 
 print("\n== click attention is exposed and bounded ==")
 code, att = call("/api/engagement")

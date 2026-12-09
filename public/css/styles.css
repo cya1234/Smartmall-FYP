@@ -965,3 +965,39 @@ input:focus, select:focus, textarea:focus {
 @media (max-width: 520px) {
   .chatw-panel { width: calc(100vw - 24px); height: calc(100vh - 150px); }
 }
+
+/* ---- try-on demo garments + privacy ---- */
+.demo-cat {
+  margin: 14px 0 8px; font-size: 0.82rem; font-weight: 700;
+  color: var(--muted, #8a9099); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.demo-cat:first-child { margin-top: 0; }
+.tryon-privacy {
+  margin: 12px 0 0; font-size: 0.72rem; line-height: 1.55;
+  color: var(--muted, #8a9099); max-width: 46ch;
+}
+
+/* ---- wishlist ---- */
+.wish-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(255, 255, 255, 0.92); font-size: 0.95rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); transition: transform 0.14s ease;
+}
+.wish-btn:hover { transform: scale(1.1); }
+.wish-btn.on { background: #fff; }
+.product-card { position: relative; }
+.wish-detail.on { border-color: #e17055; }
+
+/* ---- order tracking ---- */
+.order-timeline { list-style: none; margin: 0; padding: 0 0 0 6px; display: flex; flex-direction: column; gap: 10px; }
+.order-timeline li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; color: var(--muted, #8a9099); }
+.order-timeline li .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--line, #e3e5ea); flex: 0 0 auto; }
+.order-timeline li.done { color: var(--ink, #1a1d22); }
+.order-timeline li.done .dot { background: #27ae60; }
+.order-timeline li.current { font-weight: 700; }
+.order-timeline li.current .dot { background: var(--brand, #6c5ce7); box-shadow: 0 0 0 4px var(--brand-soft, rgba(108, 92, 231, 0.18)); }
+.order-line { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line, #e3e5ea); }
+.order-line:last-of-type { border-bottom: none; }
+.ol-thumb { width: 48px; height: 60px; border-radius: 8px; overflow: hidden; background: var(--surface-2, #f4f5f7); display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
