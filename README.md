@@ -729,6 +729,11 @@ SMTP setup: copy `.mail.json.example` to `.mail.json` and fill in the host/port/
 password. `.mail.json` is gitignored. Gmail needs an App Password, not the account
 password.
 
+With SMTP configured, verify the whole path (one test email plus one reset email to a
+`+alias` of the configured address, then a full reset round trip):
+
+    node tools/test_mail.mjs
+
 ### Social
 
 | Feature | Where | Notes |
