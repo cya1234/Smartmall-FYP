@@ -14,6 +14,7 @@ Everything is best-effort: if Telegram is not configured the report is still wri
 the Drive folder is missing it falls back to `reports/` in the project and says so.
 """
 import argparse
+import glob
 import json
 import os
 import re
@@ -86,6 +87,10 @@ GREY = RGBColor(0x77, 0x77, 0x77)
 # because "personalised" contains "person", and "HK shoe sizing" under try-on because
 # of "shoe". Patterns are listed most-specific first.
 AREAS = [
+    ("AI 助手", [r"\bagent\b", r"\baesrec\b", r"\bllm\b", r"\bstyle assistant\b"]),
+    ("社交與通知", [r"\bsocial\b", r"\bdms?\b", r"\bmessages?\b", r"\bnotifications?\b",
+                    r"\bgroup chat\b", r"\bsse\b", r"\bfriend[- ]?feedback\b"]),
+    ("商店與購物流程", [r"\bstorefront\b", r"\bwishlist\b", r"\borders?\b", r"\bseo\b", r"\bcheckout\b"]),
     ("虛擬試穿", [r"\btry[- ]?on\b", r"\bcatvton\b", r"\bsampler\b", r"\bscheduler\b", r"\bsteps?\b"]),
     ("A/B 實驗", [r"\ba/b\b", r"\bexperiment\b", r"\bconversion\b"]),
     ("帳號與登入", [r"\bauth\b", r"\blog[- ]?in\b", r"\bsign[- ]?in\b", r"\bsign[- ]?up\b",
@@ -118,6 +123,9 @@ def area_of(commit):
 
 # Areas that map to FAQ tags so the questions match what actually changed.
 AREA_TAGS = {
+    "AI 助手": ["agent", "aesrec", "llm", "assistant"],
+    "社交與通知": ["social", "dm", "notification"],
+    "商店與購物流程": ["storefront", "orders", "seo"],
     "虛擬試穿": ["tryon", "performance"],
     "商品目錄與尺碼": ["catalogue", "size", "sizing"],
     "帳號與登入": ["auth", "login"],
@@ -132,9 +140,12 @@ AREA_TAGS = {
 # Plain-language description of what each area means for a reader who does not want
 # commit messages or file names. Used only by the short version.
 AREA_SUMMARY = {
+    "AI 助手": "新增統一時尚助手：Aesrec 100 分評分、朋友意見同意流程、旅行穿搭規劃、試穿相簿與風格問卷",
+    "社交與通知": "新增穿搭動態牆、私訊、群組聊天與即時通知",
+    "商店與購物流程": "完成商店流程：收藏、訂單狀態、商品 SEO 與商品圖片政策",
     "虛擬試穿": "改善虛擬試穿的畫質與速度，並修正一個影響輸出品質的問題",
     "商品目錄與尺碼": "擴充商品種類，並把鞋碼改為香港慣用的標示方式",
-    "帳號與登入": "新增登入系統，不同使用者的資料分開儲存",
+    "帳號與登入": "登入系統加固：密碼政策、記住我、密碼重設電郵、個人資料管理與登出所有裝置",
     "A/B 實驗": "建立 A/B 實驗框架，用來比較兩種評分方式哪一種更有效",
     "個人化（問卷／搜尋／點擊）": "新增進站問卷與搜尋紀錄；系統會根據點擊行為調整推薦",
     "穿搭評分": "移除評分機制對小眾風格的偏見，並以數據驗證改善幅度",
@@ -145,10 +156,10 @@ AREA_SUMMARY = {
 }
 
 STATUS_SIX = [
-    ("1", "十題進站問卷 + 更多商品", "完成", "52 件商品；問卷會實際改變排序"),
+    ("1", "十題進站問卷 + 更多商品", "完成", "57 件商品；問卷會實際改變排序"),
     ("2", "AesRec 用下單率／點擊率比較方法", "框架完成，缺數據", "三組 A/B 已建，未有真實受測者"),
     ("3", "從點擊習慣學習推薦", "邏輯完成，缺數據", "分類注意力，上限 +20%"),
-    ("4", "可靠可用的登入系統", "完成", "scrypt、HttpOnly、分帳號資料"),
+    ("4", "可靠可用的登入系統", "完成", "scrypt、HttpOnly、記住我、密碼重設電郵、登出所有裝置"),
     ("5", "真實搜尋歷史", "完成", "三種入口統一記錄"),
     ("6", "小眾風格偏見問題", "完成", "已量化並修正，配色權重降至 10%"),
 ]
@@ -157,9 +168,13 @@ SIMULATED = [
     ("價格預測", "合成 800 天價格歷史（含節日標記）"),
     ("門市庫存／O2O", "規則生成，非真實庫存"),
     ("比價（七個平台）", "模擬報價"),
-    ("二手估價", "公式計算"),
+    ("訂單狀態／物流", "示範結帳；狀態隨時間自動推進，非真實物流"),
     ("退貨風險", "規則模型 + profile"),
-    ("虛擬試穿／以圖搜尋／穿搭評分", "真實模型推論"),
+    ("Aesrec 100 分（情境評分）", "規則式評分（可解釋、可測試），非機器學習模型"),
+    ("朋友意見／投票", "真實帳戶操作；經確認才發送，連結 24 小時失效"),
+    ("商品照片", "Myntra 公開資料集（研究／教學用途，不可直接用於商業）"),
+    ("虛擬試穿／以圖搜尋（相片分）", "真實模型推論（CatVTON／CLIP）"),
+    ("本地 LLM（意圖路由）", "qwen2.5:3b；只做意圖分類，唔會評分或作數"),
 ]
 
 
@@ -349,8 +364,9 @@ def build_doc(facts, faq, cfg, since):
     h1(doc, "五、下一步與風險")
     body(doc, "建議優先次序：")
     bullet(doc, "收 A/B 數據（15–25 位同學，每組 30 次瀏覽）—— 這是目前唯一無法用寫程式解決的事")
-    bullet(doc, "整理答辯用的數字表：測試數、延遲、準確率、商品數")
-    bullet(doc, "試穿輸入指引（正面、腰部以上、簡單背景）")
+    bullet(doc, "整理答辯用數字表：測試數（332 Python + 35 Node + 6 SSE + 9 Mail）、延遲、準確率、商品數 57")
+    bullet(doc, "示範流程排練：商店 → AI 助手（Aesrec 評分）→ 朋友意見確認 → 訂單狀態 → 試穿相簿")
+    bullet(doc, "影片試穿：現時為多圖相簿；真影片需影片模型或雲端 API（有預算與私隱考慮，暫緩）")
     p = doc.add_paragraph()
     r = p.add_run("最大風險：")
     r.bold = True
@@ -362,6 +378,8 @@ def build_doc(facts, faq, cfg, since):
     h2(doc, "6.1 哪些是示範資料")
     table(doc, ["功能", "真實程度"], SIMULATED)
     body(doc, "老師問起時要先講清楚，主動說明比被追問好。")
+    body(doc, "商品照片全部來自 Myntra 公開資料集（HuggingFace），只供研究／教學用途；"
+              "CatVTON 模型亦為非商業授權（CC BY-NC-SA 4.0）。若要商業上線，兩者都需要更換。", size=9.5)
 
     h2(doc, "6.2 教授六點完成度")
     table(doc, ["#", "要求", "狀態", "說明"], STATUS_SIX)
@@ -370,6 +388,10 @@ def build_doc(facts, faq, cfg, since):
     bullet(doc, "A/B 實驗：框架完成，但沒有真實受測者（系統內的次數是測試程式寫入的）")
     bullet(doc, "點擊學習：邏輯與測試完成，沒有真實點擊數據")
     bullet(doc, "問卷效果：用測試帳號驗證排序會改變，但沒有人真的填過")
+    bullet(doc, "AI 助手（Aesrec 評分、旅行規劃）：以衣櫃資料與規則驗證，沒有真人評分對照")
+    bullet(doc, "社交功能（動態牆、私訊、群組）：以兩個測試帳戶驗證流程，沒有真實用戶參與")
+    bullet(doc, "朋友意見流程：確認前零通知、24 小時連結、免帳戶回覆均已測試，但未經真人使用")
+    bullet(doc, "影片試穿：未實作；目前是 CatVTON 多圖相簿（明確標示非影片）")
 
     # ------------------------------------------------------------- 附錄
     doc.add_page_break()
@@ -616,9 +638,12 @@ def build_simple_doc(facts, since):
 
     # ---- 摘要
     h1(doc, "一、本週摘要")
-    lead = (f"本週完成 {len(commits)} 項改動，集中在"
-            + "、".join(a for a, _ in top[:3])
-            + "。" if commits else "本週沒有新的改動。")
+    if commits:
+        names = [a for a, _ in top]
+        shown = names if len(names) <= 4 else names[:3] + ["等"]
+        lead = f"本週完成 {len(commits)} 項改動，涵蓋 {len(names)} 個範疇：" + "、".join(shown) + "。"
+    else:
+        lead = "本週沒有新的改動。"
     body(doc, lead, size=11)
 
     if top:
@@ -630,11 +655,12 @@ def build_simple_doc(facts, since):
     # ---- 關鍵數字
     h1(doc, "二、目前規模")
     total_checks = sum(t["checks"] for t in facts["tests"])
+    n_pages = len(glob.glob(os.path.join(ROOT, "public", "js", "views", "*.js")))
     rows = [
         ["商品數量", f"{sum(facts['catalogue'].values()) if facts['catalogue'] else 0} 件"],
-        ["功能頁面", "20 個"],
+        ["功能頁面", f"{n_pages} 個"],
         ["自動化測試", f"{len(facts['tests'])} 個檔案，約 {total_checks} 項檢查"],
-        ["AI 服務", "4 個（視覺搜尋／價格預測／虛擬試穿／穿搭評分）"],
+        ["AI 服務", "5 個（視覺搜尋／價格預測／虛擬試穿／穿搭評分／本地 LLM 路由）"],
         ["本週改動", f"{len(commits)} 項"],
     ]
     table(doc, ["項目", "數量"], rows, widths=[4.0, 8.0])
@@ -646,18 +672,25 @@ def build_simple_doc(facts, since):
     table(doc, ["#", "要求", "狀態", "說明"], clean)
     body(doc, "第 2 點與第 3 點的系統已完成，但尚缺真實使用者數據，"
               "因此以「框架完成、待收集」表述，未列為已完成。", size=9.5)
+    body(doc, "另外，本週新增的「AI 助手」與「社交與通知」屬教授六點以外的延伸功能："
+              "前者把穿搭評分、朋友意見同意流程、旅行規劃與風格問卷整合為一個助手；"
+              "後者提供動態牆、私訊與群組聊天。兩者均已連同自動化測試交付。", size=9.5)
 
     # ---- 下一步
     h1(doc, "四、下一步")
     bullet(doc, "收集真實使用者數據（目標 15–25 位），驗證推薦與評分的實際效果")
-    bullet(doc, "整理示範流程與答辯用數據表")
-    bullet(doc, "依測試結果調整推薦權重")
+    bullet(doc, "整理答辯用示範流程（商店 → AI 助手評分 → 朋友意見 → 訂單）與數字表")
+    bullet(doc, "影片試穿：現時以多圖相簿呈現；若要真影片需更強模型或雲端 API（預算待定）")
 
     # ---- 限制
     h1(doc, "五、須說明的事項")
-    body(doc, "為避免誤解，以下資料為示範用途的模擬數據，非真實交易紀錄："
-              "價格歷史、門市庫存、比價報價、二手估價。"
-              "虛擬試穿、以圖搜尋、穿搭評分與價格預測為真實模型推論。", size=9.5)
+    body(doc, "為避免誤解，以下為示範用途的資料，並非真實交易紀錄："
+              "價格歷史、門市庫存、比價報價、訂單狀態（示範結帳，未經付款）。"
+              "虛擬試穿與以圖搜尋為真實模型推論；"
+              "Aesrec 100 分為可解釋的規則式評分，不是機器學習模型；"
+              "本地 LLM 只負責意圖分類，不會評分或產生數字。"
+              "朋友意見與動態牆以真實帳戶運作，但至今只有測試帳戶使用，未有真實校外用戶。"
+              "商品照片來自公開研究資料集，只供教學示範，商業上線前需更換為授權圖片。", size=9.5)
 
     doc.add_paragraph()
     p = doc.add_paragraph()
