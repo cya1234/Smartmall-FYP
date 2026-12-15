@@ -243,8 +243,11 @@ tv2 = tc.get("result", {}).get("tryon_video") or {}
 check("confirm runs the try-on; offline is reported honestly", tv2.get("status") in ("ready", "needs_more_input"),
       f"status={tv2.get('status')} reason={tv2.get('reason', '')}")
 if tv2.get("status") != "ready":
-    check("offline path says the service is not running", tv2.get("reason") == "tryon_service_offline"
-          or "start-with-ai" in (tv2.get("user_message") or ""), (tv2.get("user_message") or "")[:50])
+    reason = tv2.get("reason")
+    msg = tv2.get("user_message") or ""
+    ok = (reason == "tryon_service_offline" and "start-with-ai" in msg) or (
+        reason == "generation_failed" and ("相片" in msg or "photo" in msg.lower()))
+    check("failure path is reported honestly", ok, f"reason={reason} · {msg[:40]}")
 else:
     check("album frames carry AI label fields", tv2.get("is_video") is False and tv2.get("ai_generated") is True and len(tv2.get("frames", [])) >= 1)
 
