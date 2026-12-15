@@ -55,3 +55,5 @@ tmprlviwokv/
 __pycache__/
 *.pyc
 
+# Expiring friend-feedback share links (24h)
+data/shares.json

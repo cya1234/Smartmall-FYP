@@ -140,7 +140,19 @@ email_z = f"zoe.{stamp}@example.com"
 z.call("/api/auth/register", {"email": email_z, "password": "Strong9999", "name": "Zoe"})
 code, r = z.call("/api/auth/forgot", {"email": email_z})
 code_ok = r.get("code")
-check("forgot returns a reset code when mail is not configured", code == 200 and bool(code_ok), r.get("note"))
+# Two legitimate modes: with SMTP configured the code is only emailed (and the HTTP
+# response must NOT contain it); without SMTP it is shown so the demo still works.
+if r.get("sent") is True:
+    check("forgot emails the reset code (mail configured)", code == 200 and not code_ok,
+          "sent=true, no code in the response")
+    try:
+        resets = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "password-resets.json"), encoding="utf-8"))
+        code_ok = resets.get("resets", {}).get(email_z, {}).get("code")
+    except Exception:
+        code_ok = None
+    check("the emailed code was actually generated", bool(code_ok), f"{len(str(code_ok or ''))} digits")
+else:
+    check("forgot returns a reset code when mail is not configured", code == 200 and bool(code_ok), r.get("note"))
 code, r = z.call("/api/auth/forgot", {"email": "nobody@example.com"})
 check("forgot does not reveal unknown addresses", code == 200 and r.get("sent") is False and "code" not in r)
 code, r = z.call("/api/auth/reset", {"email": email_z, "code": "000000", "password": "ResetPass123"})

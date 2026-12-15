@@ -66,11 +66,28 @@ def purge(tokens):
         soc["notifications"] = [n for n in soc.get("notifications", []) if n.get("userId") not in drop]
         _save(socp, soc)
 
+    _prune_shares(drop)
     return len(drop)
 
 
+def _prune_shares(drop):
+    """Remove friend-feedback shares owned by the dropped accounts."""
+    sp = os.path.join(ROOT, "data", "shares.json")
+    if not os.path.exists(sp):
+        return
+    try:
+        doc = _load(sp, {"shares": {}})
+        shares = doc.get("shares") or {}
+        keep = {t: s for t, s in shares.items() if s.get("ownerId") not in drop}
+        if len(keep) != len(shares):
+            doc["shares"] = keep
+            _save(sp, doc)
+    except Exception:
+        pass
+
+
 # Run timestamps are 10-digit epoch seconds; test local parts carry them after a prefix.
-_TEST_PATTERN = re.compile(r"^[a-z0-9]+[.+]\d{9,}$")
+_TEST_PATTERN = re.compile(r"^[a-z0-9_-]+[.+]\d{9,}$")
 
 
 def sweep_example_accounts():
@@ -107,4 +124,5 @@ def sweep_example_accounts():
         soc["notifications"] = [n for n in soc.get("notifications", []) if n.get("userId") not in drop]
         _save(socp, soc)
 
+    _prune_shares(drop)
     return len(drop)

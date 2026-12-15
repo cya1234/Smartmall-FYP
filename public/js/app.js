@@ -28,6 +28,8 @@ import { render as account } from './views/account.js';
 import { render as feed } from './views/feed.js';
 import { render as messages } from './views/messages.js';
 import { render as notifications } from './views/notifications.js';
+import { render as agent } from './views/agent.js';
+import { render as share } from './views/share.js';
 import { resetSeo } from './seo.js';
 import { initExitIntent } from './exitIntent.js';
  import { mountChatWidget } from './chatWidget.js';
@@ -66,6 +68,7 @@ function setActiveNav(route) {
     priceagent: 'priceagent', memory: 'memory', support: 'support',
     dashboard: 'dashboard', stores: 'stores', closet: 'closet',
     feed: 'feed', messages: 'messages', notifications: 'notifications', account: 'account',
+    agent: 'agent', share: '',
   };
   const active = map[route] ?? '';
   document.querySelectorAll('.main-nav a[data-nav]').forEach((a) => {
@@ -125,6 +128,8 @@ async function render() {
     case 'feed': await feed(app, ctx); break;
     case 'messages': await messages(app, ctx, param); break;
     case 'notifications': await notifications(app, ctx); break;
+    case 'agent': await agent(app, ctx); break;
+    case 'share': await share(app, ctx, param); break;
     case 'cart': cart(app, ctx); break;
     default:
       app.innerHTML = `<div class="container"><div class="empty"><div class="e">404</div><h3>Page not found</h3></div></div>`;

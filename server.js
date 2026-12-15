@@ -36,6 +36,9 @@ import {
 } from './lib/social.js';
 import { addClient, removeClient, pushToUser, clientCount, heartbeat } from './lib/sse.js';
 import { isConfigured as mailConfigured, sendMail, mailStatus } from './lib/mailer.js';
+import { runAgent, agentStatus, buildCtx } from './lib/agent/agent.js';
+import { toolGetUserProfile, toolGetWardrobe } from './lib/agent/agentTools.js';
+import { getShare, addFeedback } from './lib/agent/shares.js';
 import { getMemoryContext, getInsights, getWardrobeCoverage } from './lib/memory.js';
 import { predictReturnRisk, predictCartRisk } from './lib/returnPredict.js';
 import { route as routeQuery } from './lib/agent/router.js';
@@ -262,6 +265,60 @@ async function handleApi(req, res, pathname) {
     const timer = setInterval(() => heartbeat(res), 25000);
     req.on('close', () => { clearInterval(timer); remove(); });
     return undefined;
+  }
+
+  // ---- Unified fashion agent ----------------------------------------------
+  // One endpoint for the agent workflows (score, survey, travel, friend feedback,
+  // try-on album, fallback capsule). Confirmations and image data travel in the body.
+  if (parts[1] === 'agent') {
+    if (parts[2] === 'status' && method === 'GET') {
+      return sendJson(res, 200, await agentStatus());
+    }
+    if (parts[2] === 'context' && method === 'GET') {
+      const me = userForToken(sessionFromRequest(req));
+      const ctx = buildCtx({ account: me, lang: 'zh' });
+      return sendJson(res, 200, {
+        profile: toolGetUserProfile(ctx),
+        wardrobe: toolGetWardrobe(ctx),
+        products: ctx.products.map((p) => ({ id: p.id, name: p.name, name_zh: p.name_zh, image: p.image, subcategory: p.subcategory, colorName: p.colorName })),
+        llm: await agentStatus(),
+      });
+    }
+    if (parts[2] === 'chat' && method === 'POST') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const me = userForToken(sessionFromRequest(req));
+      if (body.image && typeof body.image === 'string') {
+        if (!/^data:image\/(png|jpe?g|webp);base64,/i.test(body.image)) {
+          return sendJson(res, 400, { error: 'invalid_image' });
+        }
+        if (body.image.length > 5.5 * 1024 * 1024) return sendJson(res, 413, { error: 'image_too_large' });
+      }
+      const result = await runAgent({
+        message: body.message || '',
+        lang: body.lang === 'en' ? 'en' : 'zh',
+        sessionId: String(body.sessionId || 'default').slice(0, 64),
+        account: me,
+        confirmToken: body.confirmToken || null,
+        confirmPayload: body.confirmPayload || {},
+        action: body.action || null,
+        image: body.image || null,
+        history: Array.isArray(body.history) ? body.history.slice(-6) : [],
+        origin: `http://${req.headers.host || '127.0.0.1:3000'}`,
+      });
+      return sendJson(res, 200, result);
+    }
+    if (parts[2] === 'share' && parts[3]) {
+      if (method === 'GET') {
+        const s = getShare(parts[3]);
+        return s ? sendJson(res, 200, s) : sendJson(res, 404, { error: 'not_found' });
+      }
+      if (method === 'POST' && parts[4] === 'feedback') {
+        const body = JSON.parse((await readBody(req)) || '{}');
+        const r = addFeedback(parts[3], { name: body.name, works: body.works, improve: body.improve });
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+    }
+    return sendJson(res, 404, { error: 'unknown agent route' });
   }
 
   // ---- Social: feed, DMs, group chats, notifications ----------------------

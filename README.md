@@ -702,6 +702,70 @@ A size selector on a pair of earbuds is a bug, not a feature, so the page shows
 catalogue model shots — so the feature can be tried without photographing yourself.
 Built by `python tools/build_person_samples.py`, served from `/assets/persons/`.
 
+## The unified fashion agent (`#/agent`)
+
+One assistant that covers the workflows in the December agent spec: Aesrec outfit
+scoring, a style survey, friend feedback (with explicit consent), travel outfit plans,
+an AI try-on album, and an external capsule when the closet is short.
+
+| Piece | Where |
+|---|---|
+| Page | `public/js/views/agent.js` → `#/agent` (nav: AI 助手) |
+| Orchestrator | `lib/agent/agent.js` — intent → tools → structured JSON |
+| Local LLM | `lib/agent/llmAgent.js` — Ollama (`qwen2.5:3b-instruct` by default) |
+| Aesrec rubric | `lib/agent/aesrec.js` — deterministic, 8 categories, 100 points |
+| Tools | `lib/agent/agentTools.js` — the nine capabilities |
+| Friend links | `lib/agent/shares.js` → `#/share/<token>` |
+| API | `POST /api/agent/chat`, `GET /api/agent/status`, `GET /api/agent/context`, `GET/POST /api/agent/share/:token` |
+
+### What the LLM does, and what it does not
+
+The local model routes intent and extracts entities (occasion, weather, destination,
+days, activities). It never scores, never invents a wardrobe item, never produces a price
+or a link, and never decides to send something. All numbers come from tools; if Ollama is
+down, a keyword classifier takes over and the response says `llm.source: "rules"`.
+Start it with `ollama serve` (it is already running on `:11434` in this setup).
+
+### Aesrec Score
+
+100 points across occasion & activity (20), colour harmony (15), silhouette & layering
+(15), personal style (15), comfort & weather (10), wardrobe utility (10), confidence &
+self-expression (10), and trend (5 — only counted when the user says it matters).
+`lib/agent/aesrec.js` reads only product metadata, the stated context and the user's own
+profile, so the same outfit in the same context always gets the same score. Every
+response includes the eight subscores with a reason, strengths, improvements, closet
+alternatives, missing information, confidence and a body-safe note: the score is about
+the outfit for the context, never about the person.
+
+### Consent and safety gates
+
+| Action | Gate |
+|---|---|
+| Send to friends | First pass returns a draft (recipients, message, image reference) and a 10-minute confirmation token. Nothing is sent until the user confirms; the link expires after 24h; the photo is a canvas re-encode, so there is no EXIF/location. |
+| Try-on album | Needs a photo, garments and explicit consent (confirmation token). Minors are blocked without guardian consent. Frames are labelled AI-generated, never stored, and never alter body, skin or face. |
+| Travel plan | Weather is what the user says, or an explicit `mild` assumption — no live weather claim. Saving/sharing asks for confirmation. |
+| Preferences | Saved only on survey submit or after an explicit confirmation. |
+
+### Why the try-on output is an album, not a video
+
+CatVTON is a single-image garment-transfer model (768×1024). The machine has an RTX 4070
+with 12 GB, and no image-to-video or video try-on model is installed. Realistic garment
+video would need either a purpose-built video try-on model (research weight, more VRAM) or
+a paid cloud API (photo leaves the machine, per-clip cost), and a local image-to-video
+model at this size would distort the garment — which would break the "realistic, not
+deceptive" rule. So the agent generates up to three CatVTON frames and labels the result
+as an **AI try-on album, not video**; when the CatVTON service is off it says so instead
+of faking a result.
+
+### Tests
+
+    python tools/test_agent_e2e.py     # 67 checks
+
+Covers the rubric (sum, band, confidence, wardrobe-only alternatives), the survey, the
+travel plan, the friend consent gate (nothing sent before confirmation, expiring link,
+reply for a friend without an account), try-on gates (consent, minor, offline), the
+external capsule (no links, ranges only), and privacy (no body data, no demo identity).
+
 ## Accounts, social and notifications
 
 The December request was for more social features, no example personal page, and a
