@@ -1,0 +1,10 @@
+{
+  "_readme": "Rename this file to .mail.json and fill in your SMTP details. It is gitignored. For Gmail: host smtp.gmail.com, port 465, secure true, user your full Gmail address, pass a 16-character App Password (Google Account -> Security -> 2-Step Verification -> App passwords; your normal password will not work). 'from' is usually the same as 'user'. Without this file the forgot-password flow still works: the server shows the reset code on screen instead of emailing it.",
+  "host": "smtp.gmail.com",
+  "port": 465,
+  "secure": true,
+  "user": "your-address@gmail.com",
+  "pass": "your-16-char-app-password",
+  "from": "your-address@gmail.com",
+  "name": "SmartMall"
+}

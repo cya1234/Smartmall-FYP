@@ -147,5 +147,14 @@ code, hist, _ = call("/api/history")
 check("guest history exists as its own bucket", code == 200 and "total" in hist, hist.get("total"))
 
 print()
+# Remove the accounts this run created; otherwise they appear in the social directory.
+try:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from _testdata import purge
+    removed = purge([stamp])
+    print(f"  (cleaned {removed} test accounts)")
+except Exception as exc:
+    print(f"  (cleanup failed: {exc!r})")
+
 print("ALL CHECKS PASSED" if not fails else f"FAILURES: {', '.join(fails)}")
 sys.exit(1 if fails else 0)

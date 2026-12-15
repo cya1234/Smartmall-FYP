@@ -24,10 +24,15 @@ import { render as aesthetic } from './views/aesthetic.js';
 import { render as cart } from './views/cart.js';
 import { render as wishlist } from './views/wishlist.js';
 import { render as order } from './views/order.js';
+import { render as account } from './views/account.js';
+import { render as feed } from './views/feed.js';
+import { render as messages } from './views/messages.js';
+import { render as notifications } from './views/notifications.js';
 import { resetSeo } from './seo.js';
 import { initExitIntent } from './exitIntent.js';
  import { mountChatWidget } from './chatWidget.js';
 import { toggleWishlist } from './wishlist.js';
+import { syncSocial } from './socialBus.js';
 
 const app = document.getElementById('app');
 const state = {
@@ -57,9 +62,10 @@ function parseRoute() {
 function setActiveNav(route) {
   const map = {
     '': '', shop: 'shop', assistant: 'assistant', visual: 'visual', forecast: 'forecast',
-    order: 'order', tryon: 'tryon', cart: 'cart', product: 'shop', blindbox: 'blindbox',
+    order: 'order', tryon: 'tryon', cart: 'cart', product: 'shop',
     priceagent: 'priceagent', memory: 'memory', support: 'support',
     dashboard: 'dashboard', stores: 'stores', closet: 'closet',
+    feed: 'feed', messages: 'messages', notifications: 'notifications', account: 'account',
   };
   const active = map[route] ?? '';
   document.querySelectorAll('.main-nav a[data-nav]').forEach((a) => {
@@ -88,6 +94,11 @@ async function render() {
   const { path, param } = parseRoute();
   setActiveNav(path);
   applyStaticI18n();
+  // Keep the header identity and the live notification stream in step with whatever
+  // the previous page did (login, logout, opening a thread). Not awaited: the page
+  // should paint without waiting for it.
+  loadAccount().catch(() => {});
+  syncSocial().catch(() => {});
   window.scrollTo({ top: 0 });
 
   switch (path) {
@@ -110,6 +121,10 @@ async function render() {
     case 'stores': await stores(app, ctx); break;
     case 'wishlist': await wishlist(app, ctx); break;
     case 'order': await order(app, ctx, param); break;
+    case 'account': await account(app, ctx); break;
+    case 'feed': await feed(app, ctx); break;
+    case 'messages': await messages(app, ctx, param); break;
+    case 'notifications': await notifications(app, ctx); break;
     case 'cart': cart(app, ctx); break;
     default:
       app.innerHTML = `<div class="container"><div class="empty"><div class="e">404</div><h3>Page not found</h3></div></div>`;
@@ -166,6 +181,9 @@ function wireWishlist(ctx) {
 }
 
 async function boot() {
+  // The social stream shows a toast when a notification arrives; the bus module does
+  // not import the UI layer, so the toast function is handed to it here.
+  window.__smToast = (text, link) => toast(text);
   try {
     ctx.products = await getJSON('/api/products');
   } catch {

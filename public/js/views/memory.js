@@ -90,7 +90,8 @@ export async function render(root, ctx) {
           <div class="card avatar-block">
             <div class="av">${u.avatar}</div>
             <div class="nm">${esc(isZh() ? u.name : u.name_en)}</div>
-            <div class="muted small">${esc(u.city)} · ${esc(u.tier)} · ${esc(u.memberSince)}</div>
+            <div class="muted small">${esc([u.city, u.tier, u.memberSince].filter(Boolean).join(' · ')
+              || (u.isGuest ? (isZh() ? '未登入 — 登入後顯示你的資料' : 'Not signed in') : ''))}</div>
           </div>
 
           <div class="card">

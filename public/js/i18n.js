@@ -6,6 +6,10 @@ const DICT = {
     // Shell
     'brand.tagline': '香港時尚網購 · 先試後買',
     'nav.home': '首頁',
+  'nav.feed': '動態',
+  'nav.messages': '訊息',
+  'nav.notifications': '通知',
+  'nav.account': '帳戶設定',
     'nav.shop': '商店',
     'nav.assistant': '搭配顧問',
     'nav.stores': '門市',
@@ -344,6 +348,10 @@ const DICT = {
   en: {
     'brand.tagline': 'Hong Kong fashion, tried before you buy',
     'nav.home': 'Home',
+  'nav.feed': 'Feed',
+  'nav.messages': 'Messages',
+  'nav.notifications': 'Notifications',
+  'nav.account': 'Account',
     'nav.shop': 'Shop',
     'nav.assistant': 'Style Advisor',
     'nav.stores': 'Stores',

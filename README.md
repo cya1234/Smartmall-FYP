@@ -702,6 +702,60 @@ A size selector on a pair of earbuds is a bug, not a feature, so the page shows
 catalogue model shots — so the feature can be tried without photographing yourself.
 Built by `python tools/build_person_samples.py`, served from `/assets/persons/`.
 
+## Accounts, social and notifications
+
+The December request was for more social features, no example personal page, and a
+login system that holds up. All three are in.
+
+### The demo person is gone
+
+`data/profile.json` used to carry a fixed person ("陳大文 / Tai-man Chan"). The page now
+belongs to whoever is signed in; a visitor sees 訪客 / Guest. The measurements in the file
+stay as sizing defaults (the return-risk model needs a body) and are labelled as such.
+The tracked profile no longer contains any name, tier or join date, and the account and
+social data files are gitignored.
+
+### Login and registration
+
+| | |
+|---|---|
+| Password policy | 8+ characters, a letter and a digit; a small common-password blocklist; live hint in the form |
+| Remember me | 30-day session vs the normal 7 days |
+| Forgot password | one-time 6-digit code, 30 minutes, 5 attempts. Emailed when `.mail.json` is configured; shown on screen when it is not, so the flow is demonstrable either way. A reset revokes every session. |
+| Profile | display name, avatar, bio, private-account toggle, change password, sign out of all devices |
+| Privacy | a private account is hidden from the directory and from other people's feeds; its owner can still DM anyone |
+
+SMTP setup: copy `.mail.json.example` to `.mail.json` and fill in the host/port/user/app
+password. `.mail.json` is gitignored. Gmail needs an App Password, not the account
+password.
+
+### Social
+
+| Feature | Where | Notes |
+|---|---|---|
+| Outfit feed | `#/feed` | posts with a photo and/or text, likes, comments |
+| Try-on polls | `#/feed` (posted from `#/tryon`) | real users vote love/ok/no and leave a comment; replaces the old disguised fake-vote simulation |
+| Direct messages | `#/messages` | one-to-one conversations, unread counts, user search to start a chat |
+| Group chats | `#/messages` → 群組 | user-created groups, invite members, group messages |
+| Notification centre | `#/notifications` | DMs, likes, comments, votes, group messages |
+
+### How the user is notified on the website
+
+Three layers, two of them built in:
+
+1. **In-app notification centre** — bell icon with an unread badge, list of events, "mark
+   all read". Works on the next page load.
+2. **Live push (SSE)** — `GET /api/events` keeps one long-lived request per open tab.
+   `lib/sse.js` pushes each notification to that user's tabs; the badge updates and a
+   toast appears within about a second. The browser's EventSource reconnects by itself.
+3. **Desktop notification** (not built; would need the Notification permission) — the
+   browser can show a system popup, but only after the user clicks "Allow", so the
+   in-app badge is the reliable channel.
+
+`tools/test_social_e2e.py` covers the account policy, reset flow, profile edit, privacy
+visibility, DMs, feed likes/comments, real-user poll voting, group chat, notifications
+and access control — 58 checks. It removes the accounts it creates afterwards.
+
 ## Storefront services
 
 | Service | State |

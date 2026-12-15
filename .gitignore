@@ -33,3 +33,25 @@ Thumbs.db
 # Weekly report output and its local config (may hold a Telegram bot token)
 reports/
 .report/
+
+# Account and social data: real registrations, hashed passwords, private messages.
+# These stay local; they are recreated on first run.
+data/users.json
+data/sessions.json
+data/password-resets.json
+data/social.json
+data/social-uploads/
+data/user-state.json
+data/preferences.json
+
+# Mail credentials for password-reset emails (never commit)
+.mail.json
+
+# Prophet eval scratch directory created by the forecast tests
+tmprlviwokv/
+
+
+# Python bytecode from the test helpers
+__pycache__/
+*.pyc
+

@@ -43,8 +43,9 @@ export function render(root, ctx) {
 
           <div class="card" style="margin-top:16px">
             <h3 style="margin-top:0">${esc(t('sv.title'))}</h3>
-            <div class="privacy-bar">🔒 ${esc(t('sv.onlyFriends'))}</div>
-            <div class="chips" id="sv-groups"></div>
+            <p class="muted small" style="margin:0 0 12px">${esc(isZh()
+              ? '把這個試穿造型發到動態牆，讓其他已登入的用戶投票給你意見。'
+              : 'Post this try-on look to the feed so other signed-in users can vote on it.')}</p>
             <button class="btn btn-accent btn-block" id="sv-share" style="margin-top:14px">${esc(t('sv.share'))}</button>
           </div>
         </div>
@@ -56,7 +57,6 @@ export function render(root, ctx) {
         </div>
       </div>
 
-      <div id="sv-poll" style="margin-top:20px"></div>
     </section>
   `;
 
@@ -66,26 +66,8 @@ export function render(root, ctx) {
   const note = root.querySelector('#tryon-note');
   const resultImg = root.querySelector('#tryon-result');
   const photoInput = root.querySelector('#photo-input');
-  const pollHost = root.querySelector('#sv-poll');
 
   let photo = null;
-  let groupId = 'bff';
-  let groups = [];
-
-  // ---- Group picker -------------------------------------------------------
-  getJSON('/api/social/groups').then((d) => {
-    groups = d.groups;
-    root.querySelector('#sv-groups').innerHTML = groups.map((g) => `
-      <button class="chip ${g.id === groupId ? 'active' : ''}" data-g="${g.id}">
-        ${g.emoji} ${esc(isZh() ? g.name_zh : g.name)} · ${g.members.length} ${esc(t('sv.members'))}
-      </button>`).join('');
-    root.querySelectorAll('[data-g]').forEach((b) =>
-      b.addEventListener('click', () => {
-        groupId = b.dataset.g;
-        root.querySelectorAll('[data-g]').forEach((x) => x.classList.toggle('active', x === b));
-      }));
-  }).catch(() => {});
-
   root.querySelector('#upload-btn').addEventListener('click', () => photoInput.click());
   photoInput.addEventListener('change', () => { if (photoInput.files.length) loadPhoto(photoInput.files[0]); });
 
@@ -290,18 +272,30 @@ export function render(root, ctx) {
     });
   }
 
-  // ---- Share to private group --------------------------------------------
+  // ---- Share to the outfit feed as a poll ---------------------------------
+  // The look is posted for real users to vote on (see js/views/feed.js). Without an
+  // account the feed refuses the post, so the click sends the user to log in.
   root.querySelector('#sv-share').addEventListener('click', async () => {
-    if (!photo) { toast(t('sv.selectGarment')); return; }
-    pollHost.innerHTML = `<div class="card box-reveal"><div class="box">📤</div><p class="muted">${esc(t('sv.sharing'))}</p></div>`;
+    if (!garment) { toast(t('sv.selectGarment')); return; }
     try {
-      const poll = await postJSON('/api/social/polls', {
-        productId: garment.id, groupId, imageAttached: true, note: '',
+      const r = await postJSON('/api/social/feed', {
+        type: 'poll',
+        productId: garment.id,
+        text: isZh() ? '這件適合我嗎？幫我投票 🙏' : 'Does this suit me? Vote 🙏',
       });
-      ctx.state.lastPoll = poll;
-      setTimeout(() => renderPoll(pollHost, poll, ctx), 500);
-    } catch {
-      pollHost.innerHTML = `<div class="card">${esc(t('common.retry'))}</div>`;
+      if (r?.post) {
+        toast(isZh() ? '已發到動態牆' : 'Posted to the feed');
+        ctx.navigate('/feed');
+      } else {
+        toast(isZh() ? '發佈失敗' : 'Could not post');
+      }
+    } catch (err) {
+      if (String(err.message).includes('401')) {
+        toast(isZh() ? '請先登入再分享' : 'Log in to share');
+        ctx.navigate('/login');
+      } else {
+        toast(isZh() ? '發佈失敗' : 'Could not post');
+      }
     }
   });
 
@@ -319,67 +313,4 @@ export function render(root, ctx) {
     };
     img.src = savedPhoto;
   }
-}
-
-export function renderPoll(host, poll, ctx) {
-  const { tally, verdict } = poll;
-  const pct = (n) => (tally.total ? Math.round((n / tally.total) * 100) : 0);
-
-  host.innerHTML = `
-    <div class="poll-card">
-      <div class="row-between">
-        <h3 style="margin:0">${poll.group.emoji} ${esc(isZh() ? poll.group.name_zh : poll.group.name)}</h3>
-        <span class="badge badge-info">${tally.total} ${esc(t('sv.votes'))} / ${poll.group.memberCount}</span>
-      </div>
-      <div class="privacy-bar" style="margin-top:12px">🔒 ${esc(t('sv.onlyFriends'))}</div>
-
-      <div class="row-between">
-        <div style="display:flex;align-items:center;gap:10px">
-          <span style="font-size:1.8rem">${poll.product.emoji}</span>
-          <div>
-            <div style="font-weight:700">${esc(isZh() ? poll.product.name_zh : poll.product.name)}</div>
-            <div class="muted small">${esc(isZh() ? '由你分享' : 'Shared by you')}</div>
-          </div>
-        </div>
-        <button class="btn btn-ghost btn-sm" id="sv-sim">${esc(t('sv.simulate'))}</button>
-      </div>
-
-      ${tally.total ? `
-        <div class="vote-bar">
-          <span class="vote-love" style="width:${pct(tally.love)}%"></span>
-          <span class="vote-ok" style="width:${pct(tally.ok)}%"></span>
-          <span class="vote-no" style="width:${pct(tally.no)}%"></span>
-        </div>
-        <div class="vote-legend">
-          <span>🟢 ${esc(t('sv.love'))} <b>${tally.love}</b> (${pct(tally.love)}%)</span>
-          <span>🟡 ${esc(t('sv.ok'))} <b>${tally.ok}</b> (${pct(tally.ok)}%)</span>
-          <span>🔴 ${esc(t('sv.no'))} <b>${tally.no}</b> (${pct(tally.no)}%)</span>
-        </div>
-
-        <div class="verdict-box ${verdict.key}">
-          <div style="font-weight:800">${esc(isZh() ? verdict.zh : verdict.en)}</div>
-          <p class="small" style="margin:6px 0 0;color:var(--ink-2)">${esc(isZh() ? verdict.advice_zh : verdict.advice_en)}</p>
-        </div>
-
-        <h4 style="margin:16px 0 4px;font-size:0.92rem">${esc(t('sv.comments'))}</h4>
-        ${poll.votes.map((v) => `
-          <div class="friend-row">
-            <span class="av">${v.avatar}</span>
-            <div class="fm">
-              <div class="fn">${esc(isZh() ? v.name : (v.name_en || v.name))}</div>
-              <div class="fc">${esc(isZh() ? v.comment.zh : v.comment.en)}</div>
-            </div>
-            <span class="vote-tag vt-${v.vote}">${esc(v.vote === 'love' ? t('sv.love') : v.vote === 'ok' ? t('sv.ok') : t('sv.no'))}</span>
-          </div>`).join('')}
-      ` : `<p class="muted">${esc(t('sv.waiting'))}</p>`}
-    </div>
-  `;
-
-  host.querySelector('#sv-sim').addEventListener('click', async () => {
-    try {
-      const updated = await postJSON(`/api/social/polls/${poll.id}/simulate`, {});
-      ctx.state.lastPoll = updated;
-      renderPoll(host, updated, ctx);
-    } catch { toast(t('common.retry')); }
-  });
 }

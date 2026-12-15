@@ -40,9 +40,68 @@ check("assistant memory", len(a.get("memoryUsed", [])) > 0, a["bundles"][0]["tit
 pa = post("/api/price-agent", {"productIds": ["p031", "p032"], "lang": "zh"})
 check("price agent", pa["summary"]["negotiatedTotal"] < pa["summary"]["originalTotal"],
       f"{pa['summary']['originalTotal']} -> {pa['summary']['negotiatedTotal']}")
-soc = post("/api/social/polls", {"productId": "p031", "groupId": "bff"})
-soc2 = post(f"/api/social/polls/{soc['id']}/simulate", {})
-check("social voting", soc2["tally"]["total"] == 5, soc2["verdict"]["zh"][:26])
+# Social voting is now by real registered users, so this creates two accounts, posts a
+# try-on poll and votes on it from the other one. The accounts are removed afterwards.
+import time as _time
+from http.cookiejar import CookieJar as _CookieJar
+
+
+def _client():
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_CookieJar()))
+
+
+def _call(opener, path, payload=None):
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(
+        BASE + path, data=data,
+        headers={"Content-Type": "application/json"} if data else {})
+    return json.load(opener.open(req, timeout=60))
+
+
+_stamp = str(int(_time.time()))
+_u1, _u2 = _client(), _client()
+_call(_u1, "/api/auth/register", {"email": f"reg1.{_stamp}@example.com", "password": "Strong1234", "name": "Reg One"})
+_call(_u2, "/api/auth/register", {"email": f"reg2.{_stamp}@example.com", "password": "Strong1234", "name": "Reg Two"})
+_poll = _call(_u1, "/api/social/feed", {"type": "poll", "productId": "p031", "text": "適合我嗎？"})["post"]
+_voted = _call(_u2, f"/api/social/feed/{_poll['id']}/vote", {"vote": "love"})
+_tally = _voted["post"]["poll"]["tally"]
+check("social voting (real users)", _tally["total"] == 1 and _tally["love"] == 1, str(_tally))
+
+
+def _cleanup_social_test_accounts():
+    up = os.path.join(ROOT, "data", "users.json")
+    try:
+        with open(up, encoding="utf-8") as f:
+            users = json.load(f)
+    except Exception:
+        return
+    drop = {u["id"] for u in users["users"] if _stamp in u["email"] and u["email"].endswith("@example.com")}
+    if not drop:
+        return
+    users["users"] = [u for u in users["users"] if u["id"] not in drop]
+    with open(up, "w", encoding="utf-8") as f:
+        json.dump(users, f, ensure_ascii=False, indent=1)
+    sp = os.path.join(ROOT, "data", "sessions.json")
+    try:
+        with open(sp, encoding="utf-8") as f:
+            sess = json.load(f)
+        sess["sessions"] = {t: s for t, s in sess["sessions"].items() if s.get("userId") not in drop}
+        with open(sp, "w", encoding="utf-8") as f:
+            json.dump(sess, f, ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+    socp = os.path.join(ROOT, "data", "social.json")
+    try:
+        with open(socp, encoding="utf-8") as f:
+            soc = json.load(f)
+        soc["posts"] = [p for p in soc.get("posts", []) if p.get("authorId") not in drop]
+        with open(socp, "w", encoding="utf-8") as f:
+            json.dump(soc, f, ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+
+
+_cleanup_social_test_accounts()
 pr = get("/api/profile?lang=zh")
 check("profile/memory", len(pr["insights"]) > 0 and len(pr["wardrobe"]) > 0,
       f"{len(pr['insights'])} insights, {len(pr['wardrobe'])} wardrobe")
@@ -151,8 +210,8 @@ for pid in ("p019", "p021", "p022"):
 check("apparel still has letter sizes",
       [s["label"] for s in get("/api/return-risk/p001?lang=zh")["sizes"]] ==
       ["XS", "S", "M", "L", "XL", "XXL"])
-check("a hat gets a short ladder, not XS-XXL",
-      [s["label"] for s in get("/api/return-risk/p018?lang=zh")["sizes"]] ==
+check("a beanie gets a short ladder, not XS-XXL",
+      [s["label"] for s in get("/api/return-risk/p036?lang=zh")["sizes"]] ==
       ["S", "M", "L", "XL"])
 
 
@@ -168,28 +227,17 @@ except Exception as exc:
 print("\n== product photos ==")
 withimg = [p for p in products if p.get("image")]
 raw = urllib.request.urlopen(BASE + withimg[0]["image"], timeout=20).read()
-# photos are JPEG, the six drawn illustrations are PNG
-is_image = raw[:2] == b"\xff\xd8" or raw[:4] == b"\x89PNG"
+# Every product photo is a JPEG; the drawn PNG illustrations were replaced or removed.
+is_image = raw[:2] == b"\xff\xd8"
 check("photos served", is_image and len(raw) > 5000, f"{len(withimg)} photos, {len(raw)//1024}KB")
 
 missing = [p["id"] for p in products if not p.get("image")]
 check("every product has an image", not missing, ",".join(missing) or f"all {len(products)}")
 
-# The six items that used to fall back to an emoji now have drawn illustrations.
-drawn = ["p008", "p018", "p027", "p028", "p036"]
-broken = []
-for pid in drawn:
-    item = next((x for x in products if x["id"] == pid), None)
-    if not item or not item.get("image"):
-        broken.append(pid)
-        continue
-    try:
-        blob = urllib.request.urlopen(BASE + item["image"], timeout=15).read()
-        if not (blob[:4] == b"\x89PNG" and len(blob) > 2000):
-            broken.append(pid)
-    except Exception:
-        broken.append(pid)
-check("drawn illustrations served", not broken, ",".join(broken) or "6/6")
+# No hand-drawn or generated imagery is left: every product image is a JPEG photograph
+# with a source credit (see tools/test_storefront_e2e.py for the full policy check).
+non_jpeg = [p["id"] for p in products if not p["image"].endswith(".jpg")]
+check("no drawn illustrations remain", not non_jpeg, ",".join(non_jpeg) or f"all {len(products)} are .jpg")
 
 print(f"\n  {'ALL SITE CHECKS PASSED' if not fails else 'FAILURES: ' + ', '.join(fails)}")
 sys.exit(1 if fails else 0)

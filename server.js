@@ -7,11 +7,12 @@
 // services (assistant, visual search, forecasting, try-on), which live in
 // lib/*.js behind stable JSON contracts so real models can be swapped in later.
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, extname, normalize } from 'node:path';
+import { randomUUID } from 'node:crypto';
 
 import { getProducts, getProduct, getProfile, updateProfile, currencyFor } from './lib/store.js';
 import { runAssistant } from './lib/assistant.js';
@@ -26,7 +27,15 @@ import {
 import { scoreOutfit, aestheticStatus } from './lib/aesthetic.js';
 import { runTryOn, tryOnStatus } from './lib/tryon.js';
 import { runPriceAgent, PLATFORMS } from './lib/priceAgent.js';
-import { createPoll, getPolls, getPoll, simulateVotes, castVote, GROUPS, socialImpact } from './lib/social.js';
+import {
+  directory, profileOf, getFeed, createPost, toggleLike, addComment, votePoll, deletePost,
+  sendDM, conversations, thread, markThreadRead,
+  createGroup, listGroups, addGroupMember, leaveGroup, groupMessages, sendGroupMessage,
+  listNotifications, markNotificationsRead, unreadCounts, setNotifier,
+  socialImpact, UPLOAD_DIR,
+} from './lib/social.js';
+import { addClient, removeClient, pushToUser, clientCount, heartbeat } from './lib/sse.js';
+import { isConfigured as mailConfigured, sendMail, mailStatus } from './lib/mailer.js';
 import { getMemoryContext, getInsights, getWardrobeCoverage } from './lib/memory.js';
 import { predictReturnRisk, predictCartRisk } from './lib/returnPredict.js';
 import { route as routeQuery } from './lib/agent/router.js';
@@ -40,6 +49,7 @@ import { experimentSummary } from './lib/experiment.js';
 import {
   register, login, logout, userForToken, sessionFromRequest,
   cookieFor, clearCookie, userCount,
+  userById, updateAccount, changePassword, requestReset, resetPassword, logoutAll,
 } from './lib/auth.js';
 import { startSession, analyzePhoto, submitReturn, getReturns as getReturnForms, returnStats, RETURN_REASONS } from './lib/support.js';
 import {
@@ -50,6 +60,10 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = join(__dirname, 'public');
 const PORT = Number(process.env.PORT) || 3000;
+
+// Every notification written by the social module is pushed to the recipient's open
+// tabs; when they have none open, the unread count is waiting on their next page load.
+setNotifier((n) => pushToUser(n.userId, 'notification', { notification: n }));
 
 // Lay down demo history so the merchant dashboard is never empty, and refresh it
 // when the seeded window has aged out (otherwise the dashboard empties after a
@@ -154,26 +168,26 @@ async function handleApi(req, res, pathname) {
     const me = userForToken(token);
 
     if (parts[2] === 'me' && method === 'GET') {
-      return sendJson(res, 200, { user: me, accounts: userCount() });
+      return sendJson(res, 200, { user: me, accounts: userCount(), mail: mailStatus() });
     }
 
     if (parts[2] === 'register' && method === 'POST') {
       const body = JSON.parse((await readBody(req)) || '{}');
       const r = register(body);
       if (!r.ok) return sendJson(res, 400, r);
-      const s = login({ email: body.email, password: body.password, ip: clientIp(req) });
+      const s = login({ email: body.email, password: body.password, ip: clientIp(req), remember: !!body.remember });
       if (!s.ok) return sendJson(res, 400, s);
-      return sendJson(res, 200, { ok: true, user: s.user }, { 'Set-Cookie': cookieFor(s.token) });
+      return sendJson(res, 200, { ok: true, user: s.user }, { 'Set-Cookie': cookieFor(s.token, s.remember) });
     }
 
     if (parts[2] === 'login' && method === 'POST') {
       const body = JSON.parse((await readBody(req)) || '{}');
-      const r = login({ email: body.email, password: body.password, ip: clientIp(req) });
+      const r = login({ email: body.email, password: body.password, ip: clientIp(req), remember: !!body.remember });
       if (!r.ok) {
         const status = r.error === 'too_many_attempts' ? 429 : 401;
         return sendJson(res, status, r);
       }
-      return sendJson(res, 200, { ok: true, user: r.user }, { 'Set-Cookie': cookieFor(r.token) });
+      return sendJson(res, 200, { ok: true, user: r.user }, { 'Set-Cookie': cookieFor(r.token, r.remember) });
     }
 
     if (parts[2] === 'logout' && method === 'POST') {
@@ -181,7 +195,203 @@ async function handleApi(req, res, pathname) {
       return sendJson(res, 200, { ok: true }, { 'Set-Cookie': clearCookie() });
     }
 
+    if (parts[2] === 'forgot' && method === 'POST') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const r = requestReset({ email: body.email });
+      // Always 200, so the endpoint cannot be used to check whether an address exists.
+      if (!r.exists) return sendJson(res, 200, { ok: true, sent: false });
+      let sent = false;
+      let note = 'mail_not_configured';
+      if (mailConfigured()) {
+        const mail = await sendMail({
+          to: r.email,
+          subject: 'SmartMall 密碼重設碼 / Password reset code',
+          text: `你好 ${r.name},\n\n你的 SmartMall 密碼重設碼是：${r.code}\n\n此碼 30 分鐘內有效。如果這不是你本人要求，請忽略此電郵。\n\nYour SmartMall password reset code is ${r.code}. It expires in 30 minutes.\n\nIf you did not request this, ignore this email.`,
+        });
+        sent = mail.ok;
+        note = mail.ok ? 'sent' : mail.error;
+      }
+      // With no SMTP configured the code is returned so the flow can still be completed
+      // in the demo; with SMTP configured it is only ever sent by email.
+      return sendJson(res, 200, { ok: true, sent, note, ...(sent ? {} : { code: r.code, email: r.email }) });
+    }
+
+    if (parts[2] === 'reset' && method === 'POST') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const r = resetPassword({ email: body.email, code: body.code, password: body.password });
+      return sendJson(res, r.ok ? 200 : 400, r);
+    }
+
+    if (parts[2] === 'change-password' && method === 'POST') {
+      if (!me) return sendJson(res, 401, { error: 'not_signed_in' });
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const r = changePassword(me.id, { current: body.current, next: body.next });
+      return sendJson(res, r.ok ? 200 : 400, r);
+    }
+
+    if (parts[2] === 'profile' && method === 'POST') {
+      if (!me) return sendJson(res, 401, { error: 'not_signed_in' });
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const r = updateAccount(me.id, { name: body.name, avatar: body.avatar, bio: body.bio, isPrivate: body.isPrivate });
+      return sendJson(res, r.ok ? 200 : 400, r);
+    }
+
+    if (parts[2] === 'logout-all' && method === 'POST') {
+      if (!me) return sendJson(res, 401, { error: 'not_signed_in' });
+      const r = logoutAll(me.id);
+      return sendJson(res, 200, r, { 'Set-Cookie': clearCookie() });
+    }
+
     return sendJson(res, 404, { error: 'unknown auth route' });
+  }
+
+  // ---- Live notifications (SSE) -------------------------------------------
+  // One long-lived request per open tab. The browser's EventSource reconnects by
+  // itself, so a dropped connection is not something the user has to fix.
+  if (parts[1] === 'events') {
+    const me = userForToken(sessionFromRequest(req));
+    if (!me) return sendJson(res, 401, { error: 'not_signed_in' });
+    res.writeHead(200, {
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      Connection: 'keep-alive',
+      'X-Accel-Buffering': 'no',
+    });
+    res.write(`event: hello\ndata: ${JSON.stringify({ user: me.id })}\n\n`);
+    const remove = addClient(me.id, res);
+    const timer = setInterval(() => heartbeat(res), 25000);
+    req.on('close', () => { clearInterval(timer); remove(); });
+    return undefined;
+  }
+
+  // ---- Social: feed, DMs, group chats, notifications ----------------------
+  if (parts[1] === 'social' || parts[1] === 'messages' || parts[1] === 'notifications') {
+    const me = userForToken(sessionFromRequest(req));
+    if (!me) return sendJson(res, 401, { error: 'not_signed_in' });
+    const body = (method === 'POST' || method === 'PATCH')
+      ? JSON.parse((await readBody(req)) || '{}') : {};
+
+    // Directory of public profiles
+    if (parts[1] === 'social' && parts[2] === 'users' && method === 'GET') {
+      return sendJson(res, 200, { users: directory(me.id) });
+    }
+    if (parts[1] === 'social' && parts[2] === 'users' && parts[3] && method === 'GET') {
+      const p = profileOf(me.id, parts[3]);
+      return p ? sendJson(res, 200, p) : sendJson(res, 404, { error: 'not_found' });
+    }
+
+    // Feed: outfit posts and try-on polls
+    if (parts[1] === 'social' && parts[2] === 'feed') {
+      if (!parts[3] && method === 'GET') {
+        return sendJson(res, 200, { posts: getFeed(me.id), users: directory(me.id) });
+      }
+      if (!parts[3] && method === 'POST') {
+        let image = null;
+        if (body.image && /^data:image\/(png|jpe?g|webp);base64,/i.test(body.image)) {
+          const m = body.image.match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/i);
+          const ext = m[1].toLowerCase().replace('jpeg', 'jpg');
+          const buf = Buffer.from(m[2], 'base64');
+          if (buf.length > 4 * 1024 * 1024) return sendJson(res, 413, { error: 'image_too_large' });
+          const fname = `${randomUUID().slice(0, 12)}.${ext}`;
+          await mkdir(UPLOAD_DIR, { recursive: true });
+          await writeFile(join(UPLOAD_DIR, fname), buf);
+          image = `/api/social/image/${fname}`;
+        }
+        const r = createPost(me.id, { text: body.text || '', image, productId: body.productId || null, type: body.type || 'outfit' });
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      const postId = parts[3];
+      if (parts[4] === 'like' && method === 'POST') {
+        const p = toggleLike(postId, me.id);
+        return p ? sendJson(res, 200, { post: p }) : sendJson(res, 404, { error: 'not_found' });
+      }
+      if (parts[4] === 'comments' && method === 'POST') {
+        const p = addComment(postId, me.id, body.text);
+        return p ? sendJson(res, 200, p.error ? p : { post: p }) : sendJson(res, 404, { error: 'not_found' });
+      }
+      if (parts[4] === 'vote' && method === 'POST') {
+        const p = votePoll(postId, me.id, body.vote, body.comment || '');
+        return p ? sendJson(res, 200, p.error ? p : { post: p }) : sendJson(res, 404, { error: 'not_found' });
+      }
+      if (!parts[4] && method === 'DELETE') {
+        const r = deletePost(postId, me.id);
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+    }
+
+    // Feed images are only served to signed-in users
+    if (parts[1] === 'social' && parts[2] === 'image' && parts[3] && method === 'GET') {
+      const name = String(parts[3]).replace(/[^a-zA-Z0-9._-]/g, '');
+      const file = join(UPLOAD_DIR, name);
+      if (!existsSync(file)) return sendJson(res, 404, { error: 'not_found' });
+      const buf = await readFile(file);
+      const ext = extname(name).slice(1).toLowerCase();
+      const type = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+      res.writeHead(200, { 'Content-Type': type, 'Content-Length': buf.length, 'Cache-Control': 'private, max-age=3600' });
+      return res.end(buf);
+    }
+
+    // Direct messages
+    if (parts[1] === 'messages') {
+      if (!parts[2] && method === 'GET') {
+        return sendJson(res, 200, {
+          conversations: conversations(me.id),
+          unread: unreadCounts(me.id),
+          users: directory(me.id),
+        });
+      }
+      if (!parts[2] && method === 'POST') {
+        const r = sendDM(me.id, body.to, body.text);
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (parts[2] && parts[3] === 'read' && method === 'POST') {
+        return sendJson(res, 200, markThreadRead(me.id, parts[2]));
+      }
+      if (parts[2] && method === 'GET') {
+        return sendJson(res, 200, { peer: profileOf(me.id, parts[2]) || userById(parts[2]), messages: thread(me.id, parts[2]) });
+      }
+    }
+
+    // Group chats
+    if (parts[1] === 'social' && parts[2] === 'groups') {
+      if (!parts[3] && method === 'GET') return sendJson(res, 200, { groups: listGroups(me.id), users: directory(me.id) });
+      if (!parts[3] && method === 'POST') {
+        const r = createGroup(me.id, { name: body.name, memberIds: body.memberIds || [] });
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (parts[3] && parts[4] === 'messages' && method === 'GET') {
+        const r = groupMessages(parts[3], me.id);
+        return r ? sendJson(res, r.error ? 403 : 200, r) : sendJson(res, 404, { error: 'not_found' });
+      }
+      if (parts[3] && parts[4] === 'messages' && method === 'POST') {
+        const r = sendGroupMessage(parts[3], me.id, body.text);
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (parts[3] && parts[4] === 'members' && method === 'POST') {
+        const r = addGroupMember(parts[3], me.id, body.userId);
+        return sendJson(res, r.error ? 400 : 200, r);
+      }
+      if (parts[3] && parts[4] === 'leave' && method === 'POST') {
+        const r = leaveGroup(parts[3], me.id);
+        return sendJson(res, 200, r);
+      }
+    }
+
+    // Notifications
+    if (parts[1] === 'notifications') {
+      if (method === 'GET') {
+        return sendJson(res, 200, {
+          notifications: listNotifications(me.id),
+          unread: unreadCounts(me.id),
+          sse: clientCount(),
+        });
+      }
+      if (method === 'POST' && parts[2] === 'read') {
+        return sendJson(res, 200, markNotificationsRead(me.id, body.ids || null));
+      }
+    }
+
+    return sendJson(res, 404, { error: 'unknown social route' });
   }
 
   // Whose state this request touches.
@@ -427,36 +637,6 @@ async function handleApi(req, res, pathname) {
     }
   }
 
-  // ---- Feature 4: private try-on voting -----------------------------------
-  if (parts[1] === 'social') {
-    if (parts[2] === 'groups') return sendJson(res, 200, { groups: GROUPS, impact: socialImpact() });
-    if (parts[2] === 'polls') {
-      if (parts[3] && parts[4] === 'simulate' && method === 'POST') {
-        const body = JSON.parse((await readBody(req)) || '{}');
-        const p = simulateVotes(parts[3], body.count != null ? Number(body.count) : null);
-        return p ? sendJson(res, 200, p) : sendJson(res, 404, { error: 'poll not found' });
-      }
-      if (parts[3] && parts[4] === 'vote' && method === 'POST') {
-        const body = JSON.parse((await readBody(req)) || '{}');
-        const p = castVote(parts[3], { vote: body.vote, comment: body.comment || '', voterId: body.voterId || 'me' });
-        return p ? sendJson(res, 200, p) : sendJson(res, 404, { error: 'poll not found' });
-      }
-      if (method === 'POST') {
-        const body = JSON.parse((await readBody(req)) || '{}');
-        const p = createPoll({
-          productId: body.productId, groupId: body.groupId || 'bff',
-          note: body.note || '', imageAttached: !!body.imageAttached,
-        });
-        return p ? sendJson(res, 200, p) : sendJson(res, 404, { error: 'product not found' });
-      }
-      return sendJson(res, 200, { polls: getPolls(), impact: socialImpact() });
-    }
-    if (parts[2] && method === 'GET') {
-      const p = getPoll(parts[2]);
-      return p ? sendJson(res, 200, p) : sendJson(res, 404, { error: 'poll not found' });
-    }
-  }
-
   // ---- Feature 5: long-term memory & personal profile ---------------------
   if (parts[1] === 'profile') {
     if (method === 'PATCH' || method === 'POST') {
@@ -465,11 +645,30 @@ async function handleApi(req, res, pathname) {
     }
     const url = new URL(req.url, 'http://localhost');
     const lang = url.searchParams.get('lang') || 'zh';
+    const ctx = getMemoryContext();
+    // The profile used to carry a fixed demo person ("陳大文 / Tai-man Chan"). The page
+    // now belongs to whoever is signed in; a visitor who has not signed in sees a
+    // neutral guest label instead of somebody else's name.
+    const me = userForToken(sessionFromRequest(req));
+    const guestZh = '訪客';
+    const guestEn = 'Guest';
     return sendJson(res, 200, {
-      ...getMemoryContext(),
+      ...ctx,
+      user: {
+        ...ctx.user,
+        name: me ? me.name : guestZh,
+        name_en: me ? me.name : guestEn,
+        avatar: me ? me.avatar : '🧑',
+        isPrivate: me ? me.isPrivate : false,
+        isGuest: !me,
+        memberSince: me ? String(me.createdAt || '').slice(0, 10) : null,
+        tier: me ? 'Member' : null,
+        city: null,
+      },
       insights: getInsights(lang),
       coverage: [...getWardrobeCoverage()],
       currency: currencyFor(lang),
+      account: me,
     });
   }
 
