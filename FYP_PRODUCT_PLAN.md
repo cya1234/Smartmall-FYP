@@ -1,7 +1,7 @@
 # SmartMall — FYP Product Plan (Sections 1–9)
 
-**Status:** Full plan **v2.0** — Sections 1–9 complete (Sections 1–4 v1.3 + Sections 5–9 added 16 Dec)
-**Date:** 16 Dec 2026 (v2.0) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan · **UI direction:** 07 Acid Grid + pixel accents (selected 16 Dec)
+**Status:** Full plan **v2.1** — Sections 1–9 complete; presentation format updated to two presenters / ~20 min incl. Q&A (16 Dec)
+**Date:** 16 Dec 2026 (v2.1) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan · **UI direction:** 07 Acid Grid + pixel accents (selected 16 Dec) · **Presentation:** two presenters, ~20 min incl. Q&A (see §7)
 **Baseline:** the existing SmartMall build (**107 products** from 16 Dec — the original 57 plus 50 clothes & trousers, p075–p124; local CatVTON, price forecast, assistant/agent, social, accounts)
 **Language:** English (UI copy examples in HK English + Traditional Chinese)
 
@@ -26,6 +26,7 @@
 | Nice-to-have fallbacks | Try-on history → show saved items + style profile; store booking → locator + stock + pickup guidance with a static “reserve” slide |
 | UI direction | **07 Acid Grid + pixel accents** — selected 16 Dec (neo-brutalist grid; pixel stars, checker rules, chunky ticker); applied via a reversible theme layer, P0 screens first |
 | Sections 5–9 | **Delivered 16 Dec** in this document: architecture · backlog/roadmap · deck outline · risk & tradeoff matrix · coding-agent prompts |
+| Presentation | **Two presenters, ~20 min total including Q&A** (≈16:20 presentation with the 8-min live demo + ≈3:40 Q&A). Speaker A: product, personalisation, evidence; Speaker B: design, architecture/AI, try-on, risks; scripted handovers in §7 |
 | Two personas | **Plan only** for now — not built yet |
 | Coupon / style wheel | Build it for real (coupon + preference weighting) |
 | Demo setup | One laptop, multiple browser windows (normal + incognito) |
@@ -970,7 +971,7 @@ Real-time camera → 3D digital twin; true 3D garment reconstruction; live merch
 | **Christmas break** | Thu 24 – Sun 27 Dec | Rest / light buffer only | — |
 | **Week 2** | Mon 28 Dec – Sat 2 Jan | A3 (P1 pages), H1, E1, F1 (only if comfortable), G1 prototype, I1 pre-flight; **2 Jan go/no-go** | **M2 (30 Dec):** core complete + nice-to-have decision. **M3 (2 Jan):** 3D go/no-go; feature freeze for new work. |
 | **Week 3** | Sun 3 – Tue 5 Jan | G2–G3 (only if go), I2–I5, polish, full tests, runbook, deck evidence, forecast refresh; **freeze 5 Jan** | **M4 (5 Jan):** build frozen; tests green; docs/deck numbers ready. |
-| **Rehearsal** | Wed 6 Jan | Full 8-min run twice; fix blockers only; stop-the-line list | **M5 (6 Jan):** rehearsal passed; fallback kit verified. |
+| **Rehearsal** | Wed 6 Jan | **Two-presenter full 20-min run** (slides + 8-min demo + 4-min Q&A drill) twice; fix blockers only; stop-the-line list | **M5 (6 Jan):** rehearsal passed; handovers, fallback kit and Q&A owners verified. |
 | **Spare** | Thu 7 Jan | Buffer; small copy/visual fixes; final backup & pre-flight | Demo state backed up; cards printed. |
 | **Demo** | Fri 8 Jan | Deliver | — |
 
@@ -1054,150 +1055,199 @@ True 3D garment reconstruction; real-time camera-driven mirror; generative video
 
 # 7. Presentation Deck Outline
 
-## 7.1 Format and design
+## 7.1 Format, presenters and timing
 
-- **Format:** 16:9; **~15 minutes total with the 8-minute live demo embedded** (slides ≈ 7 min, demo 8 min). If the examiner separates them: **6-minute slides + 8-minute demo** (use the cut list in §7.5).
-- **Visual system:** Acid Grid + pixel accents — `#F5F1E6` paper, `#0B0B0B` ink, `#D8FF3E` lime, `#2E4BFF` blue, `#FF5A26` orange; chunky 2–3 px borders, offset shadows, mono labels, pixel stars/checker rules; real screenshots and real catalogue photos. Every claim that is synthetic/demo is tagged in the same mono-caps style ("DEMO DATA", "AI-GENERATED", "A/B: 0 PARTICIPANTS", "2.5D", "BLUEPRINT").
+- **Format (confirmed 16 Dec):** **two presenters**, **~20 minutes total including Q&A**. Target split: **presentation ≈ 16:20** (opening slides 4:20 + **8:00 live demo** + closing slides 3:40) + **Q&A ≈ 3:40**, hard stop at **20:00**. If the panel runs long on questions, the cut list in §7.5 protects the close.
+- **Deck:** 16:9; **14 main slides + 7 appendix slides**; ≈ 6:40 of slide time + 8:00 demo. Every slide has an **owner** and a scripted handover.
+- **Presenters:**
+  - **Speaker A — Product, personalisation & evidence:** problem, one-sentence product, SPS logic, the "learns you / explains" part of the demo, wardrobe + chatbot, trust ledger, evidence, close. **Owns the timer and the Q&A lead.**
+  - **Speaker B — Experience, engineering & AI:** baseline→new, Acid Grid + pixel design, the "contrast / try / close the loop" part of the demo, architecture, try-on/3D/future, price/store, risks & tradeoffs. **Owns the fallback triggers** (if a service misbehaves, B calls it; A keeps the story).
+  - **Demo mouse ownership:** A drives 0:00–2:40; B drives 2:40–5:00; A drives 5:00–6:00; B drives 6:00–7:05; A drives 7:05–8:00. Passes are scripted ("I'll take the mouse for the try-on").
+- **Visual system:** Acid Grid + pixel accents — `#F5F1E6` paper, `#0B0B0B` ink, `#D8FF3E` lime, `#2E4BFF` blue, `#FF5A26` orange; chunky 2–3 px borders, offset shadows, mono labels, pixel stars/checker rules; real screenshots and real catalogue photos. Every synthetic/demo claim carries a visible tag ("DEMO DATA", "AI-GENERATED", "A/B: 0 PARTICIPANTS", "2.5D", "BLUEPRINT", "NICE-TO-HAVE").
 - **Slide rule:** one idea per slide; ≤ 35 words of body text; numbers in big mono; no paragraphs; speaker notes carry the detail.
-- **Deck length:** 14 main slides + 7 appendix slides; a printed A4 one-pager with accounts + demo steps + fallback lines for the presenter.
-- **Responsive note:** design slides at 1920×1080; test on the projector before 6 Jan rehearsal.
+- **Q&A rule:** A answers first on product/personalisation/evidence; B answers first on design/architecture/try-on/privacy; either may add one sentence. If a number was not measured: say so and point to the limitation/roadmap — never improvise a figure.
+- **Backup:** PDF export of the deck on the laptop and on a USB stick; screenshots of every critical demo step; one printed A4 runbook with accounts, URLs, handovers, fallback lines and the timer.
 
-## 7.2 Deck at a glance
+## 7.2 Deck at a glance (with owners and clock)
 
-| # | Slide | Purpose | Visual | Time |
-|---|---|---|---|---|
-| 1 | Title | Name the project, the promise, the date | Title + pixel star + 1-line promise | 0:15 |
-| 2 | The problem | Why HK fashion shopping needs this | 5 friction cards in Acid Grid | 0:45 |
-| 3 | The product | One sentence + four pillars | 4 pillar tiles (Learn · Explain · Try · Close the loop) | 0:35 |
-| 4 | Baseline → 8 Jan | What already existed vs what is new | 2-column audit: 107 items, 26 views, AI stack, tests vs new SPS/wheel/personas | 0:40 |
-| 5 | Design direction | Acid Grid + pixel as a deliberate brand choice | Screenshot montage of the chosen direction | 0:30 |
-| 6 | Personalisation, explained | SPS 100-point rule + worked A vs B | 6-component score bar; two persona top-5s; "Because you chose…" | 1:10 |
-| 7 | **Live demo** | The proof: it learns you → explains → lets you try → closes the loop | Demo cue card with 4 beats + timer | **8:00** |
-| 8 | Under the hood | Architecture, local-first AI, per-account data, fallbacks | One architecture diagram + fallback row | 0:50 |
-| 9 | Try-on, 3D, future mirror | Photo VTON now; 2.5D last; real-time blueprint | Before/after CatVTON + turntable + blueprint strip | 0:40 |
-| 10 | Price timing & store loop | Forecast + stock + visit | Forecast chart with demo label; store card | 0:40 |
-| 11 | Trust and honesty | What is grounded, what is demo, what is not claimed | 3-column ledger: Real / Demo / Not claimed | 0:40 |
-| 12 | Evidence | What we measured; what we did not | Numbers table + limitations | 0:50 |
-| 13 | Risks & tradeoffs | Shows judgement, not just features | Top 4 tradeoff cards | 0:30 |
-| 14 | Roadmap + close | What is next; thank you; questions | Timeline + 3 takeaways + contact | 0:25 |
-| A–G | Appendix | Q&A ammunition | SPS detail · demo fallbacks · test inventory · data & licences · wheel economics · future architecture · Q&A prep | as needed |
+| # | Slide | Owner | On-slide content | Clock | Time |
+|---|---|---|---|---|---|
+| 1 | Title | **A** | SmartMall — *Personalisation you can see, try and trust* · FYP final demo · 8 Jan 2027 · names | 0:00–0:20 | 0:20 |
+| 2 | The problem | **A** | 5 friction cards: generic rankings · fit/look uncertainty · opaque logic · price timing · online↔store + photo privacy | 0:20–1:05 | 0:45 |
+| 3 | The product | **A** | One sentence + 4 pillars: Learn · Explain · Try · Close the loop | 1:05–1:45 | 0:40 |
+| 4 | Baseline → 8 Jan | **B** | Left: live 16 Dec (107 items, 26 views, AI stack, 332+ checks) · Right: new (theme, SPS+For You+why, wheel boost, personas, [nice], [last] 3D) | 1:45–2:25 | 0:40 |
+| 5 | Design direction | **B** | Acid Grid + pixel screenshot; 5 swatches; "one of 5 directions explored" | 2:25–3:00 | 0:35 |
+| 6 | Personalisation, explained | **A** | SPS 100-pt bar + Chloe/Marco top-5 + "Because you chose… / 19 hidden" | 3:00–4:20 | 1:20 |
+| 7 | **Live demo** | **A + B** | Cue card: 4 beats, timer, beat owners, fallback lines | 4:20–12:20 | **8:00** |
+| 8 | Under the hood | **B** | Architecture diagram (browser → Node → local CLIP/Prophet/CatVTON/Ollama); no cloud; fallbacks row | 12:20–13:05 | 0:45 |
+| 9 | Try-on, 3D, future mirror | **B** | Real CatVTON before/after + AI label; 2.5D turntable or blueprint; live-mirror blueprint strip | 13:05–13:40 | 0:35 |
+| 10 | Price timing & store loop | **B** | Forecast chart + demo-series label; store stock; booking (if built) or locator + pickup | 13:40–14:10 | 0:30 |
+| 11 | Trust and honesty | **A** | 3-column ledger: Real & live / Demo & synthetic / Not claimed | 14:10–14:55 | 0:45 |
+| 12 | Evidence | **A** | NDCG 0.694 vs 0.620 · 10-question knee · wheel HK$3.92–5.36 · CLIP R@5 100% · MAPE 0.34% (demo) · 67 agent checks · ~380–400 tests · **A/B 0 participants** | 14:55–15:30 | 0:35 |
+| 13 | Risks & tradeoffs | **B** | 4 cards: scope vs time · local vs cloud · explainable vs black-box · 3D vs core | 15:30–15:55 | 0:25 |
+| 14 | Roadmap & close | **A** | Next: A/B 15–25 participants · real price feed · true 3D/real-time · live booking · friend graph · PDPO review; 3 takeaways; thank you | 15:55–16:20 | 0:25 |
+| — | **Q&A** | **A leads, B tech** | Appendix tabs ready: SPS detail · fallbacks · tests · licences · wheel economics · future architecture · Q&A map | 16:20–20:00 | 3:40 |
+| A–G | Appendix | both | See §7.8 | as needed | — |
 
-**Total ≈ 15:15** with the demo; the slide-only cut is ≈ 7:15.
+**Total = 20:00** (presentation 16:20 + Q&A 3:40). If Q&A starts late, end the presentation at 16:20 regardless.
+
+**Scripted handovers (say these; rehearse them):**
+
+| When | From → To | Line |
+|---|---|---|
+| 1:45 (after S3) | A → B | "That's the product. [B] will show what was already live and what we added for this demo." |
+| 3:00 (after S5) | B → A | "Now [A] will show how the ranking actually works — and why it can explain itself." |
+| 4:20 (into demo) | A → A | "[A]: "Let me show you rather than tell you." (A drives) |
+| 6:40 demo clock (after A onboarding) | A → B | A: "I'll hand over to [B] for the contrast and the fitting room." |
+| 9:20 demo clock (after forecast) | B → A | B: "Back to [A] for the wardrobe and the assistant." |
+| 10:20 demo clock (after chatbot) | A → B | A: "[B] will show the friend feedback and the store loop." |
+| 11:25 demo clock (after store) | B → A | B: "Over to [A] for the recap." |
+| 12:20 (back to slides) | A → B | A: "That was the four beats. [B] will show how it's built." |
+| 14:10 (after S10) | B → A | B: "[A] will be straight with you about what is real and what isn't." |
+| 15:30 (after S12) | A → B | A: "[B] will take the risks and tradeoffs." |
+| 15:55 (after S13) | B → A | B: "[A] will close with where this goes next." |
 
 ## 7.3 Slide-by-slide outline and speaker notes
 
-### 1 · Title
-- **On slide:** SmartMall — *Personalisation you can see, try and trust.* FYP final demonstration · 8 Jan 2027 · [Name] · CityU / supervisor.
-- **Notes:** "SmartMall doesn't just say 'recommended for you'. It shows the receipt — why each item is here; lets you try it on privately; says when to buy; and closes the loop to a store."
+### 1 · Title — A (0:20)
+- **On slide:** SmartMall — *Personalisation you can see, try and trust.* FYP final demonstration · 8 Jan 2027 · Speaker A & Speaker B · supervisor.
+- **A:** "SmartMall doesn't just say 'recommended for you'. It shows the receipt — why each item is here; it lets you try it on privately; it says when to buy; and it closes the loop to a store. We'll show it live in about four minutes, then be straight about what's real and what isn't."
 
-### 2 · The problem
-- **On slide (5 cards):** ① Generic rankings — same list for everyone ② Fit & look uncertainty — returns ③ Opaque logic — "why this?" has no answer ④ Price timing — wait or buy? ⑤ Online ↔ store gap + photo privacy worries.
-- **Notes:** Ground in HK context: dense choice, small flats, high return friction, bilingual shoppers, mixed online/in-store behaviour. Avoid unverifiable stats; frame as design problems observed in the existing build and the market.
+### 2 · The problem — A (0:45)
+- **On slide:** ① Generic rankings — same list for everyone ② Fit & look uncertainty — returns ③ Opaque logic — "why this?" has no answer ④ Price timing — wait or buy? ⑤ Online ↔ store gap + photo privacy worries.
+- **A:** "Hong Kong shoppers face dense choice in small flats, with high return friction and a mix of online and in-store behaviour. Today's personalisation mostly hides its reasons and stops at the cart. We treated those five frictions as the design brief."
 
-### 3 · The product
-- **On slide:** One sentence (from §1) + four pillars:
-  - **Learn** — 10 answers + a style wheel + behaviour
-  - **Explain** — "Because you chose Minimal + Classic and Navy"
-  - **Try** — local CatVTON on your photo + 3D preview (last)
-  - **Close the loop** — forecast + store stock / visit
-- **Notes:** "Four beats, one journey; every number on screen comes from a tool, not a language model."
+### 3 · The product — A (0:40)
+- **On slide:** One sentence + **Learn** (10 answers + wheel + behaviour) · **Explain** ("Because you chose Minimal + Classic and Navy") · **Try** (local CatVTON + 2.5D preview, last) · **Close the loop** (forecast + store stock/visit).
+- **A:** "Four beats, one journey. Every number on screen comes from a tool, not from a language model. Our contribution is the explainable personalisation, the local privacy-first try-on and the honest way the whole thing is evaluated."
 
-### 4 · Baseline → 8 Jan
-- **On slide:** Left "Already live (16 Dec)": 107 products (57 + 50 new clothes & trousers), 26 views, CatVTON try-on (17 garments, 10 sample people), Prophet forecast (40 demo series), CLIP visual search (105 indexed), 67-check AI agent (Aesrec, travel, survey, friend feedback), social + SSE notifications, accounts + email reset, 332+ checks. Right "Built for 8 Jan": Acid Grid + pixel theme; SPS + For You + why; wheel boost; Chloe/Marco; [nice-to-have] try-on history, store booking; [last] 2.5D turntable.
-- **Notes:** "This is not a prototype from scratch — it is a working shop with an FYP contribution layered on top. The 50-item catalogue addition made the personalisation meaningful."
+### 4 · Baseline → 8 Jan — B (0:40)
+- **On slide:** **Live 16 Dec:** 107 products (57 + 50 new clothes & trousers), 26 views, CatVTON (17 garments, 10 sample people), Prophet (40 demo series), CLIP (105 indexed), 67-check agent (Aesrec, travel, survey, friend feedback), social + SSE, accounts, 332+ tests. **New for 8 Jan:** Acid Grid + pixel theme; SPS + For You + why; wheel boost; Chloe/Marco; [nice-to-have] try-on history, store booking; [last] 2.5D turntable.
+- **B:** "This is not a prototype from scratch. There was already a working shop; we added the personalisation layer, the visual direction, and 50 real products so the ranking had something to rank. Everything on the left is live; the orange tags are demo or future."
 
-### 5 · Design direction
-- **On slide:** Acid Grid + pixel screenshot (Home or Shop with why drawer); 5 tiny swatches; a small "one of 5 directions" note.
-- **Notes:** "We explored five directions — editorial, glass, blush, gold, neo-brutalist. Acid Grid + pixel won because it is legible on a projector, feels like streetwear, and makes the explanation panels feel like part of the brand." (If asked: 5 directions in Appendix / plan §Appendix B.)
+### 5 · Design direction — B (0:35)
+- **On slide:** Acid Grid + pixel screenshot (Shop + Why drawer); 5 swatches; "5 directions explored".
+- **B:** "We explored five directions — editorial, glass, blush, gold and neo-brutalist. Acid Grid + pixel won: it's legible on a projector, feels like streetwear, makes the explanation panels feel branded, and the pixel details give it a memorable identity. It's applied through a reversible theme layer, so the demo path was never at risk."
 
-### 6 · Personalisation, explained
-- **On slide:** The 100-point bar (Style 30 · Colour 20 · Occasion 15 · Budget 10 · Wardrobe 10 · Behaviour 15) + A/B top-5 lists + a quote: "Because you chose Minimal + Smart Casual + Classic and Navy — we hid 19 items in Pink/Coral/Red."
-- **Notes:** Walk the rule, not the code: "Explainable additive scoring, deterministic; the drawer shows the same breakdown that produced the score; avoided colours are a hard filter; cold start shows Popular and asks for answers instead of pretending." Mention the worked example is illustrative and the live demo shows the real numbers.
+### 6 · Personalisation, explained — A (1:20)
+- **On slide:** SPS bar (Style 30 · Colour 20 · Occasion 15 · Budget 10 · Wardrobe 10 · Behaviour 15) + Chloe/Marco top-5 + quote "Because you chose… / 19 hidden".
+- **A:** "A 100-point additive rule: style tags, palette, occasions, budget, wardrobe gaps, recent attention. Avoided colours are a hard filter; owned items are excluded; the same inputs always give the same order. Chloe is minimal/office/navy; Marco is street/weekend/black — watch what happens in the demo. Every reason in the drawer comes from the same breakdown that produced the score; if the numbers change, the explanation changes."
 
-### 7 · Live demo — 8 minutes
-- **On slide:** Cue card: *It learns you → It explains → It lets you try → It closes the loop*, with the 8-min timeline and the three fallback lines; timer.
-- **Notes:** Run the storyboard in §2. A (Chloe) fresh; B (Marco) pre-seeded. Open on Home; onboarding + wheel + reveal; A vs B; VTON + privacy; forecast; store; friend feedback + notification; close on the ledger. Keep the honesty lines; if a service is down, use the fallback narration — never fake.
-- **Transition back:** "That was four beats. Let me show you what makes it work — and what is deliberately not built."
+### 7 · Live demo — A + B (8:00)
+- **On slide:** Cue card with the 4 beats, the clock, who owns each beat, and the three fallback lines.
+- **Run:** the storyboard in §2 with the two-person split in §7.4. Open on Home; A onboarding + wheel + For You + Why; B takes over for Marco contrast, VTON (Chloe's window), 3D (if built), forecast; A wardrobe + history + chatbot; B friend feedback + live notification + store; A recap + honesty; back to S8 at 12:20.
+- **A/B honesty lines (recap):** "A/B has 0 real participants — we're showing mechanism, not lift"; "price history is synthetic and labelled"; "booking is a demo record"; "try-on is AI-generated"; "3D is a 2.5D preview built last, or a blueprint".
 
-### 8 · Under the hood
-- **On slide:** Simplified architecture (browser → Node + JSON data → local CLIP/Prophet/CatVTON/Ollama, all localhost); a small row: "no cloud · no paid API · no generated imagery"; two labels: "SPS scored per account, < 10 ms" and "fallbacks: colour · linear · overlay · rules · 2D".
-- **Notes:** Emphasise the architecture matches the proposal: a decoupled AI tier; explainable rule layer in the Node tier; local inference on a 12 GB consumer GPU. Name the privacy boundary: photo → localhost CatVTON only; not stored; preference data capped and resettable. Mention the Prophet sale-event window fix as an honest bug fix found in testing.
+### 8 · Under the hood — B (0:45)
+- **On slide:** Architecture at a glance (browser → Node + JSON + local CLIP/Prophet/CatVTON/Ollama); row: "no cloud · no paid API · no generated imagery"; labels "SPS < 10 ms for 107 items" · "fallbacks: colour · linear · overlay · rules · 2D".
+- **B:** "A small local stack: a zero-dependency Node server with a JSON store, and four local AI services. The personalisation rule lives in the Node tier so it's deterministic and testable; the AI tier is decoupled so the shop keeps working when a model is down — colour search, linear forecast, overlay try-on, rules fallback. Photos go only to localhost; nothing is uploaded."
 
-### 9 · Try-on, 3D, future mirror
-- **On slide:** Real CatVTON before/after (person-01 + p001) with "AI-GENERATED · 20 steps · ~20 s · local"; a 2.5D turntable frame (if built) with "3D PREVIEW (2.5D)" or "BLUEPRINT"; future strip: "Live mirror = webcam motion → 3D, on-device, blueprint".
-- **Notes:** "Photo VTON is real and local. We attempted a 2.5D turntable last; it is a preview, not true 3D reconstruction. Real-time camera → 3D is the future blueprint — on-device landmarks or optical flow, no frames uploaded, latency target ≤ 300 ms." If 3D was cut: "The blueprint is in the appendix; we chose to protect the core."
+### 9 · Try-on, 3D, future mirror — B (0:35)
+- **On slide:** Real CatVTON before/after (person-01 + p001) with "AI-GENERATED · 20 steps · ~20 s · local"; 2.5D turntable frame or "BLUEPRINT"; future strip "Live mirror = webcam motion → 3D, on-device, blueprint".
+- **B:** "CatVTON runs locally in about 20 seconds and is labelled as AI-generated. We attempted a 2.5D turntable last — that's a preview, not true 3D reconstruction. A real-time mirror is our future blueprint: on-device motion signal, no frames uploaded, latency target under 300 ms."
 
-### 10 · Price timing and the store loop
-- **On slide:** Forecast card (p031 or p007) with buy/wait advisory + "DEMO SERIES · MAPE 0.34%" label; store stock rows; "reserve a visit (nice-to-have)" or "locator + stock + pickup" fallback; label "demo booking — no live merchant system".
-- **Notes:** "Prophet sees the HK/Greater-China sale calendar (Double 11, Black Friday, Christmas, New Year, CNY, summer, Mid-Autumn). It is synthetic demo history — we label it — and the benchmark is a holdout, not live market accuracy. The store data is a demo dataset; the design shows how online → visit would work."
+### 10 · Price timing and the store loop — B (0:30)
+- **On slide:** Forecast card with buy/wait advisory + "DEMO SERIES · MAPE 0.34%" label; store stock rows; "reserve a visit (nice-to-have)" or "locator + stock + pickup"; label "demo booking".
+- **B:** "Prophet models the Greater-China sale calendar — Double 11, Black Friday, Christmas, New Year, CNY, summer, Mid-Autumn. It's synthetic demo history, clearly labelled; the benchmark is a holdout, not live market accuracy. Store data is a demo dataset; the design shows how online → visit would work."
 
-### 11 · Trust and honesty
-- **On slide (3 columns):**
-  - **Real & live:** 107 products with source credits; SPS ranking + explanations; local CatVTON; Prophet demo forecast; CLIP search; agent with tool-sourced numbers; accounts; social; tests.
-  - **Demo / synthetic:** price history (sale-calendar synthetic), store stock, booking record, person-02+ sample people, A/B framework with **0 participants**.
-  - **Not claimed:** true 3D reconstruction, real-time video try-on, live merchant booking, live price feeds, production payment, legal PDPO certification.
-- **Notes:** "The fastest way to lose trust in a demo is to overclaim. Anything blue/black is live; anything orange is demo or future; the A/B has zero real participants and we say so."
+### 11 · Trust and honesty — A (0:45)
+- **On slide (3 columns):** **Real & live:** 107 products with credits; SPS + explanations; local CatVTON; Prophet demo forecast; CLIP; tool-sourced agent; accounts; social; tests. **Demo / synthetic:** price history, store stock, booking record, sample people, **A/B 0 participants**. **Not claimed:** true 3D reconstruction, real-time video try-on, live merchant booking, live price feeds, production payment, legal PDPO certification.
+- **A:** "The fastest way to lose trust in a demo is to overclaim. Black/blue is live; orange is demo or future; we say the A/B has zero real participants; and we don't claim legal certification or live market accuracy. That boundary is a design decision, not an apology."
 
-### 12 · Evidence — what we measured and what we did not
-- **On slide:** Table:
-  - Catalogue: **107** items (84 apparel, 34 subcategories; 50 added 16 Dec) · **105** CLIP-indexed.
-  - Personalisation offline: **NDCG@5 0.694** vs **0.620** best baseline; **10 questions** = knee; hard avoid-filter working.
-  - Wheel economics: cost **HK$3.92–5.36** per spin; break-even **+2.68 pp** at HK$200 margin.
-  - Visual search: **Recall@5 100%** on the 34-photo probe set with zh→en glossary.
-  - Forecast: **MAPE 0.34%** on 40 demo series (synthetic; holdout 30 days).
-  - Agent: **67 checks**; router **13/13** with mock; try-on **~20–22 s** on RTX 4070.
-  - Tests: **~380–400 checks** (baseline 332 Python + 35 Node + 6 SSE + 9 Mail, plus new recommendation/wheel/persona/UI suites).
-  - **Not measured:** real-user lift; A/B has **0 participants** (15–25 planned); true 3D quality; live market accuracy.
-- **Notes:** Distinguish *mechanism evidence* (deterministic, reproducible) from *user lift* (still to measure). "We can prove the ranking changes with answers — we cannot yet prove it changes buying behaviour; that is the next study."
+### 12 · Evidence — A (0:35)
+- **On slide:** 107 items (84 apparel, 34 subcategories; 50 added 16 Dec) · 105 CLIP-indexed · NDCG@5 **0.694** vs **0.620** baseline · 10 questions = knee · wheel cost **HK$3.92–5.36**, break-even +2.68 pp at HK$200 · CLIP Recall@5 **100%** (34-photo probe) · forecast MAPE **0.34%** (40 synthetic series, holdout) · agent **67 checks** · router **13/13** · ~**380–400** total checks · **not measured:** real-user lift (A/B 0 participants; 15–25 planned).
+- **A:** "Mechanism evidence is strong and reproducible: the ranking changes with answers, explanations match scores, tests cover the rules. User lift is not measured yet — zero real A/B participants — and we say so. The next study is 15–25 participants."
 
-### 13 · Risks and tradeoffs
-- **On slide:** 4 cards: (1) Scope vs time → cut order + gates; (2) Local vs cloud → privacy + zero cost vs latency; (3) Explainable rule vs black-box accuracy → trust + determinism vs ML lift; (4) 3D wow vs core → built last, 2 Jan gate.
-- **Notes:** "The risk register and tradeoff matrix are in the report; the short version is we protected the personalisation proof and the honesty boundary, and treated 3D and bookings as optional." Show one concrete risk: demo data contamination → seed/reset/pre-flight.
+### 13 · Risks & tradeoffs — B (0:25)
+- **On slide:** 4 cards: scope vs time → cut order + gates · local vs cloud → privacy/zero cost vs latency · explainable rule vs black-box accuracy → trust/determinism vs ML lift · 3D wow vs core → built last, 2 Jan gate.
+- **B:** "We protected the personalisation proof and the honesty boundary. 3D and bookings were optional; the cut order was agreed up front; and demo-state contamination was handled with seed, reset and pre-flight — the risk matrix and tradeoff table are in the report."
 
-### 14 · Roadmap and close
-- **On slide:** Timeline: 8 Jan (this demo) → next: A/B with 15–25 participants, real price feed, true 3D/real-time digital twin, live merchant booking, friend graph, production auth/PDPO review. Three takeaways: ① Personalisation must show its receipt ② Local AI makes try-on private and demo-able ③ Honest labels are a feature. Thank you + questions.
-- **Notes:** End on the product sentence. Invite questions; point to appendix slides for detail.
+### 14 · Roadmap & close — A (0:25)
+- **On slide:** 8 Jan (this demo) → next: A/B 15–25 participants · real price feed · true 3D/real-time digital twin · live merchant booking · friend graph · production auth/PDPO review. Three takeaways: ① Personalisation must show its receipt ② Local AI makes try-on private and demo-able ③ Honest labels are a feature. Thank you + questions.
+- **A:** "If you remember three things: show the receipt, keep the photo local, and label what is real. Thank you — we're happy to take questions; [B] has the architecture and AI details, I'll take personalisation and evidence."
 
-## 7.4 Demo integration
+### Appendix slides (prepared, shown on demand)
 
-- Slide 7 hands over to the browser; the presenter (or a second person if allowed) drives; the deck stays on slide 7 as the visual anchor. At the end, return to slide 8.
-- Keep the timer visible; the 8-minute script in §2 includes timestamps, fallback lines and a 5-minute cut. Rehearse the switch between slide and browser at least twice (6 Jan).
-- If the demo is run before the slides (some panels prefer it), open with slide 3 (one sentence) → demo → then slides 4–14; keep slide 1/2 as a 40-second intro.
+| Slide | Content | Owner |
+|---|---|---|
+| A | SPS scoring detail + worked example (Chloe vs Marco) + boundary cases | A |
+| B | Demo fallback map (service → fallback → line) | B |
+| C | Test inventory & counts (Python / Node / SSE / Mail + new suites) | A |
+| D | Data & licences: Myntra source, CatVTON CC BY-NC-SA 4.0, model licences, 50-item batch & review | B |
+| E | Wheel economics & benchmarks (cost per spin, break-even, NDCG, 10-question knee) | A |
+| F | Future architecture: real-time camera → 3D digital twin (on-device, no upload, blueprint) + true 3D options | B |
+| G | Q&A map (the 14 questions in §7.6 with owners) | both |
+
+## 7.4 Demo split between the two presenters (8:00, clock starts at 4:20 on the master timer)
+
+| Demo clock | Beat | Mouse | Speaker | Notes / handover |
+|---|---|---|---|---|
+| 0:00–0:35 | Hook + landing | A | **A** | Point to the ticker, "For you" rail, first-visit banner. |
+| 0:35–1:20 | Chloe onboarding (10 answers) | A | **A** | Answer live; mention per-account storage. |
+| 1:20–2:05 | Wheel + For You reveal + Why drawer | A | **A** | "Because you chose… / 19 hidden"; open the drawer. |
+| 2:05–2:40 | Login + deeper survey (short) | A | **A** | Consent + privacy toggles; keep to 30 s. |
+| 2:40–3:15 | Marco contrast (side by side) | B | **B** | "I'll take over for the contrast." B drives; show B's answers + his For You. |
+| 3:15–4:05 | VTON on Chloe's coat | B | **B** | AI label, ~20 s, before/after, privacy/delete. |
+| 4:05–4:30 | 3D preview (if built) or blueprint | B | **B** | "Built last; go/no-go 2 Jan; 2D fallback." |
+| 4:30–5:00 | Price forecast | B | **B** | Wait/buy advisory; demo-history label; benchmark. |
+| 5:00–5:30 | Wardrobe + try-on history | A | **A** | "Back to [A]." History if built; style profile. |
+| 5:30–6:00 | AI chatbot + follow-up | A | **A** | "有冇適合返工嘅外套？" → "第二件有咩碼？"; tool-sourced facts. |
+| 6:00–6:35 | Friend feedback + live notification | B | **B** | "Over to [B]." Confirm gate; live bell; reply; owner notified. |
+| 6:35–7:05 | Store stock + reserve (or locator) | B | **B** | Demo label; fallback line if booking not built. |
+| 7:05–7:25 | Recap the four beats | A | **A** | "Over to [A]." Learned → explained → tried → closed loop. |
+| 7:25–8:00 | Honesty line + hand back | A | **A + B** | A: A/B 0 participants, synthetic data, 2.5D/demo labels; B: one line on architecture; back to S8 at 12:20. |
+
+**Balanced speaking:** A ≈ 4 min 35 s, B ≈ 3 min 25 s of the demo; A also owns slides 1–3, 6, 11–12, 14; B owns 4–5, 8–10, 13.
 
 ## 7.5 Short versions and cut list
 
-- **10-minute total (5-min slides + 5-min demo):** 1, 2, 3, 6, 7 (5-min cut from §2.6), 8, 11, 14. Drop 4, 5, 9, 10, 12, 13 (numbers go into Q&A).
-- **6-minute slides only (no demo):** 1, 2, 3, 6, 5 (screenshot), 8, 12, 11, 14 — with a 30-second "what you would see" narration.
-- **2-minute elevator:** problem → one sentence → SPS + receipt → live VTON + privacy → honest limits → thank you.
+- **20:00 (default):** the plan above — 16:20 presentation + 3:40 Q&A.
+- **If the panel wants more Q&A (e.g., 6 min):** cut S4 to 20 s and S5 to 20 s (B), drop S10 (B), merge S13 into S14; frees ~1:40.
+- **If the demo runs long:** use the 5-minute cut from §2.6 (onboarding → wheel + reveal → B contrast → VTON → chatbot follow-up → friend notification → store + close); drop wardrobe, 3D, forecast, deeper survey.
+- **10-minute total (5 min slides + 5 min demo, no separate Q&A):** 1, 2, 3, 6, 7 (5-min demo), 8, 11, 14 — A/B split as above.
+- **6-minute slides-only (if demo is moved to Q&A or fails):** 1, 2, 3, 6, 5 (screenshot), 8, 12, 11, 14 — with a 30-second "what you would see" narration; fallback screenshots on stand-by.
+- **2-minute elevator:** problem → one sentence → SPS + receipt → VTON + privacy → honest limits → thank you.
 
-## 7.6 Q&A preparation
+## 7.6 Q&A preparation (with owners)
 
-| Likely question | Short answer | Evidence |
-|---|---|---|
-| Why these weights? | Additive, legible, tunable; matches an additive rubric; document explains each term; the goal is explainability at demo scale. | §4.2, §5.7, unit tests |
-| Why not collaborative filtering / an LLM ranker? | Cold start, explainability and reproducibility; we have 0 real users, so CF would be fitting noise; LLM only routes intent, never scores or supplies numbers. | §4, §5.7, §8 tradeoffs |
-| Is NDCG 0.694 real? | Offline benchmark on the project's own eval set, not live users; 10-question knee; baselines documented. | `tools/bench_personalisation.py`, §12 |
-| A/B says what? | We built the framework (3 arms) and report mechanism evidence; **0 real participants** so far; 15–25 planned. | §4.5, §11 |
-| Why local models instead of cloud? | Privacy (photo stays local), zero cost, offline demo, matches the proposal's decoupled AI tier; latency is acceptable (~20 s VTON, 8–24 ms CLIP). | §5.2, §8 tradeoffs |
-| What happens if a service is down? | Explicit fallbacks: colour search, linear forecast, overlay try-on, rules router, 2D result; never a fabricated output. | §5.3, §5.10, runbook |
-| Is the photo data PDPO-safe? | Photo processed locally, not persisted; consent flags; data view/reset/delete; attention/history capped; no sensitive inference; not legal advice. | §5.10, account page |
-| Why is price history synthetic? | No free live HK price feed for a student build; synthetic data carries real sale-calendar structure; labelled everywhere; holdout evaluated; real feeds are future work. | README forecast, §10 |
-| Is the store booking real? | No — it is a demo reservation with a code, clearly labelled; locator + stock + pickup are the real-ish parts; live merchant integration is future. | §3.13, runbook |
-| Why 50 more products? | Personalisation needs variety (10 types + trousers); all real photos from the same Myntra source; catalogue is now 107; 5 photos replaced after review; 2 colour labels corrected. | README, `tools/verify_clothes50.py` |
-| Is the VTON result real? | Yes — local CatVTON, 20 steps, ~20 s on RTX 4070; labels "AI-generated"; not a video; album up to 3 frames; when offline it falls back honestly. | `tools/test_tryon_e2e.py`, README |
-| What's actually 3D? | Only the 2.5D turntable preview (layered depth card) if built; true 3D reconstruction and live mirror are blueprint/future. | §5.9, §9 |
-| What did you build vs libraries? | CatVTON, Prophet, Marqo-FashionSigLIP, Ollama are existing models; the contribution is the product design, SPS/explainability, integration, local privacy architecture, guardrails, catalogue and evaluation. | README, report, commit history |
-| What would you do with more time? | A/B with real participants; real price feed; true 3D/real-time; live merchant booking; friend graph; production auth/PDPO review. | §14, roadmap |
+| # | Likely question | Owner | Short answer | Evidence |
+|---|---|---|---|---|
+| 1 | Why these weights? | A | Additive, legible, tunable; each term has a stated rationale; goal is explainability at demo scale. | §4.2, §5.7, unit tests |
+| 2 | Why not collaborative filtering / an LLM ranker? | A | Cold start, explainability, reproducibility; 0 real users makes CF fitting noise; the LLM only routes intent, never scores or supplies numbers. | §4, §8 tradeoffs |
+| 3 | Is NDCG 0.694 real? | A | Offline benchmark on our own eval set, not live users; 10-question knee; baselines documented. | `tools/bench_personalisation.py` |
+| 4 | What does the A/B prove? | A | Framework (3 arms) is built; mechanism evidence only; **0 real participants**; 15–25 planned. | §4.5, §11 |
+| 5 | Why local models instead of cloud? | B | Privacy (photo stays local), zero cost, offline demo, decoupled AI tier; latency acceptable (~20 s VTON, 8–24 ms CLIP). | §5.2, §8 |
+| 6 | What if a service is down? | B | Explicit fallbacks: colour search, linear forecast, overlay try-on, rules router, 2D result; never fabricated output. | §5.3, §5.10, Appendix B |
+| 7 | Is the photo data PDPO-safe? | B | Local processing, not persisted; consent flags; data view/reset/delete; caps; no sensitive inference; not legal advice. | §5.10, account page |
+| 8 | Why is price history synthetic? | B | No free live HK feed; synthetic series carries real sale-calendar structure; labelled; holdout evaluated; real feed is future. | README forecast, S10 |
+| 9 | Is the store booking real? | B | No — demo reservation with a code; locator/stock/pickup are the grounded parts; live merchant integration is future. | §3.13, runbook |
+| 10 | Why 50 more products? | A | Personalisation needs variety; real photos from the same Myntra source; catalogue 107; 5 photos replaced, 2 colour labels corrected. | README, `tools/verify_clothes50.py` |
+| 11 | Is the VTON result real? | B | Yes — local CatVTON, 20 steps, ~20 s on RTX 4070; AI-labelled; not a video; offline falls back honestly. | `tools/test_tryon_e2e.py` |
+| 12 | What is actually 3D? | B | Only the 2.5D turntable preview if built; true 3D and live mirror are blueprint/future. | §5.9, S9, Appendix F |
+| 13 | What did you build vs libraries? | A | CatVTON, Prophet, Marqo-FashionSigLIP, Ollama are models; contribution = product design, SPS/explainability, integration, local privacy architecture, guardrails, catalogue, evaluation. | README, report |
+| 14 | What would you do with more time? | A | A/B with real participants; real price feed; true 3D/real-time; live booking; friend graph; PDPO review. | S14, roadmap |
 
-## 7.7 Rehearsal checklist (6 Jan)
+**Answer protocol:** A leads Q1–4, 10, 13–14; B leads Q5–9, 11–12; if the other has a useful detail, they add **one sentence**; if not measured → "we didn't measure that; it's in the limitations / next study." Never invent a figure under pressure.
 
-- [ ] Full run twice with timer; 8-min demo inside ~15 min total.
-- [ ] Demo state seeded + backed up; fresh incognito for Person A; Person B pre-seeded; no test accounts/social.
-- [ ] Services up and warmed; fallback screenshots open in a second tab.
-- [ ] 5-min cut and fallback lines rehearsed; all honesty tags visible on slides.
-- [ ] Projector/resolution tested (1440×900 and 1920×1080); font sizes readable.
-- [ ] Q&A drill: 6 hardest questions from §7.6; answers within 30 s.
-- [ ] One-page runbook printed (accounts, URLs, steps, fallbacks, timer).
+## 7.7 Rehearsal checklist (6 Jan — both presenters)
+
+- [ ] Full 20-minute run twice with timer: slides → demo → closing → simulated 4-minute Q&A.
+- [ ] Handovers rehearsed (the 11 lines in §7.2); mouse passes rehearsed; no talking over each other.
+- [ ] Demo state seeded + backed up; fresh incognito for Chloe; Marco pre-seeded; test accounts/social clean.
+- [ ] Services up and warmed; fallback screenshots open in a second tab; B knows the restart commands.
+- [ ] 5-minute demo cut and all fallback lines rehearsed; A can carry the story if a service fails.
+- [ ] Appendix slides ready; each presenter has opened the ones they own (A: A, C, E; B: B, D, F).
+- [ ] Q&A drill: 6 hardest questions from §7.6 with owners; 30-second answers; one-sentence add-ons.
+- [ ] PDF backup + USB stick + one-page runbook printed (accounts, URLs, handovers, fallback lines, timer).
+- [ ] Projector/resolution tested at 1440×900 and 1920×1080; timer visible to both presenters.
+
+## 7.8 Presentation logistics
+
+- **Files:** deck `reports/SmartMall FYP Deck (8 Jan).pptx` (or Google Slides), PDF export, fallback screenshots folder, one-page runbook; everything also in Drive → `FYP/Presentation/` and `FYP/Demo backups/`.
+- **Roles on the day:** A carries the clicker for slides 1–6 and 11–12, 14; B for 4–5 and 8–10, 13; during the demo follow the mouse table in §7.4. A watches the clock at 4:20 / 12:20 / 16:20 and signals B with a nod at each handover.
+- **Late/absent question protocol:** if a question is about a number not in the deck and not measured, answer honestly and offer to follow up; do not guess. If the demo environment fails, say so immediately, switch to fallback screenshots, and continue the story; Q&A can then cover the architecture in depth.
+
+---
 
 # 8. Risk and Tradeoff Matrix
 
@@ -1230,7 +1280,7 @@ True 3D garment reconstruction; real-time camera-driven mirror; generative video
 | **R17** | **Store booking mistaken for a live merchant service** | Product / Ethics | M | M | **4** | "demo reservation — not a live merchant system" label in UI and notes; no real merchant claim; code + cancel are demo records | Cut booking; use locator + stock + pickup slide | F1 review |
 | **R18** | **Try-on history stores too much** (images/results) | Privacy | L | M | **2** | Store garment id + timestamp + mode only; no images; delete; label "AI try-on" | Cut E; rely on saved items + style profile | E1 review |
 | **R19** | **Theme/tests regress agent widget, social SSE or analytics** | Tech | M | M | **4** | Incremental commits; widget/analytics tests on `:3100`; social/SSE tests; UI smoke; P0 priority | Fix highest-priority breakage; isolate CSS; fallback screenshots for the affected beat | Full test run |
-| **R20** | **Demo overruns 8 minutes / loses the thread** | Demo | M | M | **4** | Timed storyboard; timer visible; 5-min cut; cut optional beats; two rehearsals | Skip 3D/history/booking beats; finish on honesty + roadmap slide | M5 6 Jan |
+| **R20** | **Demo overruns 8 minutes or the 20-minute slot slips / loses the thread** | Demo | M | M | **4** | Two-presenter timing table; scripted handovers; timer visible to both; 5-min cut; cut optional beats; two rehearsals incl. Q&A drill | Skip 3D/history/booking beats; drop S4/S5/S10 if Q&A runs long; finish on honesty + roadmap slide | M5 6 Jan |
 | **R21** | **3D/camera expectations mismatch** (panel expects real 3D or live video) | Product | M | L | **2** | Label "2.5D preview"; future blueprint; Q&A prep; scope slide | Clarify scope live; show blueprint; do not over-promise | Q&A |
 | **R22** | **GPU VRAM contention** (CLIP + CatVTON + Ollama + browser) | Tech | M | M | **4** | Sequential warm-up; close other GPU apps; measured VRAM (CatVTON ~1.8 GiB at load, peak 3.57 GiB in try-on benchmark); health checks | Stop CLIP during try-on if needed; restart after; or use pre-captured try-on result | Pre-flight / rehearsal |
 | **R23** | **Visual/forecast regressions after rebuild** (CLIP index / price history) | Tech | L | L | **1** | Re-run `test_visual_e2e`, `test_forecast_e2e`, `test_clip_search`; benchmark rerun; commit data with notes | Revert data files from git; keep benchmark claims to the probe set | ~4 Jan |
@@ -1291,6 +1341,8 @@ True 3D garment reconstruction; real-time camera-driven mirror; generative video
 # 9. Copy-Paste Coding-Agent Prompts (per module)
 
 ## 9.1 How to use these prompts
+
+> **What Section 9 is (and is not):** these are **implementation prompts for an AI coding agent** — copy-paste task briefs used to build the modules after the plan is approved. It is **not a presentation section** and has no slide; it exists so the build can be executed consistently (files, rules, tests, stop rules, branch names) by the author or any agent. The report/deck may mention it in one line as "how the build was executed" (e.g. in the report appendix), but there is nothing to present from it.
 
 - **One module per session.** Start a fresh agent conversation for each prompt; paste **Prompt 0 (Master)** first, then the module prompt, and attach/point it at `FYP_PRODUCT_PLAN.md`, `README.md` and `DEMO_RUNBOOK.md`.
 - **Order matters:** Theme foundation (A) → SPS core (B) → SPS API (C) → For You UI (D) → wheel boost (E) → personas (F) → consent (J) → nice-to-haves (G/H, optional) → 3D (I, only after 2 Jan go) → demo prep (K) → deck content (L, optional). See §9.3.
@@ -1705,7 +1757,8 @@ Design language: Set A keeps the existing SmartMall dark palette (`#070A10` back
 - Baseline: existing SmartMall build (107 items since 16 Dec). Demo date 8 Jan; build freeze 5 Jan; rehearsal 6 Jan.
 - **MVP scope confirmed (16 Dec):** items 1–3 are core; **try-on history** and **store booking** are nice-to-have — drop if time is short, implementation is fiddly, or the laptop is not powerful enough, using the alternatives in Appendix A; **3D turntable built last**; real-time camera → 3D stays a future blueprint.
 - **UI direction selected (16 Dec):** **07 Acid Grid + pixel accents** (neo-brutalist grid; pixel stars, checker rules, chunky ticker). Set A and the other Set B directions remain on file as alternatives; rollout via reversible `acid.css`, P0 screens first.
-- **Sections 5–9 delivered (16 Dec):** technical architecture, MVP backlog & roadmap, presentation deck outline, risk & tradeoff matrix, and copy-paste coding-agent prompts (this document v2.0).
+- **Sections 5–9 delivered (16 Dec):** technical architecture, MVP backlog & roadmap, presentation deck outline, risk & tradeoff matrix, and copy-paste coding-agent prompts (this document).
+- **Presentation format (confirmed 16 Dec):** **two presenters, ~20 minutes total including Q&A** — ≈16:20 presentation (opening slides 4:20 + 8:00 live demo + closing slides 3:40) + ≈3:40 Q&A, hard stop 20:00. Speaker A = product/personalisation/evidence; Speaker B = experience/engineering/AI; demo split and handovers in §7.2/§7.4; Q&A owners in §7.6.
 - 3D: build the turntable **at the very end**; go/no-go 2 Jan. Camera-driven rotation only if the turntable is easy; otherwise blueprint.
 - Personas: Chloe (A) and Marco (B), seeded for the demo — plan only until approved.
 - Wheel: real coupon + style boost after onboarding.
