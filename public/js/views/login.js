@@ -276,7 +276,7 @@ export async function render(root, ctx) {
     paint();
     try {
       const path = state.mode === 'register' ? '/api/auth/register' : '/api/auth/login';
-      const r = await postJSON(path, { email, password, name, remember });
+    const r = await postJSON(path, { email, password, name, remember, migrateGuest: true });
       if (!r.ok) throw new Error(r.error || 'failed');
       ctx.state.user = r.user;
       try { localStorage.setItem('smartmall-user', JSON.stringify(r.user)); } catch { /* ignore */ }

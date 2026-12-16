@@ -22,7 +22,7 @@ import { prophetHealth, prophetEval, prophetBaseUrl } from './lib/prophetClient.
 import { getStores, getStore, availability, pickupInfo } from './lib/stores.js';
 import {
   startSession as startSurvey, answer as answerSurvey, finish as finishSurvey,
-  spin as spinSurvey, profileSummary, resetPreferences as resetSurvey,
+  spin as spinSurvey, profileSummary, resetPreferences as resetSurvey, unlock as unlockWheel,
 } from './lib/survey.js';
 import { scoreOutfit, aestheticStatus } from './lib/aesthetic.js';
 import { runTryOn, tryOnStatus } from './lib/tryon.js';
@@ -45,7 +45,11 @@ import { route as routeQuery } from './lib/agent/router.js';
 import { routeWithLLM, llmHealth, warmLLM } from './lib/agent/llmRouter.js';
 import {
   recordSearch, getHistory, clearHistory, saveOnboarding, getOnboarding, hasOnboarded, GUEST,
+  getPreferences, patchPreferences, getAttention, recordAttention, addNotForMe,
+  getConsent, setConsent, getTryonHistory, recordTryon, clearTryonHistory, clearAttention,
+  resetPersonalisation, getPersonalisation, migrateGuestTo,
 } from './lib/userState.js';
+import { rankForAccount } from './lib/recommend.js';
 import { attention, resetCache as resetEngagementCache } from './lib/engagement.js';
 import { createOrder, getOrder, listOrders } from './lib/orders.js';
 import { experimentSummary } from './lib/experiment.js';
@@ -178,19 +182,21 @@ async function handleApi(req, res, pathname) {
       const body = JSON.parse((await readBody(req)) || '{}');
       const r = register(body);
       if (!r.ok) return sendJson(res, 400, r);
-      const s = login({ email: body.email, password: body.password, ip: clientIp(req), remember: !!body.remember });
-      if (!s.ok) return sendJson(res, 400, s);
-      return sendJson(res, 200, { ok: true, user: s.user }, { 'Set-Cookie': cookieFor(s.token, s.remember) });
+        const s = login({ email: body.email, password: body.password, ip: clientIp(req), remember: !!body.remember });
+        if (!s.ok) return sendJson(res, 400, s);
+        if (body.migrateGuest === true) migrateGuestTo(s.user.id);
+        return sendJson(res, 200, { ok: true, user: s.user }, { 'Set-Cookie': cookieFor(s.token, s.remember) });
     }
 
     if (parts[2] === 'login' && method === 'POST') {
       const body = JSON.parse((await readBody(req)) || '{}');
       const r = login({ email: body.email, password: body.password, ip: clientIp(req), remember: !!body.remember });
-      if (!r.ok) {
-        const status = r.error === 'too_many_attempts' ? 429 : 401;
-        return sendJson(res, status, r);
-      }
-      return sendJson(res, 200, { ok: true, user: r.user }, { 'Set-Cookie': cookieFor(r.token, r.remember) });
+        if (!r.ok) {
+          const status = r.error === 'too_many_attempts' ? 429 : 401;
+          return sendJson(res, status, r);
+        }
+        if (body.migrateGuest === true) migrateGuestTo(r.user.id);
+        return sendJson(res, 200, { ok: true, user: r.user }, { 'Set-Cookie': cookieFor(r.token, r.remember) });
     }
 
     if (parts[2] === 'logout' && method === 'POST') {
@@ -453,6 +459,150 @@ async function handleApi(req, res, pathname) {
 
   // Whose state this request touches.
   const account = userForToken(sessionFromRequest(req))?.id || GUEST;
+  const signedInUser = userForToken(sessionFromRequest(req));
+
+  // ---- Personalisation 2.0: SPS recommendations, attention, consent -------
+  function recommendationsResponse(query = {}) {
+    const scope = ['home', 'shop', 'all'].includes(query.scope) ? query.scope : 'home';
+    const wanted = Number(query.limit);
+    const limit = Number.isFinite(wanted) && wanted > 0
+      ? Math.min(200, Math.floor(wanted))
+      : (scope === 'home' ? 5 : 200);
+    const consent = getConsent(account);
+    const allowed = consent.personalisation !== false;
+    const onboarding = getOnboarding(account) || {};
+    const preferences = getPreferences(account);
+    const attentionEvents = getAttention(account);
+    const state = allowed
+      ? { onboarding, preferences, profile: getProfile(), attention: attentionEvents }
+      : { onboarding: {}, preferences: {}, profile: null, attention: [] };
+    const result = rankForAccount(getProducts(), state, {
+      scope, limit, compare: query.compare === '1' || query.compare === 'true',
+    });
+    return {
+      ok: true, scope, generatedAt: new Date().toISOString(),
+      consent: { personalisation: allowed },
+      ...result,
+    };
+  }
+
+  function tryonGarmentIds() {
+    try {
+      const raw = JSON.parse(readFileSync(new URL('./data/tryon-garments.json', import.meta.url)));
+      return new Set((raw.garments || []).map((g) => g.productId));
+    } catch { return new Set(); }
+  }
+
+  function tryonHistoryPayload(acc) {
+    const allowed = tryonGarmentIds();
+    const items = getTryonHistory(acc).filter((x) => allowed.has(x.garmentId)).map((x) => {
+      const p = getProduct(x.garmentId) || {};
+      return {
+        garmentId: x.garmentId, name: p.name || x.garmentId, name_zh: p.name_zh || p.name || x.garmentId,
+        image: p.image || null, mode: x.mode, at: x.at,
+      };
+    });
+    return { ok: true, items };
+  }
+
+  if (parts[1] === 'recommendations') {
+    if (method === 'GET') {
+      const url = new URL(req.url, 'http://localhost');
+      return sendJson(res, 200, recommendationsResponse(Object.fromEntries(url.searchParams)));
+    }
+    if (method === 'POST' && parts[2] === 'feedback') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const pid = String(body.productId || '');
+      if (!getProduct(pid)) return sendJson(res, 400, { error: 'unknown_product' });
+      if (body.action !== 'not_for_me') return sendJson(res, 400, { error: 'bad_action' });
+      return sendJson(res, 200, addNotForMe(account, pid));
+    }
+    if (method === 'POST' && parts[2] === 'reset') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      return sendJson(res, 200, resetPersonalisation(account, { all: !!body.all }));
+    }
+  }
+
+  if (parts[1] === 'attention' && method === 'POST') {
+    const body = JSON.parse((await readBody(req)) || '{}');
+    const kind = String(body.kind || '');
+    if (!['view', 'save', 'search'].includes(kind)) return sendJson(res, 400, { error: 'bad_kind' });
+    if (body.productId && !getProduct(String(body.productId))) return sendJson(res, 400, { error: 'unknown_product' });
+    const r = recordAttention(account, {
+      kind, productId: body.productId || null, query: body.query || null,
+    });
+    return sendJson(res, r.ok ? 200 : 400, r);
+  }
+
+  if (parts[1] === 'consent') {
+    if (method === 'GET') return sendJson(res, 200, { ok: true, consent: getConsent(account) });
+    if (method === 'PUT' || method === 'POST') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      return sendJson(res, 200, { ok: true, consent: setConsent(account, body) });
+    }
+  }
+
+  if (parts[1] === 'me') {
+    if (parts[2] === 'preferences' && (method === 'PUT' || method === 'POST')) {
+      if (!signedInUser) return sendJson(res, 401, { error: 'not_signed_in' });
+      const body = JSON.parse((await readBody(req)) || '{}');
+      if (Array.isArray(body.wardrobeIds)) {
+        const ids = [...new Set(body.wardrobeIds.map((x) => String(x)))].filter((id) => getProduct(id)).slice(0, 30);
+        patchPreferences(signedInUser.id, { wardrobeIds: ids });
+      }
+      return sendJson(res, 200, { ok: true, preferences: getPreferences(signedInUser.id) });
+    }
+    if (parts[2] === 'data' && method === 'GET') {
+      if (!signedInUser) return sendJson(res, 401, { error: 'not_signed_in' });
+      return sendJson(res, 200, {
+        ok: true,
+        account: { id: signedInUser.id, name: signedInUser.name },
+        personalisation: getPersonalisation(signedInUser.id),
+      });
+    }
+    if (parts[2] === 'reset' && method === 'POST') {
+      if (!signedInUser) return sendJson(res, 401, { error: 'not_signed_in' });
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const all = body.scope === 'all';
+      if (all) clearHistory(signedInUser.id);
+      return sendJson(res, 200, {
+        ...resetPersonalisation(signedInUser.id, { all }),
+        scope: all ? 'all' : 'personalisation',
+      });
+    }
+  }
+
+  if (parts[1] === 'tryon' && parts[2] === 'history') {
+    if (method === 'GET') return sendJson(res, 200, tryonHistoryPayload(account));
+    if (method === 'POST') {
+      const body = JSON.parse((await readBody(req)) || '{}');
+      const garmentId = String(body.garmentId || '');
+      if (!tryonGarmentIds().has(garmentId)) return sendJson(res, 400, { error: 'bad_garment' });
+      const r = recordTryon(account, { garmentId, mode: body.mode === 'album' ? 'album' : 'photo' });
+      return sendJson(res, r.ok ? 200 : 400, r.ok ? { ...r, ...tryonHistoryPayload(account) } : r);
+    }
+    if (method === 'DELETE') {
+      const r = clearTryonHistory(account);
+      return sendJson(res, 200, { ...r, ...tryonHistoryPayload(account) });
+    }
+  }
+
+  if (parts[1] === 'wheel' && parts[2] === 'unlock' && method === 'POST') {
+    const prefs = getPreferences(account);
+    if (prefs.wheelBoost) {
+      return sendJson(res, 200, {
+        ok: true, alreadyUnlocked: true, boost: prefs.wheelBoost, coupon: null, odds: [],
+      });
+    }
+    const onboarding = getOnboarding(account) || {};
+    const r = unlockWheel({
+      onboarding, account, preferences: getPreferences(account), profile: getProfile(),
+      attention: getAttention(account), products: getProducts(),
+    });
+    if (!r.ok) return sendJson(res, 400, r);
+    patchPreferences(account, { wheelBoost: r.boost });
+    return sendJson(res, 200, r);
+  }
 
   // GET /api/products, /api/products/:id
   if (parts[1] === 'products') {
@@ -468,10 +618,11 @@ async function handleApi(req, res, pathname) {
           .toLowerCase()
           .includes(q),
       );
-      // Only real queries are recorded. The shop renders the whole catalogue on load,
-      // and recording that would bury the searches under one entry per page view.
-      recordSearch({ kind: 'text', query: q, lang: 'zh', results: list.length }, account);
-    }
+        // Only real queries are recorded. The shop renders the whole catalogue on load,
+        // and recording that would bury the searches under one entry per page view.
+        recordSearch({ kind: 'text', query: q, lang: 'zh', results: list.length }, account);
+        recordAttention(account, { kind: 'search', query: q });
+      }
     return sendJson(res, 200, list);
   }
 

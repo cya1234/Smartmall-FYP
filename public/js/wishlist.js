@@ -37,6 +37,15 @@ export function toggleWishlist(id) {
   if (at >= 0) ids.splice(at, 1);
   else ids.push(id);
   write(ids);
+  if (at < 0) {
+    // Saving an item is a positive signal for the SPS behaviour term (best-effort).
+    try {
+      fetch('/api/attention', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'save', productId: id }),
+      }).catch(() => {});
+    } catch { /* ignore */ }
+  }
   return at < 0; // true when it was added
 }
 

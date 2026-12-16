@@ -10,8 +10,8 @@ import { esc, t, isZh, toast } from '../ui.js';
 import { sessionId, rememberCoupon } from '../exitIntent.js';
 
 const QUESTIONS = 3;
-const SEG_COLOURS = ['#8B7BFF', '#5AC8FA', '#3DD68C', '#F5B54A',
-  '#FF8A66', '#FF6B6B', '#B18CFF', '#7A8397'];
+  const SEG_COLOURS = ['#2E4BFF', '#0B0B0B', '#FF5A26', '#1F7A4D',
+    '#6B4EFF', '#B03A2B', '#3D7A8A', '#5E594E'];
 const CX = 100;
 const CY = 100;
 const R = 94;

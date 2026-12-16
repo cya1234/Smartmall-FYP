@@ -30,7 +30,50 @@ export async function render(root, ctx) {
     return;
   }
 
-  let avatar = me.avatar || '🧑';
+    let avatar = me.avatar || '🧑';
+    let consent = { personalisation: true, photo: false, friendSharing: false };
+    let pdata = null;
+    try { consent = (await getJSON('/api/consent')).consent || consent; } catch { /* defaults */ }
+    try { pdata = await getJSON('/api/me/data'); } catch { /* not fatal */ }
+
+    function privacyCard() {
+      const p = (pdata && pdata.personalisation) || {};
+      const prefs = p.preferences || {};
+      const counts = [
+        [zh ? '問卷答案' : 'Onboarding answers', p.onboarding ? (zh ? '已儲存' : 'saved') : (zh ? '未填' : 'none')],
+        [zh ? '近期瀏覽/收藏' : 'Recent views/saves', String((p.attention || []).length)],
+        [zh ? '試穿紀錄' : 'Try-on history', String((p.tryonHistory || []).length)],
+        [zh ? '輪盤風格加成' : 'Wheel style boost', prefs.wheelBoost?.style ? `+${prefs.wheelBoost.style}` : (zh ? '無' : 'none')],
+        [zh ? '衣櫃單品' : 'Wardrobe items', String((prefs.wardrobeIds || []).length)],
+        [zh ? '「唔啱我」標記' : '“Not for me” marks', String((prefs.feedback?.notForMe || []).length)],
+      ];
+      return `<div class="card" id="a-privacy">
+        <h3 style="margin-top:0">${esc(zh ? '個人化與私隱' : 'Personalisation & privacy')}</h3>
+        <p class="muted small" style="margin:0 0 12px">${esc(zh
+          ? '你嘅答案、輪盤加成、近期瀏覽/收藏同試穿紀錄只會用嚟排「為你推薦」。你可以隨時關閉或清除；相片只會喺本機試穿服務處理，我哋唔會儲存圖像。'
+          : 'Your answers, wheel boost, recent views/saves and try-on history are used only to rank For You. You can switch this off or clear it at any time. Photos are processed by the local try-on service; we never store the image.')}</p>
+        <label class="consent-row">
+          <input type="checkbox" id="c-pers" ${consent.personalisation ? 'checked' : ''} />
+          <span><strong>${esc(zh ? '個人化推薦' : 'Personalised recommendations')}</strong><br />
+          <span class="muted small">${esc(zh ? '關閉後首頁與商店即時變回熱門排序（Popular）；答案會保留，重開即恢復。' : 'When off, Home and Shop fall back to Popular immediately; your answers are kept and return when you switch it back on.')}</span></span>
+        </label>
+        <label class="consent-row">
+          <input type="checkbox" id="c-photo" ${consent.photo ? 'checked' : ''} />
+          <span><strong>${esc(zh ? '試穿相片處理' : 'Try-on photo processing')}</strong><br />
+          <span class="muted small">${esc(zh ? '允許你上載嘅相片送到本機 CatVTON 服務試穿；相片唔會上載到雲端或寫入伺服器硬碟。' : 'Allows a photo you upload to be sent to the local CatVTON service. Photos are never uploaded to the cloud or written to server disk.')}</span></span>
+        </label>
+        <div class="privacy-counts">${counts.map(([k, v]) => `<span><b>${esc(k)}</b>${esc(v)}</span>`).join('')}</div>
+        <details class="privacy-raw"><summary>${esc(zh ? '查看我儲存咗嘅資料（JSON）' : 'View the data stored about me (JSON)')}</summary>
+          <pre>${esc(JSON.stringify({ account: pdata?.account || null, onboarding: p.onboarding || null, preferences: prefs, consent: p.consent || consent, attentionCount: (p.attention || []).length, tryonHistory: p.tryonHistory || [] }, null, 1))}</pre>
+        </details>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn btn-ghost btn-sm" id="c-reset">${esc(zh ? '重設個人化（保留帳戶）' : 'Reset personalisation (keep account)')}</button>
+          <button class="btn btn-ghost btn-sm" id="c-reset-all">${esc(zh ? '清除所有個人資料' : 'Clear all personal data')}</button>
+          <a class="btn btn-ghost btn-sm" href="#/welcome">${esc(zh ? '重填 10 題' : 'Redo the 10 questions')}</a>
+        </div>
+        <p id="c-msg" class="muted small" style="margin:10px 0 0"></p>
+      </div>`;
+    }
 
   function paint() {
     root.innerHTML = `<section class="container" style="max-width:640px">
@@ -77,8 +120,10 @@ export async function render(root, ctx) {
         <p id="p-msg" class="muted small" style="margin:10px 0 0"></p>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top:0">${esc(zh ? '登入與裝置' : 'Sessions')}</h3>
+        ${privacyCard()}
+
+        <div class="card">
+          <h3 style="margin-top:0">${esc(zh ? '登入與裝置' : 'Sessions')}</h3>
         <p class="muted small" style="margin:0 0 12px">${esc(zh
           ? '登出所有裝置會結束這個帳戶在每一部機上的登入（包括這部）。忘記密碼重設後亦會自動執行。'
           : 'Signing out of all devices ends every session for this account, including this one. A password reset does this automatically.')}</p>
@@ -149,20 +194,58 @@ export async function render(root, ctx) {
       }
     });
 
-    root.querySelector('#s-all').addEventListener('click', async () => {
+      root.querySelector('#s-all').addEventListener('click', async () => {
       try { await postJSON('/api/auth/logout-all', {}); } catch { /* best effort */ }
       ctx.state.user = null;
       ctx.user = null;
       toast(isZh() ? '已登出所有裝置' : 'Signed out of all devices');
       ctx.navigate('/login');
     });
-    root.querySelector('#s-out').addEventListener('click', async () => {
+      root.querySelector('#s-out').addEventListener('click', async () => {
       try { await postJSON('/api/auth/logout', {}); } catch { /* best effort */ }
       ctx.state.user = null;
       ctx.user = null;
       toast(isZh() ? '已登出' : 'Logged out');
-      ctx.navigate('/login');
-    });
+        ctx.navigate('/login');
+      });
+
+      const saveConsent = async (patch, msg) => {
+        try {
+          const r = await postJSON('/api/consent', patch);
+          consent = r.consent || { ...consent, ...patch };
+          const m = root.querySelector('#c-msg');
+          if (m) m.textContent = msg;
+          toast(msg);
+        } catch { toast(zh ? '未能儲存設定' : 'Could not save the setting'); }
+      };
+      root.querySelector('#c-pers')?.addEventListener('change', (e) => {
+        saveConsent({ personalisation: e.target.checked }, e.target.checked
+          ? (zh ? '個人化已開啟' : 'Personalisation on')
+          : (zh ? '個人化已關閉 — 推薦會用熱門排序' : 'Personalisation off — recommendations use Popular'));
+      });
+      root.querySelector('#c-photo')?.addEventListener('change', (e) => {
+        saveConsent({ photo: e.target.checked }, e.target.checked
+          ? (zh ? '已允許本機試穿相片處理' : 'Local try-on photo processing allowed')
+          : (zh ? '已停用試穿相片處理' : 'Try-on photo processing off'));
+      });
+      root.querySelector('#c-reset')?.addEventListener('click', async () => {
+        if (!window.confirm(zh ? '重設個人化？問卷答案、輪盤加成、近期瀏覽/收藏同試穿紀錄會被清除，推薦會變回熱門排序。' : 'Reset personalisation? Answers, wheel boost, recent views/saves and try-on history will be cleared and recommendations return to Popular.')) return;
+        try { await postJSON('/api/me/reset', { scope: 'personalisation' }); } catch { /* best effort */ }
+        try { localStorage.removeItem('smartmall-onboarded'); } catch { /* ignore */ }
+        try { pdata = await getJSON('/api/me/data'); } catch { /* ignore */ }
+        consent = (pdata && pdata.personalisation && pdata.personalisation.consent) || consent;
+        paint();
+        toast(zh ? '已重設個人化' : 'Personalisation reset');
+      });
+      root.querySelector('#c-reset-all')?.addEventListener('click', async () => {
+        if (!window.confirm(zh ? '清除所有個人資料？包括搜尋紀錄、問卷答案、輪盤加成、試穿紀錄同同意設定。此操作不能復原。' : 'Clear all personal data? This removes search history, answers, wheel boost, try-on history and consent settings. This cannot be undone.')) return;
+        try { await postJSON('/api/me/reset', { scope: 'all' }); } catch { /* best effort */ }
+        try { pdata = await getJSON('/api/me/data'); } catch { /* ignore */ }
+        try { localStorage.removeItem('smartmall-onboarded'); } catch { /* ignore */ }
+        consent = { personalisation: true, photo: false, friendSharing: false };
+        paint();
+        toast(zh ? '已清除所有個人資料' : 'All personal data cleared');
+      });
   }
 
   paint();

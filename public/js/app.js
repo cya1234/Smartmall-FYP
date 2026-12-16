@@ -19,6 +19,7 @@ import { render as stores } from './views/stores.js';
 import { render as closet } from './views/closet.js';
 import { render as survey } from './views/survey.js';
 import { render as welcome } from './views/welcome.js';
+import { render as unlock } from './views/unlock.js';
 import { render as login } from './views/login.js';
 import { render as aesthetic } from './views/aesthetic.js';
 import { render as cart } from './views/cart.js';
@@ -114,7 +115,8 @@ async function render() {
     case 'tryon': tryon(app, ctx); break;
     case 'closet': await closet(app, ctx); break;
     case 'survey': await survey(app, ctx); break;
-    case 'welcome': await welcome(app, ctx); break;
+      case 'welcome': await welcome(app, ctx); break;
+      case 'unlock': await unlock(app, ctx); break;
     case 'login': await login(app, ctx); break;
     case 'aesthetic': await aesthetic(app, ctx); break;
     case 'priceagent': priceagent(app, ctx); break;

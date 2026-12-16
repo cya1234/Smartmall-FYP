@@ -1,5 +1,6 @@
 // js/views/home.js
 import { productCard, esc, t, isZh } from '../ui.js';
+import { getRecommendations, bindWhy, whyBand, countLabel } from '../recommendUI.js';
 
 const FEATURES = [
   { key: 'assistant', route: 'assistant', emoji: '👗' },
@@ -12,7 +13,7 @@ const FEATURES = [
   { key: 'support', route: 'support', emoji: '💬' },
 ];
 
-export function render(root, ctx) {
+export async function render(root, ctx) {
   // The welcome survey is offered, never forced: a shopper can browse first and
   // answer later, and the banner simply stops appearing once it has been filled in.
   let onboarded = true;
@@ -22,6 +23,17 @@ export function render(root, ctx) {
     .sort((a, b) => b.rating * Math.log(b.reviews + 1) - a.rating * Math.log(a.reviews + 1))
     .slice(0, 8);
   const categories = [...new Set(ctx.products.map((p) => p.category))];
+  // Explainable top-5 from the SPS API; the page still works with the Popular
+  // fallback if the recommendation call fails or the shopper is cold-start.
+  let recs = null;
+  try { recs = await getRecommendations({ scope: 'home', limit: 5, compare: true }); } catch { recs = null; }
+  if (recs) recs.byId = Object.fromEntries(ctx.products.map((p) => [p.id, p]));
+  // Server answers are the source of truth: a seeded persona logging in on a fresh
+  // browser must not see the "first time here?" banner.
+  if (recs && recs.profile && recs.profile.hasAnswers) {
+    onboarded = true;
+    try { localStorage.setItem('smartmall-onboarded', '1'); } catch { /* ignore */ }
+  }
 
   root.innerHTML = `
     ${onboarded ? '' : `
@@ -55,9 +67,27 @@ export function render(root, ctx) {
             </div>`).join('')}
         </div>
       </div>
-    </section>
+      </section>
 
-    <section class="container">
+      ${recs ? `
+      <section class="container" id="for-you">
+        <div class="fy-head">
+          <div>
+            <h2 class="section-title">${esc(isZh() ? '為你推薦' : 'For you')}</h2>
+            <p class="section-sub">${esc(countLabel(recs))}</p>
+          </div>
+          <div class="fy-head-actions">
+            <a class="btn btn-ghost btn-sm" href="#/shop">${esc(isZh() ? '睇全部排序' : 'See the full ranked shop')}</a>
+            <a class="btn btn-ghost btn-sm" href="#/welcome">${esc(isZh() ? '改答案' : 'Edit answers')}</a>
+          </div>
+        </div>
+        <div class="grid">
+          ${recs.items.map((p) => productCard(p, recs.coldStart ? {} : { rec: p })).join('')}
+        </div>
+        ${whyBand(recs)}
+      </section>` : ''}
+
+      <section class="container">
       <h2 class="section-title">${esc(t('home.features'))}</h2>
       <p class="section-sub">${esc(t('home.feature.sub'))}</p>
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">
@@ -87,8 +117,17 @@ export function render(root, ctx) {
 
   root.querySelectorAll('[data-go]').forEach((b) =>
     b.addEventListener('click', () => ctx.navigate(`/${b.dataset.go}`)));
-  root.querySelectorAll('.product-card').forEach((el) =>
-    el.addEventListener('click', () => ctx.navigate(`/product/${el.dataset.id}`)));
+    root.querySelectorAll('.product-card').forEach((el) =>
+      el.addEventListener('click', () => ctx.navigate(`/product/${el.dataset.id}`)));
+    if (recs && !recs.coldStart) {
+      bindWhy(root, recs, {
+        onChanged: async () => {
+          // Refetch and repaint this page in place after "Not for me" / reset.
+          await render(root, ctx);
+          window.scrollTo({ top: root.querySelector('#for-you')?.offsetTop || 0, behavior: 'instant' });
+        },
+      });
+    }
   root.querySelectorAll('[data-cat]').forEach((b) =>
     b.addEventListener('click', () => {
       ctx.state.shopCategory = b.dataset.cat;

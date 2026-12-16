@@ -18,7 +18,14 @@ export async function render(root, ctx, id) {
     root.innerHTML = `<div class="container"><div class="card">Not found.</div></div>`;
     return;
   }
-  try { track('product_view', p.id); } catch { /* analytics is best-effort */ }
+    try { track('product_view', p.id); } catch { /* analytics is best-effort */ }
+    // Per-account attention (SPS behaviour term): fire-and-forget, never blocks the page.
+    try {
+      fetch('/api/attention', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'view', productId: p.id }),
+      }).catch(() => {});
+    } catch { /* ignore */ }
   // Search-engine metadata for this product: title, description, Open Graph, JSON-LD.
   try { productSeo(p); } catch { /* metadata is best-effort */ }
 

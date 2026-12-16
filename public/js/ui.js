@@ -49,22 +49,32 @@ export function thumbHTML(p, size = '4rem') {
 }
 
 export function productCard(p, opts = {}) {
-  const wishlisted = opts.wishlisted ?? isWishlisted(p.id);
-  return `<article class="product-card" data-id="${esc(p.id)}" role="link" tabindex="0" aria-label="${esc(pName(p))}">
-    <button class="wish-btn${wishlisted ? ' on' : ''}" data-wish="${esc(p.id)}"
-            aria-label="${wishlisted ? 'Remove from saved' : 'Save item'}"
-            aria-pressed="${wishlisted ? 'true' : 'false'}">${wishlisted ? '❤️' : '🤍'}</button>
-    ${thumbHTML(p)}
-    <div class="product-body">
-      <div class="product-brand">${esc(p.brand)}</div>
-      <div class="product-name">${esc(pName(p))}</div>
-      <div class="product-meta">
-        <span class="price">${fmtPrice(p.price)}</span>
-        <span class="rating">★ ${p.rating}</span>
+    // `opts` may carry a recommendation record (match + reasons) from /api/recommendations.
+    // Array.prototype.map(productCard) passes the index as the second argument — ignore non-objects.
+    const rec = opts && typeof opts === 'object' ? opts.rec : null;
+    const wishlisted = (opts && typeof opts === 'object' ? opts.wishlisted : undefined) ?? isWishlisted(p.id);
+    return `<article class="product-card${rec && rec.match != null ? ' has-rec' : ''}" data-id="${esc(p.id)}" role="link" tabindex="0" aria-label="${esc(pName(p))}">
+      ${rec && rec.match != null ? `<span class="match-badge">✦ <b>${esc(String(rec.match))}</b> ${esc(isZh() ? '配對' : 'match')}</span>` : ''}
+      <button class="wish-btn${wishlisted ? ' on' : ''}" data-wish="${esc(p.id)}"
+              aria-label="${wishlisted ? 'Remove from saved' : 'Save item'}"
+              aria-pressed="${wishlisted ? 'true' : 'false'}">${wishlisted ? '❤️' : '🤍'}</button>
+      ${thumbHTML(p)}
+      <div class="product-body">
+        <div class="product-brand">${esc(p.brand)}</div>
+        <div class="product-name">${esc(pName(p))}</div>
+        <div class="product-meta">
+          <span class="price">${fmtPrice(p.price)}</span>
+          <span class="rating">★ ${p.rating}</span>
+        </div>
+        ${rec && Array.isArray(rec.reasons) && rec.reasons.length
+          ? `<div class="rec-reasons">${rec.reasons.slice(0, 2).map((r) => `<span class="rec-chip">${esc(isZh() ? r.zh : r.en)}</span>`).join('')}</div>`
+          : ''}
+        ${rec
+          ? `<button type="button" class="why-link" data-why="${esc(p.id)}">${esc(isZh() ? '點解推薦？' : 'Why this?')} →</button>`
+          : ''}
       </div>
-    </div>
-  </article>`;
-}
+    </article>`;
+  }
 
 export function spinner(dark = false) {
   return `<span class="spinner${dark ? ' dark' : ''}"></span>`;

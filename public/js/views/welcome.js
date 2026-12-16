@@ -10,15 +10,16 @@ import { esc, t, isZh, toast, mediaInner } from '../ui.js';
 
 const CATEGORIES = ['Apparel', 'Footwear', 'Accessories', 'Winter & Snow', 'Home'];
 const STYLES = ['Minimal', 'Smart Casual', 'Classic', 'Street', 'Sporty', 'Bold'];
-const COLOURS = ['Black', 'White', 'Navy', 'Beige', 'Grey', 'Green', 'Rust', 'Coral', 'Pink'];
-const OCCASIONS = ['Work', 'Weekend', 'Travel', 'Party', 'Sport', 'Home'];
+  const COLOURS = ['Black', 'White', 'Navy Blue', 'Beige', 'Grey', 'Green', 'Olive', 'Rust', 'Coral', 'Pink', 'Cream', 'Red'];
+  const OCCASIONS = ['Work', 'Weekend', 'Dinner', 'Travel', 'Party', 'Outdoor', 'Sport', 'Gym', 'Home'];
 const MATERIALS = ['Linen', 'Cotton', 'Wool', 'Denim', 'Leather', 'Technical'];
-const BUDGETS = [
-  { key: 'low', zh: 'HK$300 以下', en: 'Under HK$300', min: 0, max: 300 },
-  { key: 'mid', zh: 'HK$300–800', en: 'HK$300–800', min: 300, max: 800 },
-  { key: 'high', zh: 'HK$800–1,500', en: 'HK$800–1,500', min: 800, max: 1500 },
-  { key: 'top', zh: 'HK$1,500 以上', en: 'HK$1,500+', min: 1500, max: 5000 },
-];
+  const BUDGETS = [
+    { key: 'low', zh: 'HK$300 以下', en: 'Under HK$300', min: 0, max: 300 },
+    { key: 'mid', zh: 'HK$300–800', en: 'HK$300–800', min: 300, max: 800 },
+    { key: 'wide', zh: 'HK$300–1,500', en: 'HK$300–1,500', min: 300, max: 1500 },
+    { key: 'high', zh: 'HK$800–1,500', en: 'HK$800–1,500', min: 800, max: 1500 },
+    { key: 'top', zh: 'HK$1,500 以上', en: 'HK$1,500+', min: 1500, max: 5000 },
+  ];
 
 export async function render(root, ctx) {
   const state = {
@@ -29,9 +30,10 @@ export async function render(root, ctx) {
     avoidColours: new Set(),
     occasions: new Set(),
     materials: new Set(),
-    budget: 'mid',
-    pairs: [],
-    busy: false,
+      budget: 'wide',
+      pairs: [],
+      busy: false,
+      consent: true,
   };
 
   // Three comparisons drawn from products that actually exist, spread across
@@ -122,6 +124,11 @@ export async function render(root, ctx) {
         <div class="chips" style="margin-top:10px">${MATERIALS.map((m) => chip(m, state.materials.has(m), `data-mat="${esc(m)}"`)).join('')}</div>
       </div>
 
+      <label class="w-consent" for="w-consent">
+        <input type="checkbox" id="w-consent" ${state.consent ? 'checked' : ''} />
+        <span>${esc(l('用我嘅答案個人化推薦（可隨時喺「我的」關閉）', 'Use my answers to personalise my picks (turn off anytime in Account)'))}</span>
+      </label>
+
       <div style="display:flex;gap:10px;margin:18px 0 40px;flex-wrap:wrap">
         <button class="btn btn-primary" id="w-save" ${state.busy ? 'disabled' : ''} style="flex:1;min-width:200px">
           ${esc(state.busy ? l('儲存中…', 'Saving…') : l('完成，開始逛', 'Done — start browsing'))}
@@ -161,8 +168,10 @@ export async function render(root, ctx) {
       toast(isZh() ? `已記錄：${winner.name_zh || winner.name}` : `Noted: ${winner.name}`);
     }));
 
-    root.querySelector('#w-skip').addEventListener('click', () => ctx.navigate('/'));
-    root.querySelector('#w-save').addEventListener('click', save);
+      root.querySelector('#w-skip').addEventListener('click', () => ctx.navigate('/'));
+      root.querySelector('#w-save').addEventListener('click', save);
+      const consentEl = root.querySelector('#w-consent');
+      if (consentEl) consentEl.addEventListener('change', () => { state.consent = consentEl.checked; });
   }
 
   async function save() {
@@ -181,10 +190,16 @@ export async function render(root, ctx) {
         budget: { min: band.min, max: band.max },
         pairs: state.pairs.map(({ winner, loser }) => ({ winner, loser })),
       });
-      try { localStorage.setItem('smartmall-onboarded', '1'); } catch { /* ignore */ }
-      state.busy = false;
-      toast(isZh() ? '已套用你的偏好' : 'Preferences applied');
-      ctx.navigate('/');
+        try { localStorage.setItem('smartmall-onboarded', '1'); } catch { /* ignore */ }
+        try { await postJSON('/api/consent', { personalisation: state.consent }); } catch { /* consent defaults to on */ }
+        state.busy = false;
+        if (state.consent) {
+          toast(isZh() ? '偏好已套用 — 轉盤已為你準備好' : 'Preferences applied — your wheel is ready');
+          ctx.navigate('/unlock');
+        } else {
+          toast(isZh() ? '偏好已儲存（個人化已關閉）' : 'Saved (personalisation is off)');
+          ctx.navigate('/');
+        }
     } catch {
       state.busy = false;
       paint();
