@@ -1,4 +1,58 @@
-# 示範流程：向老師展示 SmartMall（2026-12-15）
+# 示範流程：向老師展示 SmartMall（2026-12-16 v2.2）
+
+> **v2.2 更新（16 Dec 晚）：Acid Grid + 深色模式、SPS 個人化、入門輪盤、兩個人物、私隱控制已建好。**
+> 下面 **A–E** 係 8 Jan 示範先用嘅快速流程；原本 12-15 版嘅完整流程（AI 助手、社交、朋友意見、商店、試穿）保留在後面作附錄，功能仍然有效，只係外觀已統一成 Acid Grid。
+
+## A. 今晚新增（已建好、已測試）
+
+- **主題**：Acid Grid + pixel 貼紙風（`public/css/acid.css`、`public/js/pixel.js`、`index.html` 嘅 ticker + 像素 checker）。Header 右邊 **`DARK` / `LIGHT`** 掣：預設淺色；按一下即轉深色、記入 `localStorage`；`?theme=dark` 只預覽唔儲存。
+- **For You**：首頁「為你推薦」top 5 + 商店預設「為你推薦」排序 + 每張卡 match badge + reason chips +「點解推薦？」drawer（6 項分數加總＝match、隱藏顏色、before→after、唔啱我／改答案／重設個人化）。冷啟動＝Popular，唔會假裝個人化。
+- **Onboarding → 輪盤**：`#/welcome` 完成 10 題 → `#/unlock` 轉盤 → 伺服器抽 coupon（HK$1–12）＋風格加成（由你未揀嘅風格入面揀，令 top 5 有實際變動）；reveal 顯示 before→after 箭嘴、新上榜／跌出、升幅最大單品；coupon 自動存入購物車。
+- **兩個人物**：`chloe@smartmall.demo` / `marco@smartmall.demo`，密碼 **`DemoPersona1234`**。`tools/seed_personas.mjs` 可重複播種；`tools/reset_demo.py --status` 睇現況、`--fresh-a` 令 Chloe 變冷啟動（Marco 不變）、`--personas` 重播、`--backup` / `--restore`、`--social` 清社交。
+- **私隱控制**：welcome 有「用我嘅答案個人化推薦」checkbox（預設開）；`#/account` →「個人化與私隱」可開關個人化／試穿相片、睇儲存資料（JSON）、重設個人化、清除所有個人資料；登入時 guest 嘅答案／加成會自動搬去帳戶（只限帳戶未有自己的設定）。
+- **試穿紀錄**：`/api/tryon/history`（最多 5 件、唔儲存圖片）已建；衣櫃 UI 接駁屬 nice-to-have，未做。
+- **測試**：`node tools/test_recommendation.mjs`（80）、`.venv\Scripts\python.exe tools\test_recommend_e2e.py`（77）、`node tools/test_ui_e2e.mjs`（41 個 headless Chrome 檢查，含深色模式、Why drawer、A/B 對比、輪盤流程）；舊有 Python/Node 回歸全部再跑過全綠。
+
+## B. 8 分鐘示範（v2.2）
+
+| 時間 | 畫面 | 做／講 |
+|---|---|---|
+| 0:00–0:35 | 首頁 | 開場；指 ticker／pixel 規條；順手按一下 `DARK` → 示範深色模式再切返 `LIGHT`（唔影響數據）。 |
+| 0:35–1:20 | `#/welcome`（Chloe 即場） | 揀 Minimal / Smart Casual / Classic；Navy Blue / Beige / White / Grey；avoid Pink / Coral / Red；Work / Weekend / Dinner；預算 HK$300–1,500；pairs 隨意；按「完成」。 |
+| 1:20–2:05 | `#/unlock` → 首頁 | 轉輪盤（伺服器已抽好）；睇 coupon + `+Cozy` / `+Elegant` / `+Street`；reveal 睇 before→after（例如 +Cozy：p093、p072 上 #1/#2）。回首頁開第一張卡「點解推薦？」：6 行分數、隱藏 17 件、before/after。 |
+| 2:05–2:40 | `#/login` → `#/account` | 登入（guest 狀態自動遷移）；開「個人化與私隱」：關閉個人化即變 Popular、再開恢復；睇 JSON、重設按鈕。 |
+| 2:40–3:15 | 另一個視窗（Marco） | 登入 `marco@smartmall.demo`：top 5 = p064、p063、p055、p060、p011；同 Chloe 零重疊；Marco 隱藏 16 件（Beige/Cream/Pink）。 |
+| 3:15–4:05 | `#/tryon` | 揀 p069 奶油色外套試穿（CatVTON）；隱私提示；試穿紀錄 API 已備。 |
+| 4:05–8:00 | 舊流程 | 助手／朋友意見／商店／訂單照舊（見下文）；收尾講 live vs roadmap 同誠實限制。 |
+
+**故障應變**：輪盤／unlock 失敗 → 用已播種 Chloe（已 +Cozy）並講「獎項由伺服器決定」；Why drawer 失敗 → 用 seeded 截圖；登入失敗 → 用已播種帳號或無痕視窗；AI 服務慢 → 用離線／規則 fallback；深色模式只係視覺，任何失敗都切返淺色繼續。
+
+## C. 帳號卡（8 Jan）
+
+| 帳號 | 密碼 | 用途 |
+|---|---|---|
+| `chloe@smartmall.demo` | `DemoPersona1234` | A：已播種（+Cozy：p093、p072、p073、p069、p103）；`--fresh-a` 後可即場 onboarding |
+| `marco@smartmall.demo` | `DemoPersona1234` | B：已播種（p064、p063、p055、p060、p011；無 wheel boost） |
+| `Cya` / 阿明 Sam / 小美 Mei | `DemoFriend1234` | 舊有社交／朋友意見／試穿投票流程（下文） |
+
+## D. 開場前檢查（5 分鐘）
+
+1. 服務：`node server.js`（或 `start-with-ai.bat`；AI 服務 8001–8003 在線）。
+2. `.venv\Scripts\python.exe tools\reset_demo.py --status` — 睇 Chloe / Marco 現時 top 5、boost、hidden、guest。
+3. 想 Chloe 即場答題：`.venv\Scripts\python.exe tools\reset_demo.py --fresh-a`，再用**無痕視窗**開首頁（server 清咗，瀏覽器 localStorage 要自己清）。
+4. 想兩個都播好：`--personas`（Chloe 的 boost 可能係 Cozy/Elegant/Street，屬伺服器按名次變動揀；用 `--status` 記低實際 top 5 同 before/after 講法）。
+5. 測試（可選）：`node tools/test_ui_e2e.mjs`（會自動清測試帳號；跑完重啟 server 更乾淨）。
+6. 深色模式：header `DARK`；投影環境暗可全程用深色，講稿數字不變。
+
+## E. 已知限制（誠實講）
+
+- 3D turntable 未做（2 Jan go/no-go）；store booking 未做（nice-to-have）；衣櫃試穿紀錄 UI 未接（API/儲存已做）；示範 deck 未做。
+- SPS 用問卷＋衣櫃＋近 14 日 view/save；free-text 搜尋只記入 history/memory，唔逐件計分（避免「點解」噪音）。
+- 行為／衣櫃每帳戶分開；避開顏色係 hard filter（For You 隱藏、搜尋仍搵到）；擁有嘅單品會排除。
+- `--fresh-a` 只清 server 上 Chloe 嘅狀態；如要真正「第一次」感覺，請用無痕視窗或清 localStorage。
+- 舊 runbook 的 AI 助手／社交／朋友意見／商店流程仍然有效（見下）。
+
+---
 
 > 目標：20–25 分鐘內，用**真實運作**（非截圖）展示本週完成的四組功能：
 > 帳號可靠度、AI 助手（Aesrec 100 分＋朋友意見同意流程）、社交與即時通知、商店與試穿。

@@ -67,7 +67,24 @@ def purge(tokens):
         _save(socp, soc)
 
     _prune_shares(drop)
+    _prune_user_state(drop)
     return len(drop)
+
+
+def _prune_user_state(drop):
+    """Remove per-account onboarding/preferences/attention/try-on history for dropped accounts."""
+    sp = os.path.join(ROOT, "data", "user-state.json")
+    if not os.path.exists(sp):
+        return
+    try:
+        doc = _load(sp, {"accounts": {}})
+        accounts = doc.get("accounts") or {}
+        keep = {k: v for k, v in accounts.items() if k not in drop}
+        if len(keep) != len(accounts):
+            doc["accounts"] = keep
+            _save(sp, doc)
+    except Exception:
+        pass
 
 
 def _prune_shares(drop):
@@ -125,4 +142,5 @@ def sweep_example_accounts():
         _save(socp, soc)
 
     _prune_shares(drop)
+    _prune_user_state(drop)
     return len(drop)

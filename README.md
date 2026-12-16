@@ -6,6 +6,16 @@ keyword-based shopping with contextual, multimodal AI across **ten modules**.
 
 Open the site and every AI capability is reachable from the top navigation.
 
+## What's new — 16 Dec (plan v2.2 build)
+
+- **Acid Grid + pixel theme** (`public/css/acid.css`, `public/js/pixel.js`, ticker + checker rules) — light by default, with a **dark-mode option** in the header (`DARK` / `LIGHT`, persisted in `localStorage`; `?theme=dark` previews without saving).
+- **Explainable personalisation (SPS)** — `lib/recommend.js` is a pure, deterministic 100-point score (style 30 · colour 20 · occasion 15 · budget 10 · wardrobe 10 · behaviour 15). Home has a For You rail; Shop defaults to For You; every card has a match badge and a **"Why this?"** drawer whose 6 component rows sum to the score, with hidden colours and before/after shown.
+- **Onboarding wheel** — `#/welcome` → `#/unlock`: server-chosen coupon (HK$1–12) + a style boost chosen from styles the shopper did not pick to visibly re-rank the list; the reveal shows real before/after arrows and movers.
+- **Two demo personas** — `chloe@smartmall.demo` and `marco@smartmall.demo` (password `DemoPersona1234`); `node tools/seed_personas.mjs` seeds/reseeds and asserts both top-5s (zero overlap). `tools/reset_demo.py --status|--fresh-a|--personas|--backup|--restore|--social`.
+- **Consent & data control** — consent tick-box at onboarding; Account → Personalisation & privacy (toggles, stored-data counts + JSON, reset personalisation / clear all); `/api/consent`, `/api/me/data`, `/api/me/reset`; guest answers migrate to the account on login (`migrateGuest`).
+- **Try-on history API** — last 5 try-ons per account via `/api/tryon/history` (garment id/mode/time only; no images). Wardrobe UI wiring is the remaining nice-to-have.
+- **Tests & docs** — `tools/test_recommendation.mjs` (80 checks), `tools/test_recommend_e2e.py` (77), `tools/test_ui_e2e.mjs` (41 browser checks incl. dark mode, Why drawer, persona contrast, wheel flow); plan updated to **v2.2** (`FYP_PRODUCT_PLAN.md`); screenshots in `.cache/shots_acid/` (light + dark, local).
+
 ## The ten AI modules
 
 | # | Module | What it does | Code |

@@ -1,7 +1,7 @@
 # SmartMall — FYP Product Plan (Sections 1–9)
 
-**Status:** Full plan **v2.1** — Sections 1–9 complete; presentation format updated to two presenters / ~20 min incl. Q&A (16 Dec)
-**Date:** 16 Dec 2026 (v2.1) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan · **UI direction:** 07 Acid Grid + pixel accents (selected 16 Dec) · **Presentation:** two presenters, ~20 min incl. Q&A (see §7)
+**Status:** Full plan **v2.2** — Sections 1–9 complete; **dark-mode option added + modules A–D, F, H built** (16 Dec, evening); two presenters / ~20 min incl. Q&A
+**Date:** 16 Dec 2026 (v2.2) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan · **UI direction:** 07 Acid Grid + pixel accents, **light default + dark-mode toggle** (selected 16 Dec) · **Presentation:** two presenters, ~20 min incl. Q&A
 **Baseline:** the existing SmartMall build (**107 products** from 16 Dec — the original 57 plus 50 clothes & trousers, p075–p124; local CatVTON, price forecast, assistant/agent, social, accounts)
 **Language:** English (UI copy examples in HK English + Traditional Chinese)
 
@@ -24,10 +24,12 @@
 | 3D + real-time VTON | **Confirmed 16 Dec:** build the 3D turntable **last** (go/no-go 2 Jan); real-time camera → 3D stays a **future blueprint** unless the turntable turns out easy — then attempt it after 3D |
 | MVP scope | **Confirmed 16 Dec:** items 1–3 are core; **try-on history** and **store booking** are nice-to-have — drop if time is short, fiddly, or the laptop is struggling; 3D turntable built last; real-time = blueprint |
 | Nice-to-have fallbacks | Try-on history → show saved items + style profile; store booking → locator + stock + pickup guidance with a static “reserve” slide |
-| UI direction | **07 Acid Grid + pixel accents** — selected 16 Dec (neo-brutalist grid; pixel stars, checker rules, chunky ticker); applied via a reversible theme layer, P0 screens first |
+| UI direction | **07 Acid Grid + pixel accents** — selected 16 Dec (neo-brutalist grid; pixel stars, checker rules, chunky ticker); applied via a reversible theme layer (`acid.css`), light default |
+| Dark mode | **Added 16 Dec (user request):** header `DARK`/`LIGHT` toggle; persisted in `localStorage('smartmall-theme')`; dark tokens under `html[data-theme="dark"]`; light stays the default; `?theme=dark` previews without saving |
+| Build status (16 Dec, evening) | **Built & verified:** Acid Grid + dark mode · SPS (`lib/recommend.js`, pure) · per-account recommendations/attention/feedback/consent API · Home + Shop For You + Why drawer · onboarding wheel (`#/unlock`) + server-chosen style boost · two personas seeder · try-on history (API/storage) · consent + data controls + guest→account migration. **Not built:** 3D turntable (go/no-go 2 Jan) · store booking (nice-to-have) · try-on-history wardrobe UI · deck. New tests: 80 SPS unit + 77 API + 41 browser checks; existing Python/Node suites re-run green |
 | Sections 5–9 | **Delivered 16 Dec** in this document: architecture · backlog/roadmap · deck outline · risk & tradeoff matrix · coding-agent prompts |
 | Presentation | **Two presenters, ~20 min total including Q&A** (≈16:20 presentation with the 8-min live demo + ≈3:40 Q&A). Speaker A: product, personalisation, evidence; Speaker B: design, architecture/AI, try-on, risks; scripted handovers in §7 |
-| Two personas | **Plan only** for now — not built yet |
+| Two personas | **Built 16 Dec (evening):** seeded Chloe/Marco (`tools/seed_personas.mjs`); top-5s verified zero overlap; `reset_demo.py --fresh-a` readies Chloe for live onboarding |
 | Coupon / style wheel | Build it for real (coupon + preference weighting) |
 | Demo setup | One laptop, multiple browser windows (normal + incognito) |
 | Language | **All English** (report, slides, plan) |
@@ -145,14 +147,14 @@ Hong Kong online fashion shoppers face five recurring frictions:
 | Time | On screen | Do / say | Proof point | If it fails |
 |---|---|---|---|---|
 | 0:00–0:35 | Landing page | "This is SmartMall: a Hong Kong fashion store that learns your style, explains its picks, lets you try on, and connects to a store." Point to the first-visit questionnaire banner. | 107 items, bilingual UI | — |
-| 0:35–1:20 | `#/welcome` — Person A onboarding | Answer as Chloe: Minimal / Smart Casual; Navy, Beige, White; avoid Pink, Coral, Red; Work + Weekend; HK$300–1,500; a few "which looks more you?" pairs. Submit. | Answers stored per account; ~10 questions in ~45 s | Submit fails → retry once, then continue with a pre-answered account and show the saved answers |
-| 1:20–2:05 | Wheel → "For You" reveal (A) | Spin the wheel: coupon + **Style boost**. Close the wheel → landing "For You" updates. Open the first card's **"Why this?"** panel. | "Because you chose Minimal + Smart Casual + Classic and Navy/Beige → Style 30, Colour 20, Occasion 15." Pink/Coral items hidden. Before: generic order started with p001 pink dress; after: navy shirt, cream coat, loafers… | Wheel unavailable → show the server reward card + refreshed ranking; explain the wheel is optional |
-| 2:05–2:40 | `#/login` → `#/account` | Register/login A; tick consent; set "easy to walk in" + regular fit in the deeper survey. Show consent wording and private-account toggle. | Password policy, remember me, consent record | Login issue → use the prepared account; the auth tests are on the honesty slide |
-| 2:40–3:15 | Window 2 (B) + Window 1 | Show who Marco is (Street/Sporty; Black/Grey/Navy; Weekend/Outdoor; HK$150–800). Compare the two "For You" rails side by side. | A: navy shirt, cream coat, loafers, blue sweater, black dress. B: grey hoodie, blue hoodie, grey tee, grey shorts, black jeans. Zero overlap in style; both traceable to answers | B window logged out → log in from the card; if short on time, show B's pre-captured snapshot |
+| 0:35–1:20 | `#/welcome` — Person A onboarding | Answer as Chloe: Minimal + Smart Casual + Classic; Navy Blue, Beige, White, Grey; avoid Pink, Coral, Red; Work + Weekend + Dinner; budget HK$300–1,500; a few "which looks more you?" pairs. Submit → lands on the wheel. | Answers stored per account; ~10 questions in ~45 s; localStorage consent tick-box defaults on | Submit fails → retry once, then continue with seeded Chloe and show the saved answers; if host is slow, use `--fresh-a` + incognito |
+| 1:20–2:05 | `#/unlock` wheel → refreshed picks → "Why this?" (A) | Spin the wheel: server-chosen coupon (HK$1–12) + **style boost** (a style Chloe did not pick). The reveal shows the unboosted → boosted top 5, rank arrows and biggest climbers. Open the first card's **"Why this?"** panel: 6 weighted rows sum to the match score, hidden colours, before/after. | "Because you chose Minimal + Smart Casual + Classic and Navy/Beige → Style 30, Colour 20, Occasion 15." 17 pink/coral/red items hidden. Unboosted top 5 = p073 navy shirt, p069 cream coat, p103 grey jacket, p017 Chelsea boots, p106 white jeans; with **+Cozy** the two knitwear items p093/p072 climb to #1/#2 (83→85, 85) | Wheel call fails → show the server reward card + ranking; explain the wheel is optional. If the boost styles differ on the day, read the actual arrows the reveal shows (they are computed from the diff, never scripted) |
+| 2:05–2:40 | `#/login` → `#/account` | Log in A (guest onboarding + boost migrate to the account automatically when the login form is used); show **Account → Personalisation & privacy**: consent toggles, stored-data counts, JSON view, reset personalisation / clear all; private-account toggle. | Password policy, remember me, consent record; turning personalisation off flips Home/Shop to Popular immediately; guest bucket is cleared after migration | If logging in as seeded Chloe, her onboarding already exists so the guest state is not copied; login issue → use the prepared account |
+| 2:40–3:15 | Window 2 (B) + Window 1 | Show who Marco is (Street/Sporty/Casual; Black/Navy/Grey/Olive; avoid Beige/Cream/Pink; Weekend/Outdoor/Gym; HK$150–800). Compare the two "For You" rails side by side. | A (seeded, +Cozy): p093 navy sweater, p072 white sweater, p073 navy shirt, p069 cream coat, p103 grey jacket. B: p064 blue hoodie, p063 grey hoodie, p055 grey tee, p060 grey shorts, p011 dark jeans. **Zero shared items**; 17 vs 16 hidden; both traceable to answers | B window logged out → log in from the card; if short on time, show B's pre-captured snapshot |
 | 3:15–4:05 | `#/tryon` | A picks the cream coat (p069). Use saved photo / sample person. Run try-on (~20 s) → before/after. Read the privacy notice; press Delete photo to show control. | Real CatVTON on RTX 4070; AI-generated label; photo never stored server-side | Try-on offline → overlay preview fallback; say "it degrades gracefully — here is the fallback"; show the saved real result |
 | 4:05–4:30 | `#/tryon` 3D (stretch) | If the 3D turntable is ready: drag to rotate, show three presets. If not: say "3D is our stretch goal — here is the blueprint" and move on. | Live rotation > 30 fps; label "AI-generated 3D preview" | Not ready → future-blueprint slide; no fake |
 | 4:30–5:00 | PDP p031 / `#/forecast` | Open the ski jacket (or cream coat): price trend + "buy now / wait" advisory. Point to the "demo history, not live market" label. | Forecast + advisory; MAPE 0.34% on demo history; cross-platform price agent | Service down → linear-trend fallback; show the honest label |
-| 5:00–5:30 | `#/closet` | Wardrobe: owned items, saved items, **try-on history (nice-to-have)** (just created), style profile. "Try anytime" from the saved photo. | Wardrobe gaps → recommendations; Aesrec uses wardrobe | History not yet built → show saved items + style profile; skip the history line |
+| 5:00–5:30 | `#/closet` | Wardrobe: owned items, saved items, try-on history (last 5; per-account API + storage built; wardrobe UI integration is the remaining nice-to-have), style profile. "Try anytime" from the saved photo. | Wardrobe gaps → recommendations; Aesrec uses wardrobe; try-on history stores garment id + mode, never images | Wardrobe history UI not wired → show saved items + style profile and mention the API is built and tested |
 | 5:30–6:00 | Floating 💬 widget | Ask "有冇適合返工嘅外套？" → results with reason. Follow up: "第二件有咩碼？" → it rewrites the reference and answers from the catalogue. | Multi-turn follow-up; answers quote tools only; LLM off → rules fallback | LLM slow → answer arrives via rules; say so |
 | 6:00–6:35 | `#/agent` friend feedback | Send Chloe's outfit for Marco's opinion — show the **draft** and recipients first; confirm; Marco's window gets the live notification; he replies; Chloe gets notified. | Nothing sent before confirmation; 24 h link; SSE < 1 s | Share unavailable → show notifications centre + price reminder instead |
 | 6:35–7:05 | `#/stores` + shopping bag | Pick a store with the item in stock; "Reserve a visit" **(nice-to-have)** → choose slot → confirmation code. | Store stock, pickup guidance, demo reservation | Booking not built → show locator + stock and say booking is next sprint |
@@ -410,13 +412,13 @@ A simple, explainable additive rule. It uses only fields that already exist on e
 | Component | Weight | Rule | Example reason shown to user |
 |---|---|---|---|
 | **Style match** | 30 | 30 × (product style tags that match the user's chosen styles ÷ number of product style tags) | "You chose Minimal + Classic → Style 30/30" |
-| **Colour match** | 20 | Liked colour exact = 20; same colour family = 12; neutral (black/white/grey/beige/cream) = 8; else 0. **Avoided colours are filtered out** (not shown in For You) | "Navy is on your palette → Colour 20/20" |
+| **Colour match** | 20 | Liked colour exact = 20; same colour family = 12; neutral family (black/white/grey/beige/cream/brown) = 8; else 0. **Avoided colour families are filtered out** (not shown in For You; still findable by search) | "Navy Blue is on your palette → Colour 20/20" |
 | **Occasion** | 15 | 15 if the product's occasion tags overlap the user's chosen occasions (alias groups: Work=Office/Business/Interview/Formal; Weekend=Casual/Weekend; Dinner=Dinner/Date/Party; Outdoor=Outdoor/Hiking/Travel/Vacation/Ski; Gym=Gym); else 0 | "For Work and Dinner → Occasion 15/15" |
 | **Budget** | 10 | 10 if the HKD price is inside the chosen range; 5 if within ±15%; else 0 | "Inside your HK$300–1,500 → Budget 10/10" |
 | **Wardrobe fit** | 10 | 10 if the user owns nothing in that subcategory; 5 if they own one; 0 if they own two or more; **owned items are excluded** | "You own no sweater → Wardrobe 10/10" |
-| **Behaviour** | 15 | 15 × min(1, attention points ÷ 6); view = 1, search = 2, save = 3 (last 14 days, per account) | "You viewed this twice and saved it → Behaviour 13/15" |
+| **Behaviour** | 15 | 15 × min(1, capped points ÷ 6); view = 1, save = 3, product-specific search = 2; last 14 days, per account, cap 6. Free-text searches are recorded for memory/history but not scored per product (mapping a query to items is fuzzy and would make the "why" noisy) | "You viewed this twice and saved it → Behaviour 13/15" |
 
-**Total = SPS 0–100 = sum of six components.** Sort by SPS descending; tie-break by rating; then show the top items in "For You" / the default Shop sort.
+**Total = SPS 0–100 = sum of six components.** Sort by SPS descending; tie-break by rating desc, then id asc; then show the top items in "For You" / the default Shop sort. **Built:** `lib/recommend.js` is pure (no I/O, injected `now`); it ranks the 107-item catalogue in ~4.5 ms; `tools/test_recommendation.mjs` asserts the breakdown sums to the score for every scored item.
 
 **Guardrails and defaults**
 
@@ -425,26 +427,30 @@ A simple, explainable additive rule. It uses only fields that already exist on e
 - Owned items are excluded from "For You" (they stay in wardrobe).
 - Cold start (no answers, no behaviour): show a "Popular in Hong Kong" list (rating-weighted) with a clear prompt to answer 10 questions — **no fake personalisation**.
 - Behaviour is capped and decays, so one click cannot take over the list; the cap is the same ±20% idea already in the assistant.
-- "Not for me" feedback lowers that subcategory's weight for the next ranking; "Reset personalisation" clears it.
+- "Not for me" feedback applies a −15 penalty to that item's **subcategory** (floor 0) and is shown as an extra breakdown row; "Reset personalisation" clears it.
+- The wheel boost is added to the style list for the style term only; the server picks it from styles the shopper did **not** choose, maximising visible movement in the top 5 (ties rotate from the winning wheel segment).
+- Cold start does **not** hide avoided-colour or owned items: no claim has been made about this shopper yet, so the full catalogue is shown in Popular order with `match: null`.
 - Only consented data is used; no body measurements are ever inferred for ranking.
 
-## 4.3 Worked example — Person A vs Person B
+## 4.3 Worked example — Person A vs Person B (actual 107-item run, 16 Dec)
 
 Catalogue default order before any answers (what everyone sees): **p001** pink wrap dress, **p002** emerald slip dress, **p003** coral maxi dress, **p004** off-white linen shirt, **p005** sky-blue Oxford shirt.
 
-### Person A — Chloe (Minimal · Smart Casual · Classic; Navy/Beige/White/Grey; avoid Pink/Coral/Red; Work/Weekend/Dinner; HK$300–1,500; wardrobe: p005, p010, p014, p008, p074; behaviour: searched "trench coat", "work shirt", viewed p069 ×2, p073 ×1, p009 ×1, saved p069)
+> **Status:** these numbers are no longer illustrative — they are the exact output of `lib/recommend.js` on the 107-item catalogue, asserted by `tools/test_recommendation.mjs` (80 checks) and `tools/test_recommend_e2e.py` (77 checks). The 57-item illustrative tables from v2.1 were replaced after the 16 Dec expansion; the old p013/p071/p065 ranks are no longer in the top 5 because the new 50 items (e.g., p103 Nike grey jacket, p017 Chelsea boots, p106 white jeans) out-score them on the same rule.
+
+### Person A — Chloe (Minimal · Smart Casual · Classic; Navy Blue/Beige/White/Grey; avoid Pink/Coral/Red; Work/Weekend/Dinner; HK$300–1,500; wardrobe: p005, p010, p014, p008, p074; attention: viewed p069 ×2, p073, p009; saved p069; searches "trench coat", "work shirt" logged but not scored)
 
 | Rank | Product | Price (HKD) | Style /30 | Colour /20 | Occasion /15 | Budget /10 | Wardrobe /10 | Behaviour /15 | **SPS** |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | p073 海軍藍襯衫 Navy shirt | 616 | 30 | 20 | 15 | 10 | 5 | 3 | **83** |
 | 2 | p069 奶油色外套 Cream coat | 1,474 | 30 | 8 | 15 | 10 | 5 | 13 | **81** |
-| 3 | p013 真皮樂福鞋 Leather loafers | 1,030 | 30 | 8 | 15 | 10 | 5 | 0 | **68** |
-| 4 | p071 藍色毛衣 Blue sweater | 694 | 15 | 12 | 15 | 10 | 10 | 0 | **62** |
-| 5 | p065 黑色連身裙 Black dress | 928 | 15 | 8 | 15 | 10 | 10 | 0 | **58** |
+| 3 | p103 灰色外套 Grey Nike jacket | 1,318 | 30 | 20 | 15 | 10 | 5 | 0 | **80** |
+| 4 | p017 切爾西短靴 Chelsea boots | 1,162 | 30 | 12 | 15 | 10 | 10 | 0 | **77** |
+| 5 | p106 白色牛仔褲 White jeans | 538 | 15 | 20 | 15 | 10 | 10 | 0 | **70** |
 
-Hidden by avoidance: p001 (Blush Pink), p003 (Coral), p023 (Burgundy), p025 (Crimson) — 4 items.
+Hidden by avoidance: **17 items** — p001 (Blush Pink), p003 (Coral), p023 (Burgundy), p025 (Crimson), p075 (Maroon), p079/p080 (Pink), p083/p087/p088 (Red), p097 (Rust), p100 (Red), p102 (Red), p104 (Crimson), p120/p121/p122 (Pink/Red). Owned items p005, p010, p014, p008, p074 are excluded (not counted as hidden). Colour families make the avoid filter work across names: Maroon/Burgundy/Crimson/Rust all sit in the Red family; Blush Pink in Pink; Coral separate.
 
-### Person B — Marco (Street · Sporty · Casual; Black/Navy/Grey/Olive; avoid Beige/Cream/Pink; Weekend/Outdoor; HK$150–800; wardrobe: p056, p057, p014, p039, p059; behaviour: searched "hoodie", "track pants", viewed p063 ×2, p064 ×2, p039 ×1, saved p064)
+### Person B — Marco (Street · Sporty · Casual; Black/Navy Blue/Grey/Olive; avoid Beige/Cream/Pink; Weekend/Outdoor/Gym; HK$150–800; wardrobe: p056, p057, p014, p039, p059; attention: viewed p063 ×2, p064 ×2, p039; saved p064; searched "hoodie", "track pants")
 
 | Rank | Product | Price (HKD) | Style /30 | Colour /20 | Occasion /15 | Budget /10 | Wardrobe /10 | Behaviour /15 | **SPS** |
 |---|---|---|---|---|---|---|---|---|---|
@@ -452,21 +458,34 @@ Hidden by avoidance: p001 (Blush Pink), p003 (Coral), p023 (Burgundy), p025 (Cri
 | 1 | p063 灰色衛衣 Grey hoodie | 460 | 30 | 20 | 15 | 10 | 10 | 5 | **90** |
 | 3 | p055 灰色T裇 Grey tee | 226 | 30 | 20 | 15 | 10 | 5 | 0 | **80** |
 | 3 | p060 灰色短褲 Grey shorts | 304 | 30 | 20 | 15 | 10 | 5 | 0 | **80** |
-| 5 | p058 黑色牛仔褲 Black jeans | 616 | 15 | 20 | 15 | 10 | 5 | 0 | **65** |
+| 5 | p011 修身牛仔褲 Dark-indigo jeans | 562 | 30 | 12 | 15 | 10 | 10 | 0 | **77** |
 
-Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand), p017 (Tan), p019 (Camel), p024 (Cream), p069 (Cream) — 8 items.
+Hidden by avoidance: **16 items** — p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand), p017 (Tan), p019 (Camel), p024 (Cream), p069 (Cream), p076 (Beige), p079/p080 (Pink), p088 (Red), p097 (Rust), p104 (Crimson), p120 (Pink), p121 (Red). The views of p039 (owned) are ignored for scoring because owned items are excluded.
 
-**Reading the two tables:** the top-5 sets share **zero** items; the same catalogue produces "navy shirt / cream coat / loafers" for one shopper and "hoodies / grey tee / grey shorts" for the other. Every point is traceable to an answer, a wardrobe fact or a behaviour event.
+**Reading the two tables:** the top-5 sets share **zero** items; the same catalogue produces "navy shirt / cream coat / grey jacket / Chelsea boots / white jeans" for one shopper and "two hoodies / grey tee / grey shorts / dark jeans" for the other. Every point is traceable to an answer, an owned item or a recent view/save. Note p103/p017/p106 are from the new 50-item batch — the expansion visibly changes what the engine can recommend.
+
+### After the wheel — Chloe with **+Cozy** (seeded demo state, 16 Dec)
+
+The server chose **Cozy** (one of the styles Chloe did not pick; see §5.7 for how it is chosen) and a coupon. The reveal compares the unboosted top 5 with the boosted one:
+
+| | Top 5 |
+|---|---|
+| Before boost | p073 83 · p069 81 · p103 80 · p017 77 · p106 70 |
+| After **+Cozy** | **p093 海軍藍毛衣 85** · **p072 白色毛衣 85** · p073 83 · p069 81 · p103 80 |
+
+Because p093 and p072 carry Cozy + Minimal tags, their style term goes 15 → 30 and they jump from outside the top 5 to #1/#2; p017 and p106 drop out. Across the full catalogue 73 items move, e.g., p039 #73→#47, p092 #47→#22, p095 #48→#23, p006 #43→#19. The movers list is computed from the real before/after order — the script never hard-codes them. On the live demo the boost style can be Elegant, Cozy or Street (the server picks the candidate with the largest visible movement); all three change the top 5.
 
 **Before vs after (one line for the slide):**
 
-| | Default order (no answers) | Person A | Person B |
-|---|---|---|---|
-| Top 5 | p001, p002, p003, p004, p005 | p073, p069, p013, p071, p065 | p064, p063, p055, p060, p058 |
-| Style match in top 5 | ~0–1 | 5/5 (Minimal/Smart Casual/Classic) | 5/5 (Street/Sporty/Casual) |
-| Avoided items visible | 4 | 0 | 0 |
+| | Default order (no answers) | Person A (unboosted) | Person A (seeded, +Cozy) | Person B |
+|---|---|---|---|---|
+| Top 5 | p001, p002, p003, p004, p005 | p073, p069, p103, p017, p106 | p093, p072, p073, p069, p103 | p064, p063, p055, p060, p011 |
+| Shared with other persona | — | 0 | 0 | 0 |
+| Avoided items shown | all | 0 | 0 | 0 |
+| Hidden by palette | 0 | 17 | 17 | 16 |
 
-> Illustrative scores from the rule above, computed on the 57-item catalogue before the 16 Dec expansion to 107 clothes & trousers; the SPS implementation will re-rank the full catalogue and the final numbers will be captured in tests.
+**How to reproduce:** `node tools/seed_personas.mjs` (prints both top-5s and exits non-zero if they fail), then `node tools/test_recommendation.mjs` and `.venv\Scripts\python.exe tools\test_recommend_e2e.py`.
+
 
 ## 4.4 "Why this recommendation" — what the shopper sees
 
@@ -474,17 +493,18 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 
 **"Why this?" drawer (shown in the demo):**
 
-> **87 match for you**
+> **83 match for you** — p073 海軍藍襯衫
 > **Because you chose:**
-> - **Minimal + Smart Casual + Classic** → style 30 / 30
+> - **Smart Casual + Classic** → style 30 / 30 ("You chose Smart Casual + Classic — matches 2 of 2 style tags")
 > - **Navy Blue** is on your palette → colour 20 / 20
-> - **Work** is one of your occasions → occasion 15 / 15
+> - **Work / Weekend / Dinner** is one of your occasions → occasion 15 / 15
 > - **HK$616 fits your HK$300–1,500 budget** → budget 10 / 10
-> - **You do not own a shirt in this cut** → wardrobe 5 / 10
+> - **You own one shirt; this is another option** → wardrobe 5 / 10
 > - **You viewed this once** → behaviour 3 / 15
 >
-> We did **not** show 4 items because you asked to avoid Pink, Coral and Red.
-> [Not for me] · [Reset personalisation]
+> We did **not** show **17 items** because you asked to avoid Pink, Coral and Red — still findable by search.
+> Default order → For you: p001, p002, p003 → p073, p069, p103, p017, p106
+> [Not for me] · [Edit answers] · [Reset personalisation]
 
 **Copy examples (HK English + Traditional Chinese):**
 
@@ -493,10 +513,12 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 | Card chip | "Navy · your palette" | 「海軍藍 · 你嘅色系」 |
 | Drawer heading | "Why this recommendation?" | 「點解推薦呢件？」 |
 | Reason | "Because you chose Minimal and Navy." | 「因為你揀咗 Minimal 同海軍藍。」 |
-| Avoid note | "Hidden: 4 items in colours you avoid." | 「已隱藏 4 件你避開嘅顏色。」 |
+| Avoid note | "Hidden: 17 items in colours you avoid." | 「已隱藏 17 件你避開嘅顏色。」 |
 | Behaviour | "You viewed this twice and saved it." | 「你睇過兩次，仲收藏咗。」 |
 | Cold start | "Answer 10 questions to personalise this list." | 「答 10 題，呢個列表會為你排序。」 |
 | Reset | "Reset my personalisation" | 「重設個人化」 |
+| Wheel boost | "Because the wheel added Cozy." | 「因為輪盤加咗 Cozy。」 |
+| Before → after | "Default: p001 · p002 · p003 → For you: p073 · p069 · p103" | 「預設：p001 · p002 · p003 → 為你：p073 · p069 · p103」 |
 
 **Why this makes the questionnaire impact obvious:** the panel quotes the **literal answers** (not a vague "we think you'll like it"), shows the **points contributed**, and states what was **excluded** — so an evaluator can verify the link between data and output. It is also honest about limits: with no answers there is no personalised claim.
 
@@ -612,7 +634,7 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 **C. Behaviour capture**
 
 - Product view, search submit and wishlist save call `POST /api/attention` with `{ kind: 'view' | 'search' | 'save', productId?, query? }` (fire-and-forget; guest bucket allowed).
-- Server appends to `userState.attention` per account, capped at the last 200 events, 14-day window used by SPS (view = 1, search = 2, save = 3, cap 6 points).
+- Server appends to `userState.attention` per account, capped at the last 200 events, 14-day window used by SPS (view = 1, save = 3, product-specific search = 2, cap 6 points; free-text searches are logged but not scored).
 - Existing analytics/engagement remains for the dashboard; SPS reads the per-account log (falling back to 0, never to another account's data).
 
 **D. Try-on history (nice-to-have)**
@@ -674,6 +696,23 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 | `tools/test_tryon_history_e2e.py`, `tools/test_booking_e2e.py` | **NEW** (if built) | CRUD, privacy, calendar-valid slots, cancel, demo labels. |
 | `tools/test_wheel_boost_e2e.py` | **NEW** | Unlock → coupon + boost → ranking change + reason; existing survey tests unchanged. |
 
+**Built file map (v2.2, 16 Dec evening)** — what the prompts below produced in this build pass:
+
+| File | Status | What it does |
+|---|---|---|
+| `lib/recommend.js` | NEW · built | Pure SPS: colour families, occasion groups, profile builder, 6-part score, bilingual reasons, diversity guard, cold start, not-for-me penalty, wheel-boost before/after + movers |
+| `lib/userState.js` | changed · built | Per-account `preferences` (wardrobeIds, wheelBoost, notForMe), `attention[]` (cap 200), `tryonHistory[]` (cap 5, no images), `consent`; additive migration; `resetPersonalisation`, `migrateGuestTo` |
+| `lib/survey.js` | changed · built | `unlock()` — server-chosen coupon (existing wheel odds) + style boost chosen from unselected styles to maximise visible movement; existing survey endpoints unchanged |
+| `server.js` | changed · built | `/api/recommendations` (+feedback/reset), `/api/attention`, `/api/consent`, `/api/me/preferences|data|reset`, `/api/tryon/history`, `/api/wheel/unlock`; search attention hook; guest→account migration on login/register when asked |
+| `public/css/acid.css` | NEW · built | Acid Grid theme layer (light tokens + `html[data-theme="dark"]`), component overrides, ticker/checker, For You / Why drawer / wheel / consent styles |
+| `public/js/pixel.js` | NEW · built | Theme toggle (persist/restore), button state, theme-color meta, ticker marquee setup |
+| `public/js/recommendUI.js` | NEW · built | API fetch, match/reason chips, Why drawer, before/after band, Not-for-me / edit / reset actions |
+| `public/js/views/unlock.js` | NEW · built | `#/unlock`: animated server-chosen wheel → coupon + boost + refreshed picks + movers; idempotent for seeded accounts |
+| `public/js/views/{home,shop,welcome,login,account,product}.js`, `public/js/ui.js`, `public/js/wishlist.js`, `public/js/chart.js`, `public/index.html` | changed · built | For You rail + profile band; ranked shop + search; consent tick-box + unlock redirect; guest migration flag; privacy panel; attention hooks; match badges; chart theme vars; ticker/toggle/theme bootstrap |
+| `tools/seed_personas.mjs`, `tools/reset_demo.py` | NEW · built | Idempotent personas (Chloe/Marco) with fixture assertions; `--status/--personas/--fresh-a/--backup/--restore/--social` |
+| `tools/test_recommendation.mjs`, `tools/test_recommend_e2e.py`, `tools/test_ui_e2e.mjs` | NEW · built | 80 SPS unit checks · 77 API checks · 41 browser checks (theme, Why drawer, shop, persona contrast, wheel flow, migration) |
+| `lib/bookings.js`, `public/js/turntable.js`, wardrobe try-on-history UI, `tools/test_acid_ui_e2e.py` (standalone), deck | not built | Nice-to-have / stretch / remaining: booking, 3D turntable, wardrobe history UI, final deck. The browser test covers the Acid UI checks directly. |
+
 ## 5.5 Data model and storage
 
 **`data/user-state.json`** (additive, backwards compatible):
@@ -713,20 +752,22 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 
 | Method | Path | Body / query | Returns | Auth |
 |---|---|---|---|---|
-| GET | `/api/recommendations` | `scope=home\|shop\|all`, `limit`, `compare=1` | `{ ok, scope, items:[{...product, match, reasons, breakdown}], hidden:{count, ids, colours}, before:[ids], after:[ids], profile:{styles, colours, avoidColours, occasions, budget, wheelBoost, hasAnswers}, coldStart, generatedAt }` | optional (guest bucket) |
-| POST | `/api/attention` | `{ kind: view\|search\|save, productId?, query? }` | `{ ok, count }` | optional (guest bucket) |
-| POST | `/api/recommendations/feedback` | `{ productId, action: "not_for_me" }` | `{ ok }` | optional |
-| POST | `/api/recommendations/reset` | `{}` | `{ ok }` (clears preferences, feedback, attention; keeps onboarding unless `all:true`) | optional |
-| POST | `/api/wheel/unlock` | `{ coupon?: boolean }` | `{ ok, coupon:{code, amount}, boost:{style, label}, sessionId }` | optional |
-| GET / POST / DELETE | `/api/tryon/history` | POST `{ garmentId, mode }` | `{ ok, items:[{garmentId, name, name_zh, image, at, mode}] }` (max 5) | optional |
-| GET / POST / DELETE | `/api/bookings` (+ `/:code`) | POST `{ storeId, date, slot, productId, size }` | `{ ok, booking:{code, …} }` / list / `{ ok }` | required |
-| GET / PUT | `/api/consent` | PUT `{ personalisation, photo, friendSharing }` | `{ ok, consent }` | optional (guest) |
-| GET | `/api/me/data` | — | `{ personalisation, onboarding, preferences, attentionCount, tryonHistory, bookings }` | required |
-| POST | `/api/me/reset` | `{ scope: "personalisation" \| "all" }` | `{ ok }` | required |
+| GET | `/api/recommendations` | `scope=home\|shop\|all`, `limit` (≤200), `compare=1` | `{ ok, scope, generatedAt, consent:{personalisation}, items:[{...product, match, rank, breakdown:[6 parts], reasons:[{key,en,zh}]}], hidden:{count, ids, colours}, owned:{count, ids}, before:[ids], after:[ids], boost:{style, before, after, moved} \| null, mode:'sps'\|'popular', coldStart, profile:{styles, colours, avoidColours, occasions, budget, wheelBoost, wardrobeCount, attentionCount, hasAnswers, coldStart} }` · **built** |
+| POST | `/api/attention` | `{ kind: view\|search\|save, productId?, query? }` | `{ ok, count }`; 400 on bad kind / unknown product / empty event · **built** |
+| POST | `/api/recommendations/feedback` | `{ productId, action: "not_for_me" }` | `{ ok, notForMe:[ids] }`; 400 on unknown product/action · **built** |
+| POST | `/api/recommendations/reset` | `{ all?: boolean }` | `{ ok }` — clears onboarding + preferences + attention + wheelBoost (+ try-on history); `all:true` also clears search history + consent · **built** |
+| PUT | `/api/me/preferences` | `{ wardrobeIds: [ids] }` | `{ ok, preferences }`; auth required; ids validated against the catalogue · **built** (used by the persona seeder) |
+| POST | `/api/wheel/unlock` | `{}` | `{ ok, index, segment, coupon:{code, kind, amountHkd, expiresInHours, source:'onboarding-wheel'}, boost:{style, label}, odds }`; second call → `{ ok, alreadyUnlocked:true, boost, coupon:null }`; server picks coupon from published odds and the boost style from unselected styles · **built** |
+| GET / POST / DELETE | `/api/tryon/history` | POST `{ garmentId, mode: "photo"\|"album" }` | `{ ok, items:[{garmentId, name, name_zh, image, at, mode}] }` (max 5, newest first, no images stored); garment must be in `data/tryon-garments.json` · **built (API/storage; wardrobe UI pending)** |
+| GET / PUT | `/api/consent` | PUT `{ personalisation, photo, friendSharing }` | `{ ok, consent:{personalisation, photo, friendSharing, at} }`; personalisation off → recommendations return cold-start Popular and say so · **built** |
+| GET | `/api/me/data` | — | `{ ok, account:{id, name}, personalisation:{onboarding, onboardedAt, preferences, attention, tryonHistory, consent, historyCount} }`; no password/hash/token; auth required · **built** |
+| POST | `/api/me/reset` | `{ scope: "personalisation" \| "all" }` | `{ ok, scope }`; auth required · **built** |
+| GET / POST / DELETE | `/api/bookings` (+ `/:code`) | POST `{ storeId, date, slot, productId, size }` | `{ ok, booking:{code, …} }` / list / `{ ok }` | required | **not built** (nice-to-have) |
+| POST | `/api/auth/login`, `/api/auth/register` | optional `migrateGuest: true` | When true and the account has no personalisation yet, the guest bucket's onboarding/preferences/attention/try-on history move to the account and the guest bucket is cleared · **built** |
 
 **Unchanged:** `/api/products`, `/api/onboarding` (POST/GET), `/api/assistant`, `/api/agent/*`, `/api/forecast/*`, `/api/visual-search`, `/api/tryon/*`, `/api/stores/*`, `/api/survey/*`, `/api/auth/*`, `/api/social/*`, `/api/notifications`, `/api/orders`, `/api/return-risk/*`, `/api/events` (SSE). Existing clients continue to work.
 
-**Validation rules:** `productId` must exist; `kind` from allow-list; feedback limited to existing products; booking requires valid store, future date ≤ 14 days, slot from allowed set, product in stock at that store (existing stock helper); try-on history only for garment ids in `data/tryon-garments.json` and only when CatVTON was online; all writes are per-account; body size cap as today.
+**Validation rules (built):** `productId` must exist; `kind` from allow-list; `attention` needs a productId or query; feedback limited to existing products; wardrobe ids validated against catalogue; try-on garment must be in the demo garment list; `limit` clamps to 1–200. **Booking** (not built) would require valid store, future date ≤ 14 days, slot from allowed set, product in stock at that store (existing stock helper); try-on history only for garment ids in `data/tryon-garments.json` and only when CatVTON was online; all writes are per-account; body size cap as today.
 
 ## 5.7 SPS algorithm specification
 
@@ -736,9 +777,12 @@ SPS(user, product)  →  0…100  =  style + colour + occasion + budget + wardro
 style      = round(30 × matched_style_tags / product_style_tags)       # exact tag match, case-insensitive
 colour     = 20 if colourName ∈ liked                 (exact)
            = 12 if colour_family(colourName) ∈ liked_families
-           = 8  if colour_family(colourName) == "neutral"
+           = 8  if colour_family(colourName) == "neutral"        # neutral = black, white, grey, beige, cream, brown
            = 0  otherwise
-           # avoided colour family → product excluded from For You (not scored)
+           # avoided colour family → product excluded from For You (not scored; search still finds it)
+           # families: blue(navy/sky/dark indigo…), pink, coral, red(maroon/burgundy/crimson/rust),
+           # beige(sand/khaki/tan/camel), cream, white(off-white), grey, charcoal, brown, green, olive,
+           # teal, purple, yellow, orange, peach, gold, silver, multi; charcoal is NOT neutral/grey
 occasion   = 15 if any(product.occasion) ∈ occasion_groups(user.occasions) else 0
              # groups: Work={Work,Office,Business,Interview,Formal}; Weekend={Weekend,Casual};
              # Dinner={Dinner,Date,Party}; Outdoor={Outdoor,Hiking,Travel,Vacation,Ski}; Gym={Gym}
@@ -750,22 +794,32 @@ wardrobe   = 10 if user owns 0 items in product.subcategory
            = 5  if owns 1
            = 0  if owns ≥2 or product is owned
              # owned products are excluded from For You entirely
-behaviour  = round(15 × min(1, points / 6))
-             # view=1, search=2, save=3; last 14 days, per account, cap 6
+behaviour  = round(15 × min(1, cap(points, 6) / 6))
+             # view=1, save=3, product-specific search=2; last 14 days, per account, cap 6
+             # free-text searches are logged for memory/history but not scored per product
 ```
 
-**Wheel boost:** if `preferences.wheelBoost.style` is set, it is added to the user's style list for the `style` term (so a Sporty boost can lift a Sporty item from 0 → 15 style points), and the reason line cites "the wheel added Sporty".
+**Wheel boost:** if `preferences.wheelBoost.style` is set, it is added to the user's style list for the `style` term only (so a Sporty boost can lift a Sporty item from 0 → 15 style points), and every reason list cites "Because the wheel added X". **How the boost is chosen (built):** `POST /api/wheel/unlock` first draws the coupon from the existing published odds, then evaluates every style the shopper did not choose (styles outside preferences and onboarding) by re-ranking the catalogue: it prefers the candidate that puts the most new items into the top 5, then the most new entries into the top 20, then the most overall movement; ties rotate from the winning segment. On the seeded Chloe this selects **Cozy** (p093/p072 jump to #1/#2); on live runs it picks Elegant, Cozy or Street — all visibly change the list. The response includes `boost:{style, before, after, moved}` and the reveal draws its arrows from that diff.
 
 **Ordering and guards**
 
 1. Filter: avoid-colour families; owned items; (optionally) category filter from Shop.
 2. Score every remaining item; sort by `SPS desc`, tie-break `rating desc`, then `id asc` (deterministic).
-3. Diversity guard: in the top 5, at most 2 items per subcategory; later positions fill normally.
-4. `before`: same catalogue, ordering without personal data — rating-weighted popularity for cold-start; for the demo "Default order" toggle, catalogue order (`p001…`).
-5. `hidden`: products removed by the avoid filter — return `{count, ids, colours}` for the UI note (e.g., "19 items hidden").
-6. **Cold start** (`!hasAnswers && attention empty && no wheelBoost`): return Popular with `coldStart: true`; UI shows "Answer 10 questions to personalise" and never claims personalisation.
-7. **"Not for me":** the product's subcategory takes a −15 penalty for that account (bounded 0) and the product moves behind the top 5; recorded in `feedback.notForMe`.
-8. **Reset:** clears preferences/feedback/attention/wheelBoost → cold start; onboarding can be kept or cleared (`all:true`).
+3. Diversity guard: in a curated top list (Home / reveal, limit ≤ 10), at most 2 items per subcategory in the top 5; long lists (Shop, limit > 10) stay strictly score-ordered.
+4. `before` = default catalogue order (`p001…`); `after` = returned ids. `boost.before` / `boost.after` = curated top-5 before and after the wheel boost; `boost.moved` = rank movements across the full strict order (all non-excluded items).
+5. `hidden`: products removed by the avoid filter — `{count, ids, colours}` for the UI note (17 for Chloe, 16 for Marco on the 107-item catalogue); `owned:{count, ids}` is reported separately so owned items are never called "hidden".
+6. **Cold start** (`!hasAnswers && no behaviour && no wheelBoost && no own wardrobeIds`): return Popular with `coldStart: true`, `mode: 'popular'`, `match: null` on every item and no avoid/owned filtering (nothing is claimed yet); UI shows "Answer 10 questions to personalise" and never claims personalisation.
+7. **"Not for me":** every item in that product's **subcategory** takes a −15 penalty for that account (floor 0) on subsequent rankings and gains a `feedback` breakdown row; recorded in `feedback.notForMe` (max 50).
+8. **Reset:** clears onboarding + preferences/feedback/attention/wheelBoost + try-on history → cold start; `all:true` also clears search history and consent. Guest answers can be migrated to a fresh account on login/register (`migrateGuest: true`) and the guest bucket is then cleared.
+
+**Implementation notes (built 16 Dec, v2.2):**
+
+- `lib/recommend.js` exports `colourFamily`, `colourFamilies`, `occasionGroupsFor`, `buildProfile`, `scoreProduct`, `reasonsFor`, `rankProducts`, `rankForAccount`, `popularOrder`, `catalogueOrder`, `profileSummary`.
+- `buildProfile` accepts `{ onboarding, preferences, profile, attention, now }`; it falls back to the shared demo profile's wardrobe only when the account has no `wardrobeIds` of its own, and that fallback does **not** count as personalisation for cold start.
+- Attention: `view`=1, `save`=3, product-specific `search`=2; events outside the last 14 days are ignored; cap 6 points → 15; rounding is `Math.round`.
+- `rankProducts` returns `{ items, hidden, owned, before, after, boost, mode, coldStart, profile }`; each item carries `match`, `rank`, `breakdown` (6 rows, or 7 with feedback), `reasons` (bilingual). `sum(breakdown.points) === match` is asserted for every scored item in the fixture runs.
+- The Home rail (`limit ≤ 10`) uses the diversity guard; Shop (`limit=200`) is strict score order. `scope` is accepted and echoed.
+- Cold start skips the scored path entirely, so the Popular list shows the whole catalogue (107) and no match badges.
 
 **Reason strings** are generated from the same breakdown that produced the score, e.g.
 
@@ -777,7 +831,7 @@ behaviour  = round(15 × min(1, points / 6))
 | Budget | "HK$616 fits your HK$300–1,500 budget." | 「HK$616 喺你 HK$300–1,500 預算之內。」 |
 | Wardrobe | "You own no jumper — this fills a gap." | 「你未有針織衫，呢件啱啱補位。」 |
 | Behaviour | "You viewed this twice and saved it." | 「你睇過兩次，仲收藏咗。」 |
-| Avoid note | "Hidden: 19 items in Pink, Coral and Red." | 「已隱藏 19 件 Pink、Coral、Red 單品。」 |
+| Avoid note | "Hidden: 17 items in colours you avoid." | 「已隱藏 17 件你避開嘅顏色。」 |
 | Wheel boost | "Because the wheel added Sporty." | 「因為輪盤加咗 Sporty。」 |
 
 The drawer displays the six breakdown rows plus the avoid note; a test asserts the breakdown sums to the badge score.
@@ -812,6 +866,17 @@ The drawer displays the six breakdown rows plus the avoid note; a test asserts t
 - **Responsive:** designed for 1440×900 and 1920×1080 (demo + projector); graceful down to 1024 px (2-col grids), single column at 720 px. No mobile-first rebuild in the 3 weeks; the two-persona demo is on one laptop.
 - **Performance:** CSS-only theme, no runtime font requests; `loading="lazy"` for below-fold product images; pixel sprites inline; animations limited to ticker/auto-rotate and respect reduced motion.
 - **Honesty styling:** every demo/synthetic label is a visible tag in the same visual language (mono caps on lime/blue/orange/black), so evaluators can tell what is real at a glance.
+
+**Dark mode (added 16 Dec, v2.2 — user request)**
+
+- **Toggle:** a `DARK` / `LIGHT` button sits in the header before the language switch (`#theme-toggle`, `aria-pressed`, bilingual title/aria-label). Clicking it flips the theme instantly; the choice persists in `localStorage('smartmall-theme')` and is re-applied by an inline `<head>` script before first paint (no flash). Light is the default.
+- **Preview:** `?theme=dark` / `?theme=light` previews a theme without changing the saved preference.
+- **Implementation:** `public/css/acid.css` keeps the light tokens on `:root` and overrides them under `html[data-theme="dark"]`; `public/js/pixel.js` owns the toggle, meta `theme-color`, and ticker setup. `meta name="theme-color"` follows the theme.
+- **Dark tokens (Acid):** page `#0E0E0C` · card `#171713` · card-2 `#22221C` · ink `#F4EFE3` · ink-2 `#D6CFC0` · muted `#A29B8C` · border `#EDE7D8` · divider `#3A3A30` · lime `#D8FF3E` (unchanged) · blue `#8A9EFF` · orange `#FF7A4D` · on-lime/on-orange `#0B0B0B` · on-blue `#0B0B0B` · shadow `#000` · soft-blue `#1D2140` · soft-orange `#3A2118` · soft-lime `#2A3210`.
+- **Contrast & assets:** ink on paper, ink on lime, dark-blue text on dark, muted labels and lime bars in the Why drawer were checked on the 1440×900 screenshots; product photos keep white/near-white tiles in both themes so studio cut-outs stay readable; charts (`public/js/chart.js`) now use CSS variables (blue history, orange forecast, paper divider) so they re-theme without re-rendering.
+- **Coverage:** all P0 screens + login/account/wishlist/agent/cart were checked in light and dark; the verifier `tools/test_ui_e2e.mjs` asserts default-light → dark → persisted → light plus computed background/card colours. Theme defaults to light for the demo; presenters can flip to dark during the visual walkthrough and back without reloading.
+
+**Build status (16 Dec, v2.2):** `acid.css` (~1,400 lines), `pixel.js`, `recommendUI.js`, `unlock.js`; screenshots captured in `.cache/shots_acid/` (light + dark; ignored by git — copies go to Drive); browser test `tools/test_ui_e2e.mjs`; the old standalone `test_acid_ui_e2e.py` idea is superseded by the browser suite.
 
 ## 5.9 3D turntable and real-time blueprint
 
@@ -888,7 +953,23 @@ The drawer displays the six breakdown rows plus the avoid note; a test asserts t
 
 Sizes: 0.25 = a couple of hours; 0.5 = half a day; 1 = one focused day. "DoD" = §6.7.
 
-### Epic A — Acid Grid + pixel design system (P0, 2.0–2.5 d)
+**Build status (v2.2, 16 Dec evening)** — what is actually built vs planned:
+
+| Epic | Status | Evidence / remaining |
+|---|---|---|
+| A — Acid Grid + pixel (+ dark mode) | **Built** | `acid.css`, `pixel.js`, ticker/checker, dark toggle; P0 + account/agent restyled; `tools/test_ui_e2e.mjs` |
+| B — SPS + For You + explanation | **Built** | `lib/recommend.js`, APIs, Home rail, ranked Shop, Why drawer, explainer band; 80 unit + 77 API + browser checks |
+| C — Wheel after onboarding + style boost | **Built** | `#/unlock` + `POST /api/wheel/unlock`, coupon, server-chosen boost, reveal with before/after arrows + movers; idempotent for seeded accounts |
+| D — Two personas + reset | **Built** (reset script built; `--fresh-a`) | `tools/seed_personas.mjs`, `tools/reset_demo.py`; 0 overlap assertion; answers visible in Why drawer + Account data view |
+| E — Try-on history | **API/storage built; wardrobe UI pending** | `/api/tryon/history` (5 max, no images) + per-account storage; wiring into `#/closet` is the remaining nice-to-have |
+| F — Store visit booking | **Not built** (nice-to-have) | Fallback: locator + stock; say booking is next sprint |
+| G — 3D turntable | **Not started** (go/no-go 2 Jan) | CSS 2.5D plan in §5.9 |
+| H — PDPO consent & data control | **Built** | Onboarding consent tick-box, Account → Personalisation & privacy (toggles, counts, JSON view, reset personalisation / clear all), `/api/consent`, `/api/me/data`, `/api/me/reset`, guest→account migration |
+| I — Demo readiness | **In progress** | Runbook v2, personas, plan v2.2, tests green; preflight script, backup/restore (`reset_demo.py --backup/--restore`) and deck remain |
+| J — Future blueprint | Blueprint only | Unchanged |
+
+
+### Epic A — Acid Grid + pixel design system (P0, 2.0–2.5 d; **built**, incl. user-requested dark mode)
 
 | ID | Story | Est | Depends | Acceptance / evidence |
 |---|---|---|---|---|
@@ -1077,7 +1158,7 @@ True 3D garment reconstruction; real-time camera-driven mirror; generative video
 | 3 | The product | **A** | One sentence + 4 pillars: Learn · Explain · Try · Close the loop | 1:05–1:45 | 0:40 |
 | 4 | Baseline → 8 Jan | **B** | Left: live 16 Dec (107 items, 26 views, AI stack, 332+ checks) · Right: new (theme, SPS+For You+why, wheel boost, personas, [nice], [last] 3D) | 1:45–2:25 | 0:40 |
 | 5 | Design direction | **B** | Acid Grid + pixel screenshot; 5 swatches; "one of 5 directions explored" | 2:25–3:00 | 0:35 |
-| 6 | Personalisation, explained | **A** | SPS 100-pt bar + Chloe/Marco top-5 + "Because you chose… / 19 hidden" | 3:00–4:20 | 1:20 |
+| 6 | Personalisation, explained | **A** | SPS 100-pt bar + Chloe/Marco top-5 + "Because you chose… / 17 hidden" | 3:00–4:20 | 1:20 |
 | 7 | **Live demo** | **A + B** | Cue card: 4 beats, timer, beat owners, fallback lines | 4:20–12:20 | **8:00** |
 | 8 | Under the hood | **B** | Architecture diagram (browser → Node → local CLIP/Prophet/CatVTON/Ollama); no cloud; fallbacks row | 12:20–13:05 | 0:45 |
 | 9 | Try-on, 3D, future mirror | **B** | Real CatVTON before/after + AI label; 2.5D turntable or blueprint; live-mirror blueprint strip | 13:05–13:40 | 0:35 |
@@ -1130,7 +1211,7 @@ True 3D garment reconstruction; real-time camera-driven mirror; generative video
 - **B:** "We explored five directions — editorial, glass, blush, gold and neo-brutalist. Acid Grid + pixel won: it's legible on a projector, feels like streetwear, makes the explanation panels feel branded, and the pixel details give it a memorable identity. It's applied through a reversible theme layer, so the demo path was never at risk."
 
 ### 6 · Personalisation, explained — A (1:20)
-- **On slide:** SPS bar (Style 30 · Colour 20 · Occasion 15 · Budget 10 · Wardrobe 10 · Behaviour 15) + Chloe/Marco top-5 + quote "Because you chose… / 19 hidden".
+- **On slide:** SPS bar (Style 30 · Colour 20 · Occasion 15 · Budget 10 · Wardrobe 10 · Behaviour 15) + Chloe/Marco top-5 + quote "Because you chose… / 17 hidden".
 - **A:** "A 100-point additive rule: style tags, palette, occasions, budget, wardrobe gaps, recent attention. Avoided colours are a hard filter; owned items are excluded; the same inputs always give the same order. Chloe is minimal/office/navy; Marco is street/weekend/black — watch what happens in the demo. Every reason in the drawer comes from the same breakdown that produced the score; if the numbers change, the explanation changes."
 
 ### 7 · Live demo — A + B (8:00)
@@ -1184,7 +1265,7 @@ True 3D garment reconstruction; real-time camera-driven mirror; generative video
 |---|---|---|---|---|
 | 0:00–0:35 | Hook + landing | A | **A** | Point to the ticker, "For you" rail, first-visit banner. |
 | 0:35–1:20 | Chloe onboarding (10 answers) | A | **A** | Answer live; mention per-account storage. |
-| 1:20–2:05 | Wheel + For You reveal + Why drawer | A | **A** | "Because you chose… / 19 hidden"; open the drawer. |
+| 1:20–2:05 | Wheel + For You reveal + Why drawer | A | **A** | "Because you chose… / 17 hidden"; open the drawer. |
 | 2:05–2:40 | Login + deeper survey (short) | A | **A** | Consent + privacy toggles; keep to 30 s. |
 | 2:40–3:15 | Marco contrast (side by side) | B | **B** | "I'll take over for the contrast." B drives; show B's answers + his For You. |
 | 3:15–4:05 | VTON on Chloe's coat | B | **B** | AI label, ~20 s, before/after, privacy/delete. |
@@ -1347,6 +1428,7 @@ True 3D garment reconstruction; real-time camera-driven mirror; generative video
 - **One module per session.** Start a fresh agent conversation for each prompt; paste **Prompt 0 (Master)** first, then the module prompt, and attach/point it at `FYP_PRODUCT_PLAN.md`, `README.md` and `DEMO_RUNBOOK.md`.
 - **Order matters:** Theme foundation (A) → SPS core (B) → SPS API (C) → For You UI (D) → wheel boost (E) → personas (F) → consent (J) → nice-to-haves (G/H, optional) → 3D (I, only after 2 Jan go) → demo prep (K) → deck content (L, optional). See §9.3.
 - **Branch per module**, small commits; run the tests named in the prompt plus the closest regression suites; stop and report if a task exceeds its estimate or fights the codebase.
+- **v2.2 build addendum (16 Dec, evening):** prompts A–D, F (as API/storage) and H were executed in one pass. Actual outputs supersede the illustrative values written into Prompts B/F: Persona A unboosted top-5 = p073 83, p069 81, p103 80, p017 77, p106 70 (hidden 17); Persona B = p064 90, p063 90, p055 80, p060 80, p011 77 (hidden 16); wheel boost is chosen server-side from unselected styles to maximise visible movement (e.g., +Cozy lifts p093/p072 to #1/#2). Dark mode was added to Epic A on user request. Tests: `tools/test_recommendation.mjs` (80), `tools/test_recommend_e2e.py` (77), `tools/test_ui_e2e.mjs` (41). Still open: store booking (F), 3D turntable (G), wardrobe try-on-history UI, deck (L).
 - **Never** let an agent add a framework, a CDN, a paid API, an npm dependency, or generated imagery. Never let it hard-code numbers or reasons into UI copy.
 - When an agent reports, require: files changed, tests run + output, evidence (URL/screenshot/JSON), open risks. No "done" without a command or test.
 
@@ -1422,10 +1504,10 @@ CONTRACT (exported functions)
 
 TESTS
 Create tools/test_recommendation.mjs (Node, no server, no new deps): ≥22 checks. Include the worked fixtures:
-- Persona A (Minimal/Smart Casual/Classic; Navy, Beige, White, Grey; avoid Pink/Coral/Red; Work/Weekend/Dinner; budget HKD 300–1500; wardrobe p005,p010,p014,p008,p074; attention views p069×2, p073, p009, save p069): p073 = 83, p069 = 81, p013 = 68, p071 = 62, p065 = 58 (from §4.3); avoided items excluded; hidden count entries.
-- Persona B (Street/Sporty/Casual; Black/Navy/Grey/Olive; avoid Beige/Cream/Pink; Weekend/Outdoor/Gym; budget HKD 150–800; wardrobe p056,p057,p014,p039,p059; attention p063×2, p064×2, p039, save p064): p064 = 90, p063 = 90, p055 = 80, p060 = 80, p058 = 65.
+- Persona A (Minimal/Smart Casual/Classic; Navy Blue, Beige, White, Grey; avoid Pink/Coral/Red; Work/Weekend/Dinner; budget HKD 300–1500; wardrobe p005,p010,p014,p008,p074; attention views p069×2, p073, p009, save p069): p073 = 83, p069 = 81, p103 = 80, p017 = 77, p106 = 70 (top 5; hidden 17) — actual 107-catalogue values, see §4.3.
+- Persona B (Street/Sporty/Casual; Black/Navy Blue/Grey/Olive; avoid Beige/Cream/Pink; Weekend/Outdoor/Gym; budget HKD 150–800; wardrobe p056,p057,p014,p039,p059; attention p063×2, p064×2, p039, save p064): p064 = 90, p063 = 90, p055 = 80, p060 = 80, p011 = 77 (top 5; hidden 16).
 - Boundary tests (budget ±15%, exact vs family vs neutral colour, zeros, 2 owned, tie-break, diversity guard, wheel boost, not-for-me penalty, cold start, determinism across two runs, sum(parts) === total for every product in data/products.json).
-Also verify the SPS runs on all 107 products in < 10 ms.
+Also verify the SPS runs on all 107 products in < 10 ms (measured 4.5 ms per ranking on the demo machine).
 
 DO NOT
 - Touch server.js, UI, or data files in this task. Do not import existing lib modules that do I/O; copy only pure colour/occasion logic you need.
@@ -1756,11 +1838,12 @@ Design language: Set A keeps the existing SmartMall dark palette (`#070A10` back
 
 - Baseline: existing SmartMall build (107 items since 16 Dec). Demo date 8 Jan; build freeze 5 Jan; rehearsal 6 Jan.
 - **MVP scope confirmed (16 Dec):** items 1–3 are core; **try-on history** and **store booking** are nice-to-have — drop if time is short, implementation is fiddly, or the laptop is not powerful enough, using the alternatives in Appendix A; **3D turntable built last**; real-time camera → 3D stays a future blueprint.
-- **UI direction selected (16 Dec):** **07 Acid Grid + pixel accents** (neo-brutalist grid; pixel stars, checker rules, chunky ticker). Set A and the other Set B directions remain on file as alternatives; rollout via reversible `acid.css`, P0 screens first.
+- **UI direction selected (16 Dec):** **07 Acid Grid + pixel accents** (neo-brutalist grid; pixel stars, checker rules, chunky ticker) — **built**, with a **dark-mode option added on user request** (header toggle; light default; persisted). Set A and the other Set B directions remain on file as alternatives; rollout via reversible `acid.css`, P0 screens first.
 - **Sections 5–9 delivered (16 Dec):** technical architecture, MVP backlog & roadmap, presentation deck outline, risk & tradeoff matrix, and copy-paste coding-agent prompts (this document).
 - **Presentation format (confirmed 16 Dec):** **two presenters, ~20 minutes total including Q&A** — ≈16:20 presentation (opening slides 4:20 + 8:00 live demo + closing slides 3:40) + ≈3:40 Q&A, hard stop 20:00. Speaker A = product/personalisation/evidence; Speaker B = experience/engineering/AI; demo split and handovers in §7.2/§7.4; Q&A owners in §7.6.
 - 3D: build the turntable **at the very end**; go/no-go 2 Jan. Camera-driven rotation only if the turntable is easy; otherwise blueprint.
-- Personas: Chloe (A) and Marco (B), seeded for the demo — plan only until approved.
+- **Build status (16 Dec evening, v2.2):** built = Acid Grid + dark mode, SPS core, recommendation API, For You/Why UI, onboarding wheel + boost, personas, try-on history (API/storage), consent + data controls, guest→account migration. Not built = 3D (2 Jan gate), store booking, wardrobe try-on-history UI, final deck. New tests: SPS unit 80 · API 77 · browser 41; existing Python/Node suites re-run green.
+- Personas: Chloe (A) and Marco (B), seeded for the demo — **built 16 Dec** (`tools/seed_personas.mjs`; `tools/reset_demo.py --fresh-a` for the live onboarding).
 - Wheel: real coupon + style boost after onboarding.
 - Demo setup: one laptop, two browser windows.
 - Language: English plan/slides; UI copy remains bilingual (HK English + Traditional Chinese).
