@@ -109,6 +109,11 @@
   .d-ba { background: var(--white); border: 2px solid var(--black); padding: 8px 10px; font-family: Consolas, monospace; font-size: 10px; line-height: 1.65; margin-top: 10px; }
   .d-ba b { font-family: 'Arial Black', sans-serif; font-size: 9.5px; text-transform: uppercase; }
 
+  .pxstar { width: 12px; height: 12px; display: inline-block; vertical-align: -2px; }
+  .pxstar.big { width: 28px; height: 28px; color: var(--blue); filter: drop-shadow(3px 3px 0 var(--black)); margin-bottom: 5px; }
+  .ticker .star { display: inline-flex; align-items: center; }
+  .pixel-rule { height: 10px; background-color: var(--lime); background-image: linear-gradient(45deg, var(--black) 25%, transparent 25%, transparent 75%, var(--black) 75%), linear-gradient(45deg, var(--black) 25%, transparent 25%, transparent 75%, var(--black) 75%); background-size: 10px 10px; background-position: 0 0, 5px 5px; border-bottom: 3px solid var(--black); }
+  .pixel-rule.dark { background-color: var(--black); background-image: linear-gradient(45deg, var(--lime) 25%, transparent 25%, transparent 75%, var(--lime) 75%), linear-gradient(45deg, var(--lime) 25%, transparent 25%, transparent 75%, var(--lime) 75%); border-bottom: none; }
   footer { border-top: 3px solid var(--black); margin-top: 24px; padding: 11px 0 18px; display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; }
 </style>
 </head>
@@ -121,20 +126,21 @@
   </div>
 </header>
 <div class="ticker"><div class="ticker-in">
-  <span>50 new clothes &amp; trousers just landed</span><span class="star">★</span>
-  <span>For you, explained</span><span class="star">★</span>
-  <span>Wheel → coupon + style boost</span><span class="star">★</span>
-  <span>3D turntable — built last</span><span class="star">★</span>
+  <span>50 new clothes &amp; trousers just landed</span><span class="star"><svg class="pxstar" viewBox="0 0 7 7" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="1" height="2"/><rect x="3" y="5" width="1" height="2"/><rect x="0" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="2" y="2" width="3" height="3"/></g></svg></span>
+  <span>For you, explained</span><span class="star"><svg class="pxstar" viewBox="0 0 7 7" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="1" height="2"/><rect x="3" y="5" width="1" height="2"/><rect x="0" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="2" y="2" width="3" height="3"/></g></svg></span>
+  <span>Wheel → coupon + style boost</span><span class="star"><svg class="pxstar" viewBox="0 0 7 7" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="1" height="2"/><rect x="3" y="5" width="1" height="2"/><rect x="0" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="2" y="2" width="3" height="3"/></g></svg></span>
+  <span>3D turntable — built last</span><span class="star"><svg class="pxstar" viewBox="0 0 7 7" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="1" height="2"/><rect x="3" y="5" width="1" height="2"/><rect x="0" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="2" y="2" width="3" height="3"/></g></svg></span>
   <span>107 pieces · 34 subcategories</span>
 </div></div>
+<div class="pixel-rule"></div>
 
 <main class="wrap">
   <div class="head">
-    <h1>Shop.</h1>
+    <h1>Shop.</h1><svg class="pxstar big" viewBox="0 0 7 7" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="1" height="2"/><rect x="3" y="5" width="1" height="2"/><rect x="0" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="2" y="2" width="3" height="3"/></g></svg>
     <div class="for-you-box">FOR YOU ✦</div>
     <div class="head-meta">
       Sorted by 10 answers — not by bestsellers<br/>
-      Direction 07 / 10 · Acid Grid
+      Direction 07 / 10 · Acid Grid + Pixel
       <span class="sw"><i style="background:#D8FF3E"></i><i style="background:#0B0B0B"></i><i style="background:#F5F1E6"></i><i style="background:#2E4BFF"></i><i style="background:#FF5A26"></i></span>
     </div>
   </div>
@@ -198,12 +204,13 @@
 
   <div class="new-ribbon"><span>✦ 50 new clothes &amp; trousers · p075–p124</span><span>25 women / 25 men · 17 colours · HK$195–HK$1,396</span></div>
 
-  <footer><span>SmartMall · FYP concept · Direction 07 — Acid Grid</span><span>#D8FF3E · #0B0B0B · #F5F1E6 · #2E4BFF · #FF5A26</span></footer>
+  <div class="pixel-rule dark" style="margin-top:22px"></div>
+  <footer><span>SmartMall · FYP concept · Direction 07 — Acid Grid + Pixel</span><span>#D8FF3E · #0B0B0B · #F5F1E6 · #2E4BFF · #FF5A26</span></footer>
 </main>
 
 <div class="backdrop"></div>
 <aside class="drawer">
-  <div class="d-head"><h3>Why this? ✕</h3><span class="mono" style="font-size:9.5px;font-weight:700">SPS = 83 / 100</span></div>
+  <div class="d-head"><h3><svg class="pxstar" viewBox="0 0 7 7" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="1" height="2"/><rect x="3" y="5" width="1" height="2"/><rect x="0" y="3" width="2" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="2" y="2" width="3" height="3"/></g></svg> Why this? ✕</h3><span class="mono" style="font-size:9.5px;font-weight:700">SPS = 83 / 100</span></div>
   <div class="d-body">
     <div class="d-prod">
       <img src="assets/p073.jpg" alt="" />

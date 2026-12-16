@@ -1,9 +1,11 @@
-# SmartMall — FYP Product Plan (Sections 1–4)
+# SmartMall — FYP Product Plan (Sections 1–9)
 
-**Status:** Draft v1 for approval — Sections 5–9 to follow after confirmation
-**Date:** 16 Dec 2026 (v1.3) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan
+**Status:** Full plan **v2.0** — Sections 1–9 complete (Sections 1–4 v1.3 + Sections 5–9 added 16 Dec)
+**Date:** 16 Dec 2026 (v2.0) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan · **UI direction:** 07 Acid Grid + pixel accents (selected 16 Dec)
 **Baseline:** the existing SmartMall build (**107 products** from 16 Dec — the original 57 plus 50 clothes & trousers, p075–p124; local CatVTON, price forecast, assistant/agent, social, accounts)
 **Language:** English (UI copy examples in HK English + Traditional Chinese)
+
+**Contents:** 1 Product Summary · 2 Demo Script · 3 Feature Specification · 4 Personalisation Logic · 5 Technical Architecture · 6 MVP Backlog & Roadmap · 7 Presentation Deck Outline · 8 Risk & Tradeoff Matrix · 9 Coding-Agent Prompts · Appendix A MVP in plain language · Appendix B UI concepts · Appendix C Confirmed decisions
 
 ---
 
@@ -22,6 +24,8 @@
 | 3D + real-time VTON | **Confirmed 16 Dec:** build the 3D turntable **last** (go/no-go 2 Jan); real-time camera → 3D stays a **future blueprint** unless the turntable turns out easy — then attempt it after 3D |
 | MVP scope | **Confirmed 16 Dec:** items 1–3 are core; **try-on history** and **store booking** are nice-to-have — drop if time is short, fiddly, or the laptop is struggling; 3D turntable built last; real-time = blueprint |
 | Nice-to-have fallbacks | Try-on history → show saved items + style profile; store booking → locator + stock + pickup guidance with a static “reserve” slide |
+| UI direction | **07 Acid Grid + pixel accents** — selected 16 Dec (neo-brutalist grid; pixel stars, checker rules, chunky ticker); applied via a reversible theme layer, P0 screens first |
+| Sections 5–9 | **Delivered 16 Dec** in this document: architecture · backlog/roadmap · deck outline · risk & tradeoff matrix · coding-agent prompts |
 | Two personas | **Plan only** for now — not built yet |
 | Coupon / style wheel | Build it for real (coupon + preference weighting) |
 | Demo setup | One laptop, multiple browser windows (normal + incognito) |
@@ -92,6 +96,7 @@ Hong Kong online fashion shoppers face five recurring frictions:
 | Capability | Built today (16 Dec) | 8 Jan MVP | Future roadmap |
 |---|---|---|---|
 | Catalogue, search, PDP, filters (107 items, 34 subcategories) | ✅ | Polish copy + "For you" sort | Scale catalogue, richer facets |
+| UI theme — Acid Grid + pixel accents | Old dark-purple theme | **✏️ theme layer + P0 screens** (P1 pages if time) | Polish / refinement |
 | First-visit onboarding (10 questions, per account) | ✅ | Connect to ranking + explanation | Adaptive question set |
 | **For You ranking + "because you chose…"** | ✏️ ranking only inside assistant | **✏️ SPS + Home/Shop "For You" + why panel + hidden avoids** | Learned weights from clicks; A/B-validated |
 | Coupon / style wheel | ✅ survey + prize wheel (HK$1–10) | **✏️ place after onboarding; add style boost + refreshed picks** | Dynamic offers, partner coupons |
@@ -516,16 +521,1129 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 
 ---
 
-# Next
+# 5. Technical Architecture
 
-**Status (16 Dec):** MVP scope, 3D build order, nice-to-have fallbacks, dates and the 107-item catalogue are confirmed; Set A and Set B UI concepts have been presented.
+## 5.1 Principles and constraints
 
-**Two choices before the build:**
+| Principle | What it means in practice |
+|---|---|
+| **Extend, don't rebuild** | The 8 Jan build adds modules to the existing Node + vanilla-JS app (107-item catalogue, 26 views, CatVTON, Prophet, CLIP, agent, social). Existing tests must stay green. |
+| **Local-first, zero cloud cost** | Everything runs on the demo laptop: Node `:3000`, CLIP `:8001`, Prophet `:8002`, CatVTON `:8003`, Ollama `:11434`. No paid API, no CDN, no external font at runtime. |
+| **Explainable and deterministic** | SPS scores, reasons and rank changes are computed from stated rules; same inputs → same order. No randomness in ranking, no LLM-written numbers. |
+| **Honest by construction** | Every synthetic/demo claim is labelled in the UI and on the slides; fallbacks are explicit; the A/B framework is presented with 0 real participants. |
+| **Privacy by design** | Photos stay in the browser and go only to the local CatVTON service; per-account preference data is editable and resettable; try-on history stores garment ids + timestamps, not images. |
+| **Additive, reversible** | New data is stored inside existing JSON files with a migration; new UI is a theme layer over `styles.css`; features are gated so `git revert` of one epic does not break the rest. |
+| **No new runtime dependencies** | Only `node:*` built-ins + existing `.venv` Python packages. The 3D turntable is CSS 3D (no Three.js dependency); a local copy of Three.js is optional and only if the CSS route fails. |
 
-1. **Which UI direction?** Keep Set A (existing dark purple) or choose one of Set B — **06 Ivory Editorial**, **07 Acid Grid**, **08 Deep Lagoon**, **09 Blush Atelier**, **10 Midnight Gold** — or mix them (e.g., palette from one, layout from another). The chosen direction can be applied across all screens.
-2. **Go-ahead for Sections 5–9:** 5 Technical architecture · 6 MVP backlog & roadmap · 7 Presentation deck outline · 8 Risk & tradeoff matrix · 9 Coding-agent prompts.
+## 5.2 Architecture at a glance
 
-No production code has been written for the plan itself; the 107-item catalogue is live (commit `d997339`).
+```
+┌──────────────────────────── Browser (one laptop, normal + incognito) ────────────────────────────┐
+│  public/index.html  →  public/js/app.js (hash router, 26 views)                                   │
+│  views/: home · shop · product · welcome · survey · tryon · closet · stores · agent · assistant    │
+│          cart · order · account · wishlist · feed · messages · notifications · dashboard · …      │
+│  public/css/styles.css + acid.css (Acid Grid + pixel tokens)   public/js/pixel.js (sprite)       │
+│  chatWidget.js · socialBus.js · closetPhoto.js (photo stays in localStorage) · cart.js           │
+└───────────────┬───────────────────────────────────────────────────────────────┬──────────────────┘
+                │ fetch /api/*  (JSON, cookie sm_session)                       │ SSE /api/events
+                ▼                                                               ▼
+┌──────────────────────────── Node server (server.js — zero-dependency http) ───────────────────────┐
+│  Routing table (parts[1]) · static files · session cookie · rate limits · per-account checks       │
+│                                                                                                   │
+│  Personalisation (NEW)                     Existing domain modules                                 │
+│  lib/recommend.js  SPS scorer, reasons     lib/store.js       catalogue (107), profile, currency   │
+│  lib/userState.js  per-account state       lib/auth.js        scrypt, sessions, reset email        │
+│  lib/bookings.js   demo visit records      lib/survey.js      survey + wheel + coupon              │
+│  lib/turntable?    view-only (client)      lib/engagement.js  attention (analytics + per-account)  │
+│  lib/consent      inside user-state        lib/orders.js      demo cart → order → 4-stage status   │
+│                                            lib/social.js + sse.js  feed, DM, groups, notifications │
+│                                            lib/stores.js      HK stores, stock, pickup            │
+│                                            lib/returnPredict.js · memory.js · support.js         │
+│                                            lib/agent/*        assistant, Aesrec, tools, router      │
+│                                            lib/share        friend feedback shares                 │
+└───────┬───────────────────────┬───────────────────────┬───────────────────────┬──────────────────┘
+        │ HTTP (local)          │ HTTP                  │ HTTP                  │ HTTP
+        ▼                       ▼                       ▼                       ▼
+  CLIP :8001              Prophet :8002           CatVTON :8003           Ollama :11434
+  Marqo-FashionSigLIP     Meta Prophet + sale     instruct-pix2pix fp16   qwen2.5:3b
+  105/107 indexed         calendar (40 series)    768×1024, 20 steps      intent routing only
+  → colour fallback       → linear fallback       → overlay fallback      → rules fallback
+        │
+        ▼
+  data/  products.json · user-state.json · social.json · bookings.json (NEW) · price-history.json
+         clip-index.faiss + clip-index-meta.json · analytics.db · tryon-garments.json · profile.json
+         users.json + sessions.json (gitignored)
+```
+
+**Layer responsibilities**
+
+| Layer | Component | Owns | New / changed for 8 Jan |
+|---|---|---|---|
+| UI shell | `app.js`, `ui.js`, `i18n.js`, `styles.css`, `acid.css`, `pixel.js` | routing, i18n, layout, theme, components | **Acid Grid + pixel theme layer**, ticker, match badge, Why drawer, pixel sprite |
+| Views | `home.js`, `shop.js`, `product.js`, `welcome.js`, `survey.js`, `tryon.js`, `closet.js`, `stores.js`, `account.js`, … | screens & client state | For You rail, Shop sort, Why drawer, finish-and-unlock wheel, try-on history, booking form, consent centre, 3D preview |
+| API | `server.js` | auth, validation, per-account isolation, routing | `/api/recommendations*`, `/api/attention`, `/api/wheel/unlock`, `/api/tryon/history`, `/api/bookings`, `/api/consent` |
+| Personalisation | `lib/recommend.js` (NEW), `lib/userState.js`, `lib/engagement.js` | profile vector, attention, scoring, reasons, hidden avoids, before/after | SPS scorer, per-account preferences/attention, feedback, reset, diversity guard |
+| Personalisation data | `data/user-state.json` | per-account onboarding, history, preferences, attention, try-on history, consent | `preferences`, `attention`, `tryonHistory`, `consent` fields + migration |
+| Wheel | `lib/survey.js`, `survey.js`, `welcome.js` | session, answers, server-chosen reward, coupon | onboarding → finish-and-unlock step; `POST /api/wheel/unlock` returns coupon + style boost |
+| Bookings | `lib/bookings.js` (NEW), `stores.js`, `product.js` | demo reservations, codes, cancel | nice-to-have (cut if short) |
+| AI services | `ai-service/*.py` | CLIP, Prophet, CatVTON; Ollama external | unchanged except Prophet sale-event window fix (done 16 Dec) |
+| Demo ops | `tools/seed_personas.mjs`, `tools/demo_preflight.py`, `tools/reset_demo.py` (NEW) | repeatable demo state, health, backup/restore | persona seeding, pre-flight, clean reset |
+| Tests | `tools/test_*.py`, `tools/test_*.mjs` | 380+ checks | new recommendation, wheel-boost, personas, history, booking, UI smoke tests |
+
+## 5.3 Key request flows
+
+**A. Home / Shop "For You"**
+
+1. Browser loads products (existing `GET /api/products`) and calls `GET /api/recommendations?scope=home` (or `shop`).
+2. Server resolves the account from the `sm_session` cookie (or `guest`); loads `userState` → onboarding, `preferences`, `attention`; loads catalogue via `getProducts()`.
+3. `lib/recommend.js` builds the profile vector, scores all 107 items, applies avoid filter / owned exclusion / diversity guard, sorts, and returns top items with `match`, `reasons[]`, `breakdown[]`, plus `hidden`, `before`, `profileSummary`, `coldStart`.
+4. View renders match badge, reason chips and the "Why this?" drawer; the drawer uses the same `breakdown` that produced the score (no separate copy).
+5. `before` = default order (rating-weighted popularity for cold start; catalogue default `p001…` for the demo "default order" toggle). `hidden` = avoided-colour items with ids/colours and count.
+
+**B. Onboarding → wheel → refreshed picks**
+
+1. `#/welcome` answers 10 questions and `POST /api/onboarding` (existing, per account).
+2. "Finish & spin" posts the onboarding context to `POST /api/wheel/unlock`. The server creates/uses a survey session, chooses the outcome server-side (existing weighted logic in `lib/survey.js`), issues the coupon, picks a style boost from the wheel segment, and writes `preferences.wheelBoost = { style, label, at }` plus the coupon code.
+3. Response: `{ ok, coupon: { code, amount }, boost: { style, label }, refresh: true }`.
+4. Client shows the reveal card and calls `GET /api/recommendations?scope=home&compare=1` — the response includes `before` (without boost) and `after` order so the "Just refreshed / ↑ n places" arrows are computed from real rankings, not hard-coded.
+5. Coupon applies at the cart (existing coupon handling).
+
+**C. Behaviour capture**
+
+- Product view, search submit and wishlist save call `POST /api/attention` with `{ kind: 'view' | 'search' | 'save', productId?, query? }` (fire-and-forget; guest bucket allowed).
+- Server appends to `userState.attention` per account, capped at the last 200 events, 14-day window used by SPS (view = 1, search = 2, save = 3, cap 6 points).
+- Existing analytics/engagement remains for the dashboard; SPS reads the per-account log (falling back to 0, never to another account's data).
+
+**D. Try-on history (nice-to-have)**
+
+- On a successful photo VTON (or album frame), client posts `{ garmentId, mode: 'photo' | 'album' }` to `POST /api/tryon/history` (result image is **not** sent or stored; thumbnail is rendered from the catalogue image).
+- `GET /api/tryon/history` returns the last 5 entries for the account; `DELETE /api/tryon/history` clears them; wardrobe shows them with an "AI try-on" label and a delete action.
+- If CatVTON is offline, no history entry is created.
+
+**E. Store visit booking (nice-to-have)**
+
+- From a PDP or store page: pick store with stock → choose date + slot → `POST /api/bookings` with `{ storeId, date, slot, productId, size }`.
+- Server validates the store/slot and stock, creates `{ code: 'SMV-XXXX', status: 'reserved', ... }` in `data/bookings.json`, and sends an in-app notification (existing notification helper + SSE).
+- `GET /api/bookings` lists the account's bookings; `DELETE /api/bookings/:code` cancels. All UI carries the label "demo reservation — not a live merchant system".
+
+**F. 3D turntable preview (last-priority stretch)**
+
+- Client-only: after a successful try-on, the result image is passed to `public/js/turntable.js`, which renders a layered 2.5D stage (background halo, silhouette layer, result card, foreground rim) inside a CSS-perspective container. Drag rotates the card ±35°; presets snap to Front / ¾ / Side; optional slow auto-rotate. No server, no model, no extra GPU.
+- If the user drags on touch, pointer events are used; if `prefers-reduced-motion`, auto-rotate is off. The "3D preview" affordance only appears when a try-on result exists; if the module fails to initialise, the plain 2D result remains.
+
+**G. Failure paths (unchanged principle: degrade honestly)**
+
+| Dependency | Normal | Fallback | UI label |
+|---|---|---|---|
+| CLIP `:8001` | 105 indexed, 8–24 ms query | colour fallback | "visual search · colour fallback" |
+| Prophet `:8002` | 30-day forecast + advisory | in-process linear trend | "trend fallback" |
+| CatVTON `:8003` | 768×1024, 20 steps, ~20 s | overlay preview / honest "service unavailable" | "AI-generated" / "preview only" |
+| Ollama `:11434` | LLM intent routing (narrow) | rules router | `source: rules` |
+| 3D module | drag turntable | 2D result | "3D preview (2.5D)" |
+| Store booking | demo record | locator + stock + pickup guidance | "demo reservation" |
+
+## 5.4 Module map (new & changed files)
+
+| File | Status | Responsibility |
+|---|---|---|
+| `lib/recommend.js` | **NEW** | Pure SPS: profile builder, colour family map, scoreProduct, reasons, rankProducts, avoid/owned/diversity filters, cold start, before/after. No I/O — unit-testable. |
+| `lib/userState.js` | changed | Add `preferences` (styles/colours/avoid/occasions/budget/wheelBoost/feedback), `attention[]`, `tryonHistory[]`, `consent`; migration from old shape; getters/setters; `resetAll` extended. |
+| `lib/survey.js` | changed | Reuse session/wheel/coupon; add `unlock({ onboarding, account })` → `{ coupon, boost }`; keep existing survey endpoints intact. |
+| `lib/bookings.js` | **NEW** (nice-to-have) | JSON-backed reservations: validate store/stock/slot, code generator, list/cancel, demo flag. |
+| `server.js` | changed | New endpoints (5.6); record attention hooks in existing product/wishlist handlers; consent; no change to existing route contracts. |
+| `public/js/views/home.js` | changed | "For you" rail + profile card + why band; banner only when not onboarded; uses `/api/recommendations`. |
+| `public/js/views/shop.js` | changed | Default sort "For you"; match badges; reason chips; "Why this?" drawer; hidden note; before/after; "Not for me"; reset link. |
+| `public/js/views/product.js` | changed | Match strip + Why link; attention view/save; booking entry; try-on entry; Acid Grid styling. |
+| `public/js/views/welcome.js` / `survey.js` | changed | Finish-and-unlock step (wheel + coupon + boost); "See my updated picks"; existing survey flow preserved. |
+| `public/js/views/closet.js` | changed | Try-on history (last 5) + delete; saved looks; style profile. |
+| `public/js/views/stores.js` | changed | Reserve-a-visit form + booking list/cancel (nice-to-have); demo label. |
+| `public/js/views/tryon.js` | changed | 3D preview entry, history hook, Acid Grid restyle; keep privacy/delete/fallback. |
+| `public/js/views/account.js` | changed | Consent centre: personalisation consent, photo notice, "My data", reset personalisation, delete try-on history, privacy link. |
+| `public/js/turntable.js` | **NEW** (stretch) | CSS 2.5D turntable: layered card, pointer drag, presets, auto-rotate, reduced motion, destroy on route change. |
+| `public/js/pixel.js` | **NEW** | Injects/reuses the inline pixel sprite (stars, checker, arrows) and helper for pixel labels. |
+| `public/css/acid.css` | **NEW** | Theme layer: tokens, shell, nav, ticker, buttons/chips/cards/badges, score bars, drawer, wheel, tables; loaded after `styles.css`. |
+| `public/css/styles.css` | changed | Token extraction (`:root` variables), remove hard-coded purple where it leaks into components, responsive fixes; keep class names stable to limit churn. |
+| `public/assets/pixel-sprite.svg` | **NEW** | Pixel star / plus / checker / arrow sprites used via inline `<svg><use>` or CSS mask. |
+| `tools/seed_personas.mjs` | **NEW** | Idempotent persona seeder (accounts, onboarding, preferences, wardrobe ids, attention); prints each persona's top 5 from `/api/recommendations` as demo evidence. |
+| `tools/demo_preflight.py` | **NEW** | One command: web health, CLIP/Prophet/CatVTON/Ollama status, index count, product count, personas present, onboarding state, demo state clean, fallback screenshots present. |
+| `tools/reset_demo.py` / backup | **NEW** | Backup/restore `data/` demo files; clear test accounts/social/notifications; reset guest state; leave personas. |
+| `tools/test_recommendation.mjs` | **NEW** | Unit tests for SPS (determinism, weights, avoid, budget, owned, wheel boost, cold start, reasons sum). |
+| `tools/test_recommend_e2e.py` | **NEW** | API/e2e: personas differ, hidden avoids, why breakdown, feedback/reset, attention cap, before/after, auth isolation. |
+| `tools/test_acid_ui_e2e.py` | **NEW** | Smoke: tokens present, pixel sprite, key routes render, no old purple hex on P0, accessible labels, no console errors (headless). |
+| `tools/test_tryon_history_e2e.py`, `tools/test_booking_e2e.py` | **NEW** (if built) | CRUD, privacy, calendar-valid slots, cancel, demo labels. |
+| `tools/test_wheel_boost_e2e.py` | **NEW** | Unlock → coupon + boost → ranking change + reason; existing survey tests unchanged. |
+
+## 5.5 Data model and storage
+
+**`data/user-state.json`** (additive, backwards compatible):
+
+```json
+{
+  "accounts": {
+    "<accountId>": {
+      "onboarding": { "categories": [], "styles": [], "colours": [], "avoidColours": [], "occasions": [], "materials": [], "budget": { "min": 300, "max": 1500 }, "pairs": [] },
+      "onboardedAt": "2026-12-16T…",
+      "history": [ … existing search/assistant history … ],
+      "preferences": {
+        "wardrobeIds": ["p005", "p010"],
+        "wheelBoost": { "style": "Sporty", "label": "Style boost", "at": "2026-12-16T…" },
+        "feedback": { "notForMe": ["p065"] },
+        "budgetMode": "buy"
+      },
+      "attention": [ { "kind": "view", "productId": "p069", "at": 1797… } ],
+      "tryonHistory": [ { "garmentId": "p001", "mode": "photo", "at": "2026-12-16T…" } ],
+      "consent": { "personalisation": true, "photo": true, "friendSharing": false, "at": "2026-12-16T…" }
+    },
+    "guest": { … }
+  }
+}
+```
+
+- **Migration:** on load, if `preferences`/`attention`/`tryonHistory`/`consent` are missing, default them; old single-account shape (`{onboarding, history}`) is migrated to `{ accounts: { guest: … } }` by the existing migration helper and extended the same way. No data loss.
+- **Caps:** `attention` last 200; `tryonHistory` last 5; `feedback.notForMe` last 50; `history` unchanged. `budget` is stored in **HKD** (as the welcome survey asks); SPS converts product USD → HKD (`× 7.8`, same rate as the rest of the site).
+- **Persona wardrobe:** `preferences.wardrobeIds` is an optional per-account wardrobe override used by SPS; if absent, SPS uses the shared demo wardrobe (`data/profile.json`, 6 items) for the "owned" rule. Agent/Aesrec continue to read the shared demo profile (honest limitation; noted on the demo slide, not hidden).
+- **`data/bookings.json`** (NEW, nice-to-have): `{ "bookings": [ { "code": "SMV-7K2Q", "account": "…", "storeId": "tst", "productId": "p073", "size": "M", "date": "2026-12-22", "slot": "15:00", "status": "reserved", "createdAt": "…" } ] }`.
+- **Not stored:** try-on photos and results; payment data (demo checkout only); trial data in the A/B framework beyond the existing arm assignment.
+- **No schema library / DB migration tool** — JSON + small migration functions match the existing repo style; `analytics.db` untouched.
+
+## 5.6 API surface
+
+**New or changed endpoints** (all JSON; cookies as today; guest allowed where noted):
+
+| Method | Path | Body / query | Returns | Auth |
+|---|---|---|---|---|
+| GET | `/api/recommendations` | `scope=home\|shop\|all`, `limit`, `compare=1` | `{ ok, scope, items:[{...product, match, reasons, breakdown}], hidden:{count, ids, colours}, before:[ids], after:[ids], profile:{styles, colours, avoidColours, occasions, budget, wheelBoost, hasAnswers}, coldStart, generatedAt }` | optional (guest bucket) |
+| POST | `/api/attention` | `{ kind: view\|search\|save, productId?, query? }` | `{ ok, count }` | optional (guest bucket) |
+| POST | `/api/recommendations/feedback` | `{ productId, action: "not_for_me" }` | `{ ok }` | optional |
+| POST | `/api/recommendations/reset` | `{}` | `{ ok }` (clears preferences, feedback, attention; keeps onboarding unless `all:true`) | optional |
+| POST | `/api/wheel/unlock` | `{ coupon?: boolean }` | `{ ok, coupon:{code, amount}, boost:{style, label}, sessionId }` | optional |
+| GET / POST / DELETE | `/api/tryon/history` | POST `{ garmentId, mode }` | `{ ok, items:[{garmentId, name, name_zh, image, at, mode}] }` (max 5) | optional |
+| GET / POST / DELETE | `/api/bookings` (+ `/:code`) | POST `{ storeId, date, slot, productId, size }` | `{ ok, booking:{code, …} }` / list / `{ ok }` | required |
+| GET / PUT | `/api/consent` | PUT `{ personalisation, photo, friendSharing }` | `{ ok, consent }` | optional (guest) |
+| GET | `/api/me/data` | — | `{ personalisation, onboarding, preferences, attentionCount, tryonHistory, bookings }` | required |
+| POST | `/api/me/reset` | `{ scope: "personalisation" \| "all" }` | `{ ok }` | required |
+
+**Unchanged:** `/api/products`, `/api/onboarding` (POST/GET), `/api/assistant`, `/api/agent/*`, `/api/forecast/*`, `/api/visual-search`, `/api/tryon/*`, `/api/stores/*`, `/api/survey/*`, `/api/auth/*`, `/api/social/*`, `/api/notifications`, `/api/orders`, `/api/return-risk/*`, `/api/events` (SSE). Existing clients continue to work.
+
+**Validation rules:** `productId` must exist; `kind` from allow-list; feedback limited to existing products; booking requires valid store, future date ≤ 14 days, slot from allowed set, product in stock at that store (existing stock helper); try-on history only for garment ids in `data/tryon-garments.json` and only when CatVTON was online; all writes are per-account; body size cap as today.
+
+## 5.7 SPS algorithm specification
+
+```
+SPS(user, product)  →  0…100  =  style + colour + occasion + budget + wardrobe + behaviour
+
+style      = round(30 × matched_style_tags / product_style_tags)       # exact tag match, case-insensitive
+colour     = 20 if colourName ∈ liked                 (exact)
+           = 12 if colour_family(colourName) ∈ liked_families
+           = 8  if colour_family(colourName) == "neutral"
+           = 0  otherwise
+           # avoided colour family → product excluded from For You (not scored)
+occasion   = 15 if any(product.occasion) ∈ occasion_groups(user.occasions) else 0
+             # groups: Work={Work,Office,Business,Interview,Formal}; Weekend={Weekend,Casual};
+             # Dinner={Dinner,Date,Party}; Outdoor={Outdoor,Hiking,Travel,Vacation,Ski}; Gym={Gym}
+budget     = 10 if budget.min ≤ price_hkd ≤ budget.max
+           = 5  if within ±15 % of the range
+           = 0  otherwise
+             # price_hkd = round(price_usd × 7.8)
+wardrobe   = 10 if user owns 0 items in product.subcategory
+           = 5  if owns 1
+           = 0  if owns ≥2 or product is owned
+             # owned products are excluded from For You entirely
+behaviour  = round(15 × min(1, points / 6))
+             # view=1, search=2, save=3; last 14 days, per account, cap 6
+```
+
+**Wheel boost:** if `preferences.wheelBoost.style` is set, it is added to the user's style list for the `style` term (so a Sporty boost can lift a Sporty item from 0 → 15 style points), and the reason line cites "the wheel added Sporty".
+
+**Ordering and guards**
+
+1. Filter: avoid-colour families; owned items; (optionally) category filter from Shop.
+2. Score every remaining item; sort by `SPS desc`, tie-break `rating desc`, then `id asc` (deterministic).
+3. Diversity guard: in the top 5, at most 2 items per subcategory; later positions fill normally.
+4. `before`: same catalogue, ordering without personal data — rating-weighted popularity for cold-start; for the demo "Default order" toggle, catalogue order (`p001…`).
+5. `hidden`: products removed by the avoid filter — return `{count, ids, colours}` for the UI note (e.g., "19 items hidden").
+6. **Cold start** (`!hasAnswers && attention empty && no wheelBoost`): return Popular with `coldStart: true`; UI shows "Answer 10 questions to personalise" and never claims personalisation.
+7. **"Not for me":** the product's subcategory takes a −15 penalty for that account (bounded 0) and the product moves behind the top 5; recorded in `feedback.notForMe`.
+8. **Reset:** clears preferences/feedback/attention/wheelBoost → cold start; onboarding can be kept or cleared (`all:true`).
+
+**Reason strings** are generated from the same breakdown that produced the score, e.g.
+
+| Component | English | 繁體中文 |
+|---|---|---|
+| Style | "You chose Minimal + Classic — both tags match." | 「你揀咗 Minimal 同 Classic，兩個標籤都啱。」 |
+| Colour | "Navy is on your palette." | 「海軍藍係你嘅色系。」 |
+| Occasion | "Tagged Work — one of your occasions." | 「標籤係 Work，係你揀嘅場合之一。」 |
+| Budget | "HK$616 fits your HK$300–1,500 budget." | 「HK$616 喺你 HK$300–1,500 預算之內。」 |
+| Wardrobe | "You own no jumper — this fills a gap." | 「你未有針織衫，呢件啱啱補位。」 |
+| Behaviour | "You viewed this twice and saved it." | 「你睇過兩次，仲收藏咗。」 |
+| Avoid note | "Hidden: 19 items in Pink, Coral and Red." | 「已隱藏 19 件 Pink、Coral、Red 單品。」 |
+| Wheel boost | "Because the wheel added Sporty." | 「因為輪盤加咗 Sporty。」 |
+
+The drawer displays the six breakdown rows plus the avoid note; a test asserts the breakdown sums to the badge score.
+
+## 5.8 UI architecture: Acid Grid + pixel accents
+
+**Chosen direction (16 Dec):** 07 **Acid Grid + pixel accents** — neo-brutalist grid with pixel stars, checker rules and a chunky ticker.
+
+| Token | Value | Use |
+|---|---|---|
+| `--ink` | `#0B0B0B` | text, borders, dark bars |
+| `--paper` | `#F5F1E6` | page background |
+| `--lime` | `#D8FF3E` | primary accent, badges, buttons, ticks |
+| `--blue` | `#2E4BFF` | focus, links, selected shadows, new badges |
+| `--orange` | `#FF5A26` | warnings, avoided-colour notes, "nice-to-have" tags |
+| `--white` | `#FFFFFF` | card surface |
+| `--muted` | `#5E594E` | secondary text |
+| border | `2–3px solid var(--ink)` | cards, buttons, inputs, chips |
+| shadow | `3–8px` offset, `0 blur` | cards, buttons, drawer, wheel card |
+| radius | `0–4px` (pixel corners), `999px` only for pills | deliberate non-round style |
+| display font | `"Arial Black", "Segoe UI", Impact, sans-serif` | uppercase headings, prices, badges |
+| UI font | `"Segoe UI", Arial, sans-serif` | body, forms |
+| mono | `Consolas, "Courier New", monospace` | labels, ticker, tables, SPS numbers |
+| pixel kit | inline SVG stars/plus, 10 px checker rules | ticker separators, section rules, selected markers |
+
+**Implementation strategy**
+
+- `styles.css` keeps its class names and structural layout; extract colour values into CSS variables, then load `acid.css` **after** it to override tokens + component visuals. This limits churn across 26 views and keeps a one-file rollback (`<link>` removal) if a page breaks.
+- New shared components centralised in `ui.js`: ticker, match badge, reason chip, score bars, why drawer, pixel label, demo tag ("DEMO", "AI-GENERATED", "NICE-TO-HAVE", "STRETCH").
+- **Rollout order (P0 → P1):** P0 = home, shop, product, welcome, survey/wheel, try-on, closet, stores, assistant/agent + chat widget, cart/order; P1 = login/account, wishlist, feed, messages, notifications, support, visual, forecast, priceagent, memory, aesthetic, dashboard, share.
+- **Accessibility:** contrast pairs checked (ink on paper, ink on lime, white on blue, ink on white); focus ring `outline: 3px solid var(--blue); outline-offset: 2px`; ticker pauses on hover and under `prefers-reduced-motion`; no colour-only meaning (match scores and reasons have text); hit targets ≥ 40 px; forms keep labels; alt text from product names.
+- **Responsive:** designed for 1440×900 and 1920×1080 (demo + projector); graceful down to 1024 px (2-col grids), single column at 720 px. No mobile-first rebuild in the 3 weeks; the two-persona demo is on one laptop.
+- **Performance:** CSS-only theme, no runtime font requests; `loading="lazy"` for below-fold product images; pixel sprites inline; animations limited to ticker/auto-rotate and respect reduced motion.
+- **Honesty styling:** every demo/synthetic label is a visible tag in the same visual language (mono caps on lime/blue/orange/black), so evaluators can tell what is real at a glance.
+
+## 5.9 3D turntable and real-time blueprint
+
+**Chosen approach (stretch, built last): CSS 2.5D turntable** — no Three.js dependency, no new model, no extra GPU.
+
+- Input: the current CatVTON result image (data URL held in memory; never uploaded to a new service).
+- DOM: `.turntable` → `.tt-layer.tt-back` (soft halo/ellipse), `.tt-layer.tt-silhouette` (blurred, offset copy), `.tt-card` (the result image with a subtle "garment" cut-out if segmentation is available), `.tt-layer.tt-rim` (highlight edge). Perspective on the container; drag changes `rotateY(±35°)` with easing; presets snap front / ¾ / side; a small angle indicator; optional auto-rotate (pauses on hover / reduced motion).
+- Honest labelling: "3D preview (2.5D) — AI-generated look, not a 3D garment reconstruction"; go/no-go 2 Jan; on failure, the 2D result stays and the deck shows the blueprint.
+- Optional upgrade (only if 2.5D is done by 2 Jan and easy): a locally copied Three.js module rendering the same image on a mannequin/card mesh. No CDN, no network.
+- Real-time camera → 3D (**future blueprint**): on-device face/shoulder direction signal (e.g., portrait landmark model or frame-difference/optical flow) → rotates the turntable; frames never uploaded; windowed, consent prompt, camera indicator; latency target ≤ 300 ms; not built for 8 Jan.
+
+## 5.10 Reliability, security and privacy
+
+- **Auth & isolation:** existing scrypt + per-user salt + server sessions (7/30 days) + HttpOnly SameSite=Lax cookie + rate limits; new endpoints resolve the account with the existing `sessionFromRequest`; every read/write is scoped to that account or the `guest` bucket; no endpoint accepts an account id from the body.
+- **Input validation:** allow-lists for kinds/actions/scopes; product ids verified against the catalogue; booking dates/slots verified; body size caps as today; JSON parse errors → 400.
+- **PDPO-aligned design (not legal advice):** consent flags for personalisation, photo use and friend sharing; a "My data" view showing what is stored; reset personalisation; delete try-on history; photos are processed locally and not persisted server-side; no sensitive inferences (no body measurements in SPS/agent); retention caps on attention/history/feedback.
+- **Data honesty:** price series synthetic; booking demo; A/B 0 participants; try-on AI-generated; 3D labelled 2.5D; friend feedback only after explicit confirmation; sources credited (Myntra research dataset; CatVTON CC BY-NC-SA 4.0; Marqo-FashionSigLIP Apache 2.0; Prophet MIT; Ollama models per their licences).
+- **Maps/fonts:** existing store map links; no new third-party embeds; system fonts only.
+
+## 5.11 Performance budget and test strategy
+
+| Path | Target | How verified |
+|---|---|---|
+| SPS score, 107 items | < 10 ms | unit test timing + API test |
+| `GET /api/recommendations` | < 80 ms local | e2e check |
+| Home/Shop first paint | < 1.5 s local | manual + headless smoke |
+| CLIP query | 8–24 ms (existing) | existing tests |
+| CatVTON try-on | ~20–22 s (RTX 4070, 20 steps) | existing `test_tryon_e2e.py` |
+| LLM route (warm) | ~0.1–4 s | existing router/agent tests |
+| 3D drag | ≥ 30 fps on the laptop | manual + perf note; CSS-only fallback |
+| Tick anim | no layout thrash; pause on reduced motion | CSS inspection |
+
+**Test plan (target ~380–400 checks; keep the 332 Python + 35 Node + 6 SSE + 9 Mail baseline green):**
+
+- `tools/test_recommendation.mjs` — pure SPS unit tests (~22): each weight, sum = total, determinism, avoid, budget boundaries ±15 %, owned exclusion, diversity guard, wheel boost, cold start, feedback penalty, reset.
+- `tools/test_recommend_e2e.py` — API/e2e (~24): persona A vs B top-5 differ; avoided colours absent; hidden count & note; breakdown sums; reasons quote answers; "not for me" reorders; reset → cold start; attention cap & 14-day window; guest vs account isolation; before/after compare; unauthenticated write rejected where required.
+- `tools/test_wheel_boost_e2e.py` — unlock returns server-chosen coupon + boost; boost stored; ranking changes by ≥1 position (or new top-5 entry) and the reason cites it; existing survey tests unchanged.
+- `tools/test_persona_seed_e2e.py` — seeder idempotent; accounts can log in; answers visible; top-5 printed & stable; reset script restores.
+- `tools/test_tryon_history_e2e.py` / `tools/test_booking_e2e.py` — only if built (CRUD, privacy, validation, labels).
+- `tools/test_acid_ui_e2e.py` — headless: key routes return 200; `acid.css` tokens present; no `#8B7BFF`/`#070A10` on P0; pixel sprite in DOM; match badge/why drawer present; focus styles; no console errors.
+- Existing suites re-run: site regression, storefront, userstate, forecast, stores, auth, survey, social, visual, experiment, aesthetic, widget (:3100), analytics (:3100), agent (67), try-on; Node api/engagement/followup/onboarding_rank/router(13)/SSE/mail. Update the runbook counts after the full run.
+
+## 5.12 Demo environment and operations
+
+- **Runtime:** one Windows laptop, RTX 4070 12 GB; Chrome normal window (Person A) + Incognito (Person B); localhost only for the demo; optional LAN/hotspot for friends is not needed for the 8 Jan story.
+- **Startup:** `start-with-ai.bat` (web + CLIP + Prophet + CatVTON) + Ollama; warm-up: one assistant prompt + one try-on before the session; close other GPU apps.
+- **Pre-flight (`tools/demo_preflight.py`):** product count 107, CLIP indexed 105, Prophet online (40 products), CatVTON online, Ollama reachable, personas present and onboarded, booking/try-on history state, no stray test accounts/social, fallback screenshots present, time-stamped report to `.cache/preflight.txt`.
+- **State safety:** before the demo, back up `data/` demo files (`.cache/demo_backup/`); `tools/reset_demo.py` restores personas + clean social; never run test suites during a live demo.
+- **Forecast refresh (~4 Jan):** `tools/build_price_history.py` → restart Prophet → `tools/eval_forecast.py`; update README/plan numbers if they change; keep the synthetic label.
+- **Fallback kit:** pre-captured screenshots/video frames for VTON result, forecast chart, agent reply, friend notification, store stock; a printed one-page runbook with accounts, demo steps and fallback lines.
+
+# 6. MVP Backlog and Roadmap
+
+## 6.1 Planning assumptions
+
+- **Solo developer** (the FYP author); estimates are focused person-days; ~**13–15 productive days** available between Thu 17 Dec 2026 and Tue 5 Jan 2027 (Christmas / New Year reduce capacity).
+- **Hard dates (confirmed 16 Dec):** build freeze **5 Jan**, rehearsal **6 Jan**, spare **7 Jan**, demo **8 Jan**.
+- **Environment:** local laptop + RTX 4070 12 GB; no cloud spend; existing 107-item catalogue, tests and AI services as of 16 Dec (`d997339`).
+- **UI direction chosen 16 Dec:** **07 Acid Grid + pixel accents**, applied across screens via a theme layer.
+- **Confirmed scope:** SPS + For You + explanation, wheel after onboarding, two personas = **core**; try-on history and store booking = **nice-to-have** (drop if time is short, fiddly, or the laptop struggles); 3D turntable = **built last** (go/no-go 2 Jan); real-time camera → 3D = **future blueprint**.
+
+## 6.2 Priority and cut rules
+
+| Priority | Meaning | Items |
+|---|---|---|
+| **P0 — core** | Demo cannot tell the story without it | Theme foundation + P0 screens; SPS + For You + "Why this?"; onboarding → wheel boost; personas; pre-flight/runbook/tests |
+| **P1 — important** | Strong value; drop before P0 | Remaining theme pages; try-on history; store booking; PDPO consent centre; demo polish/screenshots; forecast refresh |
+| **P2 — stretch** | Only after P0 + P1 are done and comfortable | 3D turntable (built last); optional camera-driven rotation; optional Three.js upgrade |
+| **Out** | Not built for 8 Jan | Real-time digital mirror, true 3D reconstruction, friend graph/group analytics, live merchant booking, live price feeds, voice, mobile-native app |
+
+**Cut order if sliding (confirmed 16 Dec):** 3D + real-time → store booking → try-on history → P1 theme pages (keep P0 screens + functionality). **Never cut:** SPS + For You + why, wheel boost, personas, honest labels, tests/pre-flight. **Machine constraint:** if the laptop cannot run the 3D/CatVTON stack comfortably, skip 3D outright (photo VTON + forecast + agent still carry the demo) and keep the blueprint slide.
+
+## 6.3 Epics and stories
+
+Sizes: 0.25 = a couple of hours; 0.5 = half a day; 1 = one focused day. "DoD" = §6.7.
+
+### Epic A — Acid Grid + pixel design system (P0, 2.0–2.5 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| A1 | As the team, we want Acid Grid tokens, pixel sprite and core components so every screen can adopt one visual language. | 0.5 | — | `acid.css` tokens + `pixel.js` + `pixel-sprite.svg`; buttons/chips/cards/badges/ticker/focus states; no runtime font/CDN; rollback = remove one `<link>`. |
+| A2 | As a visitor, I want the P0 screens (Home, Shop, Product, Welcome, Wheel, Try-on, Closet, Stores, Assistant/Agent, Cart/Order) restyled so the demo looks like one product. | 1.0–1.5 | A1 | 1440×900 screenshots; no old purple hex on P0; pixel accents visible; existing interactions and tests unchanged. |
+| A3 | As a visitor, I want the P1 pages (Login/Account, Wishlist, Feed, Messages, Notifications, Support, Forecast, Visual, Price Agent, Memory, Aesthetic, Dashboard, Share) restyled for consistency. | 0.5 | A1 | Screenshot sheet; smoke test renders each route; no layout regressions. |
+| A4 | As the team, we want accessibility and responsive checks so the theme does not break usability on a projector or a narrow window. | 0.25 | A2 | Contrast pairs pass; focus ring visible; ticker pauses under reduced motion; 1024 px and 1440 px layouts acceptable. |
+
+### Epic B — Personalisation 2.0: SPS + For You + explanation (P0, 2.5–3 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| B1 | As the team, we want a pure, deterministic SPS module so ranking and explanations come from one rule set. | 1.0 | — | `lib/recommend.js` no I/O; 6 components + guards per §5.7; `test_recommendation.mjs` ≥ 20 checks pass. |
+| B2 | As a returning shopper, I want my onboarding, wheel boost, wardrobe ids and attention stored on my account so the ranking reflects me, not the last visitor. | 0.5 | B1 | `userState` fields + migration; `POST /api/attention`; guest bucket; isolation test; no loss of old data. |
+| B3 | As the team, we want recommendation APIs so the UI never computes scores itself. | 0.5 | B1, B2 | `GET /api/recommendations` (home/shop/compare); feedback + reset endpoints; breakdown sums; hidden/before/after; e2e ≥ 20 checks. |
+| B4 | As a shopper, I want a "For you" rail on Home and a default "For you" sort in Shop with match badges and a "Why this?" drawer. | 1.0 | A2, B3 | A/B top-5 differ ≥ 3; avoided colours absent; reason chips; drawer rows = breakdown; hidden note; before→after toggle; "Not for me"; reset. |
+| B5 | As a shopper, I want the explanation and empty states in EN + 繁體中文 and readable on a projector. | 0.25 | B4 | Bilingual strings; cold-start state ("Answer 10 questions…"); loading/error states; no "fake personalisation". |
+
+### Epic C — Wheel after onboarding + style boost (P0, 1.0–1.5 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| C1 | As a first-time shopper, after the 10 answers I want a finish-and-unlock step with the style wheel so the questionnaire ends with a reward. | 0.5 | A2 | `#/welcome` → finish-and-unlock → spin; skip/close works; existing `#/survey` flow still works. |
+| C2 | As the team, we want the wheel outcome chosen server-side and stored as a coupon + style boost so the reward is fair and visibly changes the ranking. | 0.5 | B2, C1 | `POST /api/wheel/unlock`; outcome server-chosen; `preferences.wheelBoost`; existing coupon issuance; test: boost changes order by ≥ 1 position and reason cites it. |
+| C3 | As a shopper, I want "Just refreshed for you" rank arrows so I can see the wheel changed my picks. | 0.25 | B4, C2 | `GET /api/recommendations?compare=1`; arrows from real diff; coupon applies at cart; cost/odds note visible. |
+
+### Epic D — Two personas: Chloe and Marco (P0, 0.5–1 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| D1 | As the presenter, I want two seeded accounts with different answers, wardrobes, wheel boosts and behaviour so I can prove personalisation side by side. | 0.25 | B2, C2 | `tools/seed_personas.mjs` idempotent; accounts `chloe@smartmall.demo` / `marco@smartmall.demo` (pwd `DemoPersona1234`); prints each top 5 from the API. |
+| D2 | As an evaluator, I want to see each persona's answers so the ranking is traceable to data. | 0.25 | B4, D1 | Profile/answers view (or Why drawer summary); runbook lists answers; B pre-seeded, A fresh for the live onboarding. |
+| D3 | As the presenter, I want a clean reset/re-seed so rehearsals and the demo start from the same state. | 0.25 | D1 | `tools/reset_demo.py --personas`; repeatable top-5; no test accounts/social left. |
+
+### Epic E — Try-on history (P1 nice-to-have, 0.5 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| E1 | As a shopper, I want my last five try-ons in the wardrobe so the journey continues after the fitting room. | 0.5 | B2, A2 | Per-account `tryonHistory` (garment id + time + mode; no images); wardrobe section; delete; API tests; no entry when CatVTON offline. **Cut if behind by 31 Dec; fallback = saved items + style profile.** |
+
+### Epic F — Store visit booking (P1 nice-to-have, 1.0 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| F1 | As a shopper, I want to reserve a store visit for an item in stock and get a demo booking code. | 1.0 | A2 | `lib/bookings.js`; valid store/slot/stock; code `SMV-XXXX`; notification; cancel; labels "demo reservation — not a live merchant system"; tests. **Cut if behind by 31 Dec; fallback = locator + stock + pickup slide.** |
+
+### Epic G — 3D turntable preview (P2 stretch, 2.0–4.0 d, go/no-go 2 Jan)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| G1 | As the team, we want a go/no-go prototype of a 2.5D turntable from a VTON result so we can judge the wow-factor honestly. | 1.0 | A2 | CSS 2.5D: layered card, drag ±35°, presets, auto-rotate optional; labelled "3D preview (2.5D)". |
+| G2 | As a shopper, I want to rotate the look on the try-on result to see the silhouette from more angles. | 0.5–1.0 | G1 | Entry on result; pointer/touch; ≥ 30 fps; 2D fallback; reduced motion respected; no new GPU load. |
+| G3 | As the team, we want an honest fallback and a future blueprint if 3D does not make the cut. | 0.5 | G1 | Go/no-go 2 Jan; on no-go, 2D result + deck slide; optional camera rotation only if G1–G2 are done and easy. |
+
+### Epic H — PDPO consent and data control (P1, 0.5 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| H1 | As a shopper, I want to see what personal data is used, change consent, reset personalisation and clear my try-on history. | 0.5 | B2 | Consent flags; `GET /api/me/data`; reset; delete history; plain-language EN/zh copy; screenshots in account page. |
+
+### Epic I — Demo readiness (P0, 1.5–2.0 d)
+
+| ID | Story | Est | Depends | Acceptance / evidence |
+|---|---|---|---|---|
+| I1 | As the presenter, I want one pre-flight command and a backup/restore so a failed step cannot sink the demo. | 0.25 | all | `tools/demo_preflight.py` reports health/counts/personas/state; backup + restore; fallback screenshots folder. |
+| I2 | As the presenter, I want the runbook updated for Acid Grid, personas, new numbers and fallback lines. | 0.5 | all | `DEMO_RUNBOOK.md` v2; account card; 8-min script; 5-min cut; fallback table. |
+| I3 | As the team, we want the full test suite green and the docs/counts updated. | 0.5 | all | Full run; counts updated; README/plan/FAQ/weekly report consistent; `git status` clean. |
+| I4 | As the team, we want the deck's evidence numbers pulled from real runs. | 0.5 | I3 | Numbers table: tests, NDCG, MAPE (refreshed), CLIP Recall, agent checks, catalogue 107, A/B 0 participants. |
+| I5 | As the team, we want the synthetic price history refreshed before the demo. | 0.25 | — (~4 Jan) | `build_price_history.py` + Prophet restart + `eval_forecast.py`; update numbers if changed; labels stay. |
+
+### Epic J — Future blueprint (no build)
+
+Real-time camera → 3D digital twin; true 3D garment reconstruction; live merchant booking; real price feeds; friend graph; production payments. Presented on the roadmap slide only.
+
+## 6.4 Schedule (17 Dec 2026 → 8 Jan 2027)
+
+| Period | Dates | Focus | Done when |
+|---|---|---|---|
+| **Week 1** | Thu 17 – Wed 23 Dec | A1, A2 (P0 screens), B1–B5, C1–C3, D1–D3 | **M1 (23 Dec):** on `:3000`, Chloe and Marco log in; A/B For You rails differ; Why drawer works; wheel unlock → refreshed picks; P0 screens in Acid Grid. Commit + screenshots. |
+| **Christmas break** | Thu 24 – Sun 27 Dec | Rest / light buffer only | — |
+| **Week 2** | Mon 28 Dec – Sat 2 Jan | A3 (P1 pages), H1, E1, F1 (only if comfortable), G1 prototype, I1 pre-flight; **2 Jan go/no-go** | **M2 (30 Dec):** core complete + nice-to-have decision. **M3 (2 Jan):** 3D go/no-go; feature freeze for new work. |
+| **Week 3** | Sun 3 – Tue 5 Jan | G2–G3 (only if go), I2–I5, polish, full tests, runbook, deck evidence, forecast refresh; **freeze 5 Jan** | **M4 (5 Jan):** build frozen; tests green; docs/deck numbers ready. |
+| **Rehearsal** | Wed 6 Jan | Full 8-min run twice; fix blockers only; stop-the-line list | **M5 (6 Jan):** rehearsal passed; fallback kit verified. |
+| **Spare** | Thu 7 Jan | Buffer; small copy/visual fixes; final backup & pre-flight | Demo state backed up; cards printed. |
+| **Demo** | Fri 8 Jan | Deliver | — |
+
+## 6.5 Milestones and gates
+
+| Gate | Date | Pass condition | If not met |
+|---|---|---|---|
+| **M1 — Personalisation demoable** | 23 Dec | SPS + For You + Why + wheel boost + Chloe/Marco work end-to-end on P0 screens; tests for B/C/D pass | Drop P1 theme pages and both nice-to-haves immediately; focus only on core + theme P0 |
+| **M2 — Core complete / nice-to-have decision** | 30 Dec | P0 theme done; all core tests green; decide E/F in/out based on remaining days + machine comfort | Cut E/F per fallbacks; keep 3D decision on 2 Jan |
+| **M3 — 3D go/no-go** | 2 Jan | A 2.5D turntable demoable in ≤ 2 more hours of polish, ≥ 30 fps, labelled, with fallback | No-go: keep 2D; deck shows blueprint; do not start camera work |
+| **M4 — Freeze** | 5 Jan | Feature freeze; 380+ checks green; runbook + deck numbers + fallback kit ready; demo state backed up | Freeze functionality anyway; fix only demos and tests on 6–7 Jan |
+| **M5 — Rehearsal** | 6 Jan | 8-min run completed twice within time; all fallback lines rehearsed | Cut optional demo beats (3D, history, booking) and use the 5-minute cut |
+
+## 6.6 Effort summary
+
+| Workstream | P0 core | P1 | P2 | Notes |
+|---|---|---|---|---|
+| Theme (A) | 1.5–2.0 d (A1–A2) | 0.5–0.75 d (A3–A4) | — | Token layer limits risk |
+| Personalisation (B) | 2.5–3.0 d | — | — | Highest-value + highest-logic risk |
+| Wheel (C) | 1.0–1.5 d | — | — | Reuses existing wheel/coupon |
+| Personas (D) | 0.5–1.0 d | — | — | Seeder + answers view |
+| Nice-to-haves (E, F) | — | 1.5 d | — | Only if comfortable |
+| Consent (H) | — | 0.5 d | — | P1 but quick |
+| 3D (G) | — | — | 2.0–4.0 d | Go/no-go 2 Jan |
+| Demo readiness (I) | 1.5–2.0 d | — | — | Pre-flight, runbook, tests, deck data, forecast |
+| **Total** | **≈ 7.0–9.5 d** | **≈ 2.5–2.75 d** | **2–4 d** | Available ≈ 13–15 d → **3–5 d buffer/cut room** |
+
+## 6.7 Definition of Done (every story)
+
+1. Code merged on a feature branch; small, descriptive commits; no unrelated changes.
+2. Acceptance criteria in the story met; **new tests** added and existing tests green.
+3. EN + 繁體中文 copy where the UI is bilingual; demo/synthetic labels present.
+4. Per-account isolation / validation / fallback verified where applicable.
+5. Manual happy-path + one failure-path check; screenshot saved for the demo evidence folder.
+6. Docs touched if behaviour or counts changed (`README.md`, `DEMO_RUNBOOK.md`, `FYP_PRODUCT_PLAN.md`, `report_faq.json`).
+7. No new runtime dependency, no CDN, no paid API, no generated imagery, no invented numbers.
+
+## 6.8 Daily rhythm and risk triggers
+
+- **Daily (15 min):** run `tools/verify_clothes50.py` + the new epics' tests; update a one-line status (done / next / blocked); check M-gate countdown.
+- **Triggers:**
+  - *23 Dec M1 not met* → cut P1 theme + E/F; keep 3D decision as planned.
+  - *Any core test red for > 1 hour* → stop feature work; fix or revert that story; no half-built UI on the demo path.
+  - *Machine lag / VRAM contention* → run demo flow with services sequential; if still unstable, skip 3D and keep photo VTON only.
+  - *Theme breaking a view* → revert that view to `styles.css` default; do not block core features on visual polish.
+  - *A build step "almost works" for > 1 day* → cut it (nice-to-have rule) and use the fallback line.
+
+## 6.9 Test plan and commands
+
+```powershell
+# unit / API / e2e (run from the repo root; services up)
+.venv\Scripts\python.exe tools\test_recommend_e2e.py
+.venv\Scripts\python.exe tools\test_wheel_boost_e2e.py
+.venv\Scripts\python.exe tools\test_persona_seed_e2e.py
+.venv\Scripts\python.exe tools\test_acid_ui_e2e.py
+node tools\test_recommendation.mjs
+node tools\test_onboarding_rank.mjs
+node tools\test_router_llm.mjs 11435          # with tools/mock_llm_server.py
+.venv\Scripts\python.exe tools\verify_clothes50.py
+
+# regression (existing 332 Python + 35 Node + 6 SSE + 9 Mail)
+.venv\Scripts\python.exe tools\test_site_regression.py
+.venv\Scripts\python.exe tools\test_storefront_e2e.py
+.venv\Scripts\python.exe tools\test_userstate_e2e.py
+.venv\Scripts\python.exe tools\test_agent_e2e.py
+.venv\Scripts\python.exe tools\test_tryon_e2e.py
+# … plus stores, auth, survey, forecast, visual, social, experiment, aesthetic, widget/:3100, analytics/:3100
+
+# demo operations
+.venv\Scripts\python.exe tools\clean_test_accounts.py
+node tools\seed_personas.mjs
+.venv\Scripts\python.exe tools\demo_preflight.py
+```
+
+- **Targets:** ~380–400 total checks (from 332 baseline + new suites); 0 failures; documented exceptions only (e.g., `test_clip_search` is an eyeball benchmark, 9/10 threshold pass).
+- **Evidence captured for the deck:** test counts, A/B top-5, why breakdown, wheel rank change, SPS unit outputs, latency, CLIP index, forecast eval, VTON timing.
+
+## 6.10 Deliberately out of scope for 8 Jan
+
+True 3D garment reconstruction; real-time camera-driven mirror; generative video try-on; live merchant booking; live market price feeds; friend graph/group voting analytics; production payment/fulfilment; OAuth/email verification; mobile-native app; large-scale A/B with real participants. All appear on the roadmap/future slide, clearly separated from what is live.
+
+# 7. Presentation Deck Outline
+
+## 7.1 Format and design
+
+- **Format:** 16:9; **~15 minutes total with the 8-minute live demo embedded** (slides ≈ 7 min, demo 8 min). If the examiner separates them: **6-minute slides + 8-minute demo** (use the cut list in §7.5).
+- **Visual system:** Acid Grid + pixel accents — `#F5F1E6` paper, `#0B0B0B` ink, `#D8FF3E` lime, `#2E4BFF` blue, `#FF5A26` orange; chunky 2–3 px borders, offset shadows, mono labels, pixel stars/checker rules; real screenshots and real catalogue photos. Every claim that is synthetic/demo is tagged in the same mono-caps style ("DEMO DATA", "AI-GENERATED", "A/B: 0 PARTICIPANTS", "2.5D", "BLUEPRINT").
+- **Slide rule:** one idea per slide; ≤ 35 words of body text; numbers in big mono; no paragraphs; speaker notes carry the detail.
+- **Deck length:** 14 main slides + 7 appendix slides; a printed A4 one-pager with accounts + demo steps + fallback lines for the presenter.
+- **Responsive note:** design slides at 1920×1080; test on the projector before 6 Jan rehearsal.
+
+## 7.2 Deck at a glance
+
+| # | Slide | Purpose | Visual | Time |
+|---|---|---|---|---|
+| 1 | Title | Name the project, the promise, the date | Title + pixel star + 1-line promise | 0:15 |
+| 2 | The problem | Why HK fashion shopping needs this | 5 friction cards in Acid Grid | 0:45 |
+| 3 | The product | One sentence + four pillars | 4 pillar tiles (Learn · Explain · Try · Close the loop) | 0:35 |
+| 4 | Baseline → 8 Jan | What already existed vs what is new | 2-column audit: 107 items, 26 views, AI stack, tests vs new SPS/wheel/personas | 0:40 |
+| 5 | Design direction | Acid Grid + pixel as a deliberate brand choice | Screenshot montage of the chosen direction | 0:30 |
+| 6 | Personalisation, explained | SPS 100-point rule + worked A vs B | 6-component score bar; two persona top-5s; "Because you chose…" | 1:10 |
+| 7 | **Live demo** | The proof: it learns you → explains → lets you try → closes the loop | Demo cue card with 4 beats + timer | **8:00** |
+| 8 | Under the hood | Architecture, local-first AI, per-account data, fallbacks | One architecture diagram + fallback row | 0:50 |
+| 9 | Try-on, 3D, future mirror | Photo VTON now; 2.5D last; real-time blueprint | Before/after CatVTON + turntable + blueprint strip | 0:40 |
+| 10 | Price timing & store loop | Forecast + stock + visit | Forecast chart with demo label; store card | 0:40 |
+| 11 | Trust and honesty | What is grounded, what is demo, what is not claimed | 3-column ledger: Real / Demo / Not claimed | 0:40 |
+| 12 | Evidence | What we measured; what we did not | Numbers table + limitations | 0:50 |
+| 13 | Risks & tradeoffs | Shows judgement, not just features | Top 4 tradeoff cards | 0:30 |
+| 14 | Roadmap + close | What is next; thank you; questions | Timeline + 3 takeaways + contact | 0:25 |
+| A–G | Appendix | Q&A ammunition | SPS detail · demo fallbacks · test inventory · data & licences · wheel economics · future architecture · Q&A prep | as needed |
+
+**Total ≈ 15:15** with the demo; the slide-only cut is ≈ 7:15.
+
+## 7.3 Slide-by-slide outline and speaker notes
+
+### 1 · Title
+- **On slide:** SmartMall — *Personalisation you can see, try and trust.* FYP final demonstration · 8 Jan 2027 · [Name] · CityU / supervisor.
+- **Notes:** "SmartMall doesn't just say 'recommended for you'. It shows the receipt — why each item is here; lets you try it on privately; says when to buy; and closes the loop to a store."
+
+### 2 · The problem
+- **On slide (5 cards):** ① Generic rankings — same list for everyone ② Fit & look uncertainty — returns ③ Opaque logic — "why this?" has no answer ④ Price timing — wait or buy? ⑤ Online ↔ store gap + photo privacy worries.
+- **Notes:** Ground in HK context: dense choice, small flats, high return friction, bilingual shoppers, mixed online/in-store behaviour. Avoid unverifiable stats; frame as design problems observed in the existing build and the market.
+
+### 3 · The product
+- **On slide:** One sentence (from §1) + four pillars:
+  - **Learn** — 10 answers + a style wheel + behaviour
+  - **Explain** — "Because you chose Minimal + Classic and Navy"
+  - **Try** — local CatVTON on your photo + 3D preview (last)
+  - **Close the loop** — forecast + store stock / visit
+- **Notes:** "Four beats, one journey; every number on screen comes from a tool, not a language model."
+
+### 4 · Baseline → 8 Jan
+- **On slide:** Left "Already live (16 Dec)": 107 products (57 + 50 new clothes & trousers), 26 views, CatVTON try-on (17 garments, 10 sample people), Prophet forecast (40 demo series), CLIP visual search (105 indexed), 67-check AI agent (Aesrec, travel, survey, friend feedback), social + SSE notifications, accounts + email reset, 332+ checks. Right "Built for 8 Jan": Acid Grid + pixel theme; SPS + For You + why; wheel boost; Chloe/Marco; [nice-to-have] try-on history, store booking; [last] 2.5D turntable.
+- **Notes:** "This is not a prototype from scratch — it is a working shop with an FYP contribution layered on top. The 50-item catalogue addition made the personalisation meaningful."
+
+### 5 · Design direction
+- **On slide:** Acid Grid + pixel screenshot (Home or Shop with why drawer); 5 tiny swatches; a small "one of 5 directions" note.
+- **Notes:** "We explored five directions — editorial, glass, blush, gold, neo-brutalist. Acid Grid + pixel won because it is legible on a projector, feels like streetwear, and makes the explanation panels feel like part of the brand." (If asked: 5 directions in Appendix / plan §Appendix B.)
+
+### 6 · Personalisation, explained
+- **On slide:** The 100-point bar (Style 30 · Colour 20 · Occasion 15 · Budget 10 · Wardrobe 10 · Behaviour 15) + A/B top-5 lists + a quote: "Because you chose Minimal + Smart Casual + Classic and Navy — we hid 19 items in Pink/Coral/Red."
+- **Notes:** Walk the rule, not the code: "Explainable additive scoring, deterministic; the drawer shows the same breakdown that produced the score; avoided colours are a hard filter; cold start shows Popular and asks for answers instead of pretending." Mention the worked example is illustrative and the live demo shows the real numbers.
+
+### 7 · Live demo — 8 minutes
+- **On slide:** Cue card: *It learns you → It explains → It lets you try → It closes the loop*, with the 8-min timeline and the three fallback lines; timer.
+- **Notes:** Run the storyboard in §2. A (Chloe) fresh; B (Marco) pre-seeded. Open on Home; onboarding + wheel + reveal; A vs B; VTON + privacy; forecast; store; friend feedback + notification; close on the ledger. Keep the honesty lines; if a service is down, use the fallback narration — never fake.
+- **Transition back:** "That was four beats. Let me show you what makes it work — and what is deliberately not built."
+
+### 8 · Under the hood
+- **On slide:** Simplified architecture (browser → Node + JSON data → local CLIP/Prophet/CatVTON/Ollama, all localhost); a small row: "no cloud · no paid API · no generated imagery"; two labels: "SPS scored per account, < 10 ms" and "fallbacks: colour · linear · overlay · rules · 2D".
+- **Notes:** Emphasise the architecture matches the proposal: a decoupled AI tier; explainable rule layer in the Node tier; local inference on a 12 GB consumer GPU. Name the privacy boundary: photo → localhost CatVTON only; not stored; preference data capped and resettable. Mention the Prophet sale-event window fix as an honest bug fix found in testing.
+
+### 9 · Try-on, 3D, future mirror
+- **On slide:** Real CatVTON before/after (person-01 + p001) with "AI-GENERATED · 20 steps · ~20 s · local"; a 2.5D turntable frame (if built) with "3D PREVIEW (2.5D)" or "BLUEPRINT"; future strip: "Live mirror = webcam motion → 3D, on-device, blueprint".
+- **Notes:** "Photo VTON is real and local. We attempted a 2.5D turntable last; it is a preview, not true 3D reconstruction. Real-time camera → 3D is the future blueprint — on-device landmarks or optical flow, no frames uploaded, latency target ≤ 300 ms." If 3D was cut: "The blueprint is in the appendix; we chose to protect the core."
+
+### 10 · Price timing and the store loop
+- **On slide:** Forecast card (p031 or p007) with buy/wait advisory + "DEMO SERIES · MAPE 0.34%" label; store stock rows; "reserve a visit (nice-to-have)" or "locator + stock + pickup" fallback; label "demo booking — no live merchant system".
+- **Notes:** "Prophet sees the HK/Greater-China sale calendar (Double 11, Black Friday, Christmas, New Year, CNY, summer, Mid-Autumn). It is synthetic demo history — we label it — and the benchmark is a holdout, not live market accuracy. The store data is a demo dataset; the design shows how online → visit would work."
+
+### 11 · Trust and honesty
+- **On slide (3 columns):**
+  - **Real & live:** 107 products with source credits; SPS ranking + explanations; local CatVTON; Prophet demo forecast; CLIP search; agent with tool-sourced numbers; accounts; social; tests.
+  - **Demo / synthetic:** price history (sale-calendar synthetic), store stock, booking record, person-02+ sample people, A/B framework with **0 participants**.
+  - **Not claimed:** true 3D reconstruction, real-time video try-on, live merchant booking, live price feeds, production payment, legal PDPO certification.
+- **Notes:** "The fastest way to lose trust in a demo is to overclaim. Anything blue/black is live; anything orange is demo or future; the A/B has zero real participants and we say so."
+
+### 12 · Evidence — what we measured and what we did not
+- **On slide:** Table:
+  - Catalogue: **107** items (84 apparel, 34 subcategories; 50 added 16 Dec) · **105** CLIP-indexed.
+  - Personalisation offline: **NDCG@5 0.694** vs **0.620** best baseline; **10 questions** = knee; hard avoid-filter working.
+  - Wheel economics: cost **HK$3.92–5.36** per spin; break-even **+2.68 pp** at HK$200 margin.
+  - Visual search: **Recall@5 100%** on the 34-photo probe set with zh→en glossary.
+  - Forecast: **MAPE 0.34%** on 40 demo series (synthetic; holdout 30 days).
+  - Agent: **67 checks**; router **13/13** with mock; try-on **~20–22 s** on RTX 4070.
+  - Tests: **~380–400 checks** (baseline 332 Python + 35 Node + 6 SSE + 9 Mail, plus new recommendation/wheel/persona/UI suites).
+  - **Not measured:** real-user lift; A/B has **0 participants** (15–25 planned); true 3D quality; live market accuracy.
+- **Notes:** Distinguish *mechanism evidence* (deterministic, reproducible) from *user lift* (still to measure). "We can prove the ranking changes with answers — we cannot yet prove it changes buying behaviour; that is the next study."
+
+### 13 · Risks and tradeoffs
+- **On slide:** 4 cards: (1) Scope vs time → cut order + gates; (2) Local vs cloud → privacy + zero cost vs latency; (3) Explainable rule vs black-box accuracy → trust + determinism vs ML lift; (4) 3D wow vs core → built last, 2 Jan gate.
+- **Notes:** "The risk register and tradeoff matrix are in the report; the short version is we protected the personalisation proof and the honesty boundary, and treated 3D and bookings as optional." Show one concrete risk: demo data contamination → seed/reset/pre-flight.
+
+### 14 · Roadmap and close
+- **On slide:** Timeline: 8 Jan (this demo) → next: A/B with 15–25 participants, real price feed, true 3D/real-time digital twin, live merchant booking, friend graph, production auth/PDPO review. Three takeaways: ① Personalisation must show its receipt ② Local AI makes try-on private and demo-able ③ Honest labels are a feature. Thank you + questions.
+- **Notes:** End on the product sentence. Invite questions; point to appendix slides for detail.
+
+## 7.4 Demo integration
+
+- Slide 7 hands over to the browser; the presenter (or a second person if allowed) drives; the deck stays on slide 7 as the visual anchor. At the end, return to slide 8.
+- Keep the timer visible; the 8-minute script in §2 includes timestamps, fallback lines and a 5-minute cut. Rehearse the switch between slide and browser at least twice (6 Jan).
+- If the demo is run before the slides (some panels prefer it), open with slide 3 (one sentence) → demo → then slides 4–14; keep slide 1/2 as a 40-second intro.
+
+## 7.5 Short versions and cut list
+
+- **10-minute total (5-min slides + 5-min demo):** 1, 2, 3, 6, 7 (5-min cut from §2.6), 8, 11, 14. Drop 4, 5, 9, 10, 12, 13 (numbers go into Q&A).
+- **6-minute slides only (no demo):** 1, 2, 3, 6, 5 (screenshot), 8, 12, 11, 14 — with a 30-second "what you would see" narration.
+- **2-minute elevator:** problem → one sentence → SPS + receipt → live VTON + privacy → honest limits → thank you.
+
+## 7.6 Q&A preparation
+
+| Likely question | Short answer | Evidence |
+|---|---|---|
+| Why these weights? | Additive, legible, tunable; matches an additive rubric; document explains each term; the goal is explainability at demo scale. | §4.2, §5.7, unit tests |
+| Why not collaborative filtering / an LLM ranker? | Cold start, explainability and reproducibility; we have 0 real users, so CF would be fitting noise; LLM only routes intent, never scores or supplies numbers. | §4, §5.7, §8 tradeoffs |
+| Is NDCG 0.694 real? | Offline benchmark on the project's own eval set, not live users; 10-question knee; baselines documented. | `tools/bench_personalisation.py`, §12 |
+| A/B says what? | We built the framework (3 arms) and report mechanism evidence; **0 real participants** so far; 15–25 planned. | §4.5, §11 |
+| Why local models instead of cloud? | Privacy (photo stays local), zero cost, offline demo, matches the proposal's decoupled AI tier; latency is acceptable (~20 s VTON, 8–24 ms CLIP). | §5.2, §8 tradeoffs |
+| What happens if a service is down? | Explicit fallbacks: colour search, linear forecast, overlay try-on, rules router, 2D result; never a fabricated output. | §5.3, §5.10, runbook |
+| Is the photo data PDPO-safe? | Photo processed locally, not persisted; consent flags; data view/reset/delete; attention/history capped; no sensitive inference; not legal advice. | §5.10, account page |
+| Why is price history synthetic? | No free live HK price feed for a student build; synthetic data carries real sale-calendar structure; labelled everywhere; holdout evaluated; real feeds are future work. | README forecast, §10 |
+| Is the store booking real? | No — it is a demo reservation with a code, clearly labelled; locator + stock + pickup are the real-ish parts; live merchant integration is future. | §3.13, runbook |
+| Why 50 more products? | Personalisation needs variety (10 types + trousers); all real photos from the same Myntra source; catalogue is now 107; 5 photos replaced after review; 2 colour labels corrected. | README, `tools/verify_clothes50.py` |
+| Is the VTON result real? | Yes — local CatVTON, 20 steps, ~20 s on RTX 4070; labels "AI-generated"; not a video; album up to 3 frames; when offline it falls back honestly. | `tools/test_tryon_e2e.py`, README |
+| What's actually 3D? | Only the 2.5D turntable preview (layered depth card) if built; true 3D reconstruction and live mirror are blueprint/future. | §5.9, §9 |
+| What did you build vs libraries? | CatVTON, Prophet, Marqo-FashionSigLIP, Ollama are existing models; the contribution is the product design, SPS/explainability, integration, local privacy architecture, guardrails, catalogue and evaluation. | README, report, commit history |
+| What would you do with more time? | A/B with real participants; real price feed; true 3D/real-time; live merchant booking; friend graph; production auth/PDPO review. | §14, roadmap |
+
+## 7.7 Rehearsal checklist (6 Jan)
+
+- [ ] Full run twice with timer; 8-min demo inside ~15 min total.
+- [ ] Demo state seeded + backed up; fresh incognito for Person A; Person B pre-seeded; no test accounts/social.
+- [ ] Services up and warmed; fallback screenshots open in a second tab.
+- [ ] 5-min cut and fallback lines rehearsed; all honesty tags visible on slides.
+- [ ] Projector/resolution tested (1440×900 and 1920×1080); font sizes readable.
+- [ ] Q&A drill: 6 hardest questions from §7.6; answers within 30 s.
+- [ ] One-page runbook printed (accounts, URLs, steps, fallbacks, timer).
+
+# 8. Risk and Tradeoff Matrix
+
+## 8.1 How to read this
+
+- **Likelihood / Impact:** H = high, M = medium, L = low. **Score** = L × I with H=3, M=2, L=1 (9 = act now; 4–6 = plan + monitor; ≤ 3 = accept/monitor).
+- **Owner:** Lead (the FYP author) for everything; "Dev" is the same person during build.
+- **Review cadence:** this register is reviewed at every gate — **M1 23 Dec, M2 30 Dec, M3 2 Jan, M4 5 Jan, M5 6 Jan** (see §6.5). A risk that becomes an issue moves to the "contingency" column immediately.
+- **Principle:** protect the **core story** (explainable personalisation + wheel + personas + honest evidence) and the **honesty boundary**; treat 3D and bookings as optional.
+
+## 8.2 Risk register
+
+| ID | Risk | Area | L | I | Score | Mitigation | Contingency / fallback | Trigger |
+|---|---|---|---|---|---|---|---|---|
+| **R1** | **Scope exceeds the ~13–15 available days** (theme + SPS + wheel + personas + niceties + 3D) | Time | H | H | **9** | Epic order P0→P1→P2; milestone gates; 3–5 d buffer; confirmed cut order; freeze 5 Jan | Cut P1 theme pages → store booking → try-on history → 3D; use 5-min demo cut; keep core intact | M1 23 Dec |
+| **R4** | **Demo state contaminated** (test accounts, stale social, dirty onboarding, old notifications) | Demo | M | H | **6** | Backup/restore `data/`; `reset_demo.py`; no test runs during demo; fresh incognito A; personas seeded; pre-flight checklist | Restore backup; fall back to screenshots/recording; reset live if time allows | Pre-flight / 6 Jan |
+| **R5** | **Persona isolation incomplete** — B inherits A's wardrobe/attention or both show similar lists | Product | M | H | **6** | Per-account preferences, attention, wardrobeIds; A/B diff test (≥3 of top 5 differ); seed script; compare=1 | Demonstrate via onboarding switch + pre-captured A/B; restrict claim to ranking/explanation layer; note agent uses shared demo profile | M1 23 Dec |
+| **R8** | **Evidence overclaim** — A/B, forecast accuracy or 3D framed as more than it is | Ethics / Reputation | M | H | **6** | Honesty ledger slide; 0-participant statement; synthetic labels; mechanism-vs-lift wording; Q&A table | Correct immediately when asked; point to appendix; never argue with the data | Slide 11–12 review |
+| **R2** | **3D turntable eats time / GPU / attention** | Tech / Time | M | M | **4** | CSS 2.5D approach; timebox 1 day prototype; go/no-go 2 Jan; no extra model; labelled preview | No-go → 2D result + blueprint slide; camera work not started; protect core | M3 2 Jan |
+| **R3** | **Local AI service down or slow during the demo** | Demo / Tech | M | M | **4** | Pre-flight; warm-up; restart scripts; explicit fallbacks; fallback screenshots open | Use fallback + narration ("the service degrades gracefully; here is a real result"); never fake | Pre-flight / rehearsal |
+| **R7** | **SPS edge-case bug** (avoid filter, HKD/USD budget, cold start, tie-break) | Tech | M | M | **4** | Unit tests (22+), e2e (24+), persona fixtures, deterministic tie-break, code review | Hotfix before demo; cold start stays on Popular; disable "not for me" if buggy (not core) | Unit/e2e red |
+| **R9** | **Synthetic price data stale or mislabelled** (history ends 28 Oct 2026) | Data / Demo | M | M | **4** | "demo history" label everywhere; rebuild `price-history.json` ~4 Jan; restart Prophet; rerun `eval_forecast.py`; update numbers | Keep label; state data window; do not quote stale MAPE; show fallback trend if service down | I5 (~4 Jan) |
+| **R10** | **Acid Grid migration breaks layouts, contrast or tests** | Tech / Time | M | M | **4** | Token layer `acid.css`; rollback = remove one `<link>`; P0 first; screenshot QA; headless UI smoke; full regression | Revert affected view to default CSS; only demo-path P0 must be perfect | A2/A3 |
+| **R11** | **Wheel boost not visibly changing ranking** | Product | M | L | **2** | Boost is part of style term; `compare=1` arrows from real diff; e2e asserts ≥1 position change; reason cites boost | Increase boost weight (e.g., 15 style pts) or show explicit "boost applied" marker; verify before C3 sign-off | C2 test |
+| **R12** | **CatVTON failure, slow run or poor output** | Demo / Tech | M | L | **2** | Warm-up; 20 steps (~20 s baseline); curated 17 garments; AI label; timeout message; privacy controls | Overlay fallback; show pre-captured real result and say it is pre-captured; no image → no history entry | Try-on warm-up |
+| **R13** | **Privacy / PDPO gaps** (photo handling, friend feedback, minors, data rights) | Privacy / Ethics | L | H | **3** | Local-only photo processing; consent flags; data view/reset/delete; friend explicit confirm; existing minor/guardian gate; PDPO section; not legal advice | Restrict demo data; state limitations honestly; DPO review post-FYP | H1 review |
+| **R14** | **LLM invents a number or breaks the reply** | AI / Trust | L | H | **3** | Tools supply all facts; LLM only classifies intent; rules fallback; 67-check agent test; rehearsed prompts | Run with `ASSISTANT_LLM=0` (rules) and say so; never hand-wave a wrong number | Agent test / pre-flight |
+| **R15** | **Data/source licence concerns** (Myntra research images, CatVTON CC BY-NC-SA, model licences) | Legal / Ethics | M | M | **4** | Per-image credit; README + data slide; academic non-commercial framing; no redistribution claims; model licences listed | Appendix data/licence slide; remove any disputed image and replace (same source); state academic use | Slide/content review |
+| **R16** | **Laptop / projector / network failure on the day** | Demo | M | M | **4** | Localhost-only demo; 1440×900 + 1920×1080 tested; offline; power lead; fallback screenshots; spare laptop optional | Backup machine with repo + `data/` backup; or slide-only walkthrough with screenshots + code | 6 Jan rehearsal |
+| **R17** | **Store booking mistaken for a live merchant service** | Product / Ethics | M | M | **4** | "demo reservation — not a live merchant system" label in UI and notes; no real merchant claim; code + cancel are demo records | Cut booking; use locator + stock + pickup slide | F1 review |
+| **R18** | **Try-on history stores too much** (images/results) | Privacy | L | M | **2** | Store garment id + timestamp + mode only; no images; delete; label "AI try-on" | Cut E; rely on saved items + style profile | E1 review |
+| **R19** | **Theme/tests regress agent widget, social SSE or analytics** | Tech | M | M | **4** | Incremental commits; widget/analytics tests on `:3100`; social/SSE tests; UI smoke; P0 priority | Fix highest-priority breakage; isolate CSS; fallback screenshots for the affected beat | Full test run |
+| **R20** | **Demo overruns 8 minutes / loses the thread** | Demo | M | M | **4** | Timed storyboard; timer visible; 5-min cut; cut optional beats; two rehearsals | Skip 3D/history/booking beats; finish on honesty + roadmap slide | M5 6 Jan |
+| **R21** | **3D/camera expectations mismatch** (panel expects real 3D or live video) | Product | M | L | **2** | Label "2.5D preview"; future blueprint; Q&A prep; scope slide | Clarify scope live; show blueprint; do not over-promise | Q&A |
+| **R22** | **GPU VRAM contention** (CLIP + CatVTON + Ollama + browser) | Tech | M | M | **4** | Sequential warm-up; close other GPU apps; measured VRAM (CatVTON ~1.8 GiB at load, peak 3.57 GiB in try-on benchmark); health checks | Stop CLIP during try-on if needed; restart after; or use pre-captured try-on result | Pre-flight / rehearsal |
+| **R23** | **Visual/forecast regressions after rebuild** (CLIP index / price history) | Tech | L | L | **1** | Re-run `test_visual_e2e`, `test_forecast_e2e`, `test_clip_search`; benchmark rerun; commit data with notes | Revert data files from git; keep benchmark claims to the probe set | ~4 Jan |
+| **R24** | **No backup recording / screenshots** if live demo fails hard | Demo | L | M | **2** | Capture screenshots of every critical step; optional short screen recording; test playback | Deliver with screenshots + live walkthrough of the remaining parts | I1 |
+| **R25** | **Laptop not powerful enough / schedule slips** (confirmed nice-to-have rule) | Time / Tech | M | M | **4** | Nice-to-have fallbacks (E, F) and 3D cut rule; light services; photo VTON + forecast + agent carry the demo | Drop E/F/3D; keep core + P0 theme; use 5-min cut | M2 30 Dec |
+
+**Top 4 to watch:** R1 (scope/time, 9), then R4 (demo state), R5 (persona isolation), R8 (evidence overclaim) — all 6. Mitigations for R4/R5/R8 are mostly *tests and checklists*, so they are cheap to close early.
+
+## 8.3 Tradeoff matrix
+
+| # | Decision | Options considered | Chosen | Why | What we give up | Revisit trigger |
+|---|---|---|---|---|---|---|
+| T1 | **Personalisation method** | Notebook-style CF / learned ranker / LLM ranker / explainable additive rule | **SPS + existing preferenceBoost** | Explainability, determinism, cold start, testability, honest demo; 0 real users makes CF unreliable | Potential accuracy lift from learned models | 15–25 real A/B participants; larger catalogue |
+| T2 | **Try-on compute** | Cloud API / local CatVTON / no try-on | **Local CatVTON** | Privacy (photo stays local), zero cost, offline; real, labelled output | ~20 s latency, single garment, no video; 12 GB GPU | Real-time/video need; more VRAM or licensed API |
+| T3 | **3D scope** | True 3D reconstruction / 2.5D turntable / skip | **2.5D turntable, last** (go/no-go 2 Jan) | Honest, achievable, no new model; recognises 3D as bonus | Not a true rotatable 3D garment; drag is a preview illusion | Multi-view generation becomes feasible |
+| T4 | **Real-time camera → 3D** | Build now / blueprint | **Blueprint** | 2–4+ days with model/permission/latency risk; core story more valuable | No "mirror" moment at the demo | Post-FYP prototype with on-device landmarks |
+| T5 | **Build vehicle** | Rebuild / extend existing app | **Extend the existing 107-item build** | 26 views, AI stack, social, 500+ checks already live; time is 3 weeks | Visual cohesion takes active migration (theme layer) | If theme migration blocks core → P0 only |
+| T6 | **UI direction** | Dark purple (Set A) / Editorial / Glass / Blush / Gold / Acid Grid | **Acid Grid + pixel accents** | Bold, legible on projector, memorable, makes explanation panels feel branded; user selected it | Re-style cost across 26 views; loud for long reading | User feedback after first themed build; keep Set A as fallback |
+| T7 | **Wheel design** | Server RNG vs client RNG; fixed coupon vs style boost; separate survey page vs after onboarding | **Server-chosen coupon + style boost, after onboarding** | Fair outcome, reward + visible personalisation effect, reuses costed wheel | Complexity in onboarding flow; needs refresh evidence | If boost is not visible → raise weight or show boost badge |
+| T8 | **Store booking** | Real merchant integration / demo record / skip | **Demo record (nice-to-have)** | Closes the story without partner APIs; honest label | Not a real reservation; merchant integration deferred | Partner available; or cut per rule |
+| T9 | **Price data** | Real price feed / synthetic with sale calendar | **Synthetic + labels** | No free HK feed; carries real sale-calendar structure; benchmarkable | Not live; must be labelled; history must be refreshed before demo | Real feed licence/partnership |
+| T10 | **Data collection** | Rich behavioural tracking / minimal | **Onboarding + capped per-account attention + wardrobe ids** | Privacy/PDPO, explainability, caps; enough for demo | Less signal than full clickstream | Consent-based richer logging in a real pilot |
+| T11 | **Auth architecture** | OAuth / external auth service / custom zero-dep | **Custom scrypt + sessions (existing)** | No external dependency, local, controllable; already tested (23 checks) | No OAuth/email verification; must state limits | Production launch → OAuth/email verify + DPO review |
+| T12 | **Demo setup** | Two devices / one laptop + incognito | **One laptop, two windows** | Reliable on venue Wi-Fi; real SSE still demoable; less setup risk | No true multi-device moment (can be explained) | If LAN/hotspot is stable at rehearsal → optional |
+| T13 | **Catalogue size** | Keep 57 / add 50 / more | **107 (57 + 50 clothes & trousers)** | Variety for personalisation + trousers/tops breadth; real photos; verified; one source | More images to review; CLIP re-index; forecast fallback for new items | More items only if real metadata/photos available |
+| T14 | **Evidence stance** | Claim user lift from A/B / report mechanism only | **Mechanism evidence + 0-participant disclosure** | Credibility; A/B has no real participants; honest labels | A weaker headline than "A/B proven lift" | 15–25 participants study |
+| T15 | **Theme rollout** | Restyle everything / P0 first + token layer | **P0 first, P1 if time; `acid.css` layer** | Protect demo path; reversible; lower risk | P1 pages may look less finished if cut | Post-M2 if time allows |
+
+## 8.4 Demo-day failure playbook
+
+| Symptom | First check | Immediate fallback | What to say |
+|---|---|---|---|
+| Web page won't load | `:3000` process; restart `node server.js` | Open fallback screenshot tab | "Let me show the captured state while the local server restarts." |
+| Visual search slow/offline | CLIP `:8001` health | Colour fallback (automatic) | "Search falls back to colour matching when the model tier is off — by design." |
+| Forecast not loading | Prophet `:8002` health | Linear trend fallback (automatic) | "The forecaster falls back to a simple trend line; the demo history label stays." |
+| Try-on slow/fails | CatVTON `:8003` health; VRAM; warm-up | Overlay fallback; saved real result | "CatVTON is local; if it's busy the page shows an overlay instead of faking a result — here's a real frame from earlier." |
+| Chatbot weird reply | Ollama `:11434`; warm model | `ASSISTANT_LLM=0` rules mode | "The LLM only routes intent; the rules fallback answers and never invents numbers." |
+| 3D blank | Console; `turntable.js`; reduced-motion | 2D result; blueprint slide | "The 2.5D preview is a last-priority bonus; the blueprint is on the next slide." |
+| Wheel/unlock errors | Network tab; endpoint | Existing survey wheel + coupon; skip to For You | "The wheel is a reward layer; the ranking below does not depend on it." |
+| Persona B shows wrong list | Logged in as B? onboarding/prefs seeded? | Log in via card; re-seed; show A/B snapshots | "Let me log Marco in from the card; the answers are on his profile." |
+| Friend notification not arriving | SSE connection; refresh; notifications page | Refresh; show notification centre | "Notifications are server-sent events; if the socket dropped, the badge catches up on refresh." |
+| Booking errors | Store/slot validation; demo state | Locator + stock slide | "This is a demo reservation record — the merchant system is future work." |
+| Login/reset issue | Prepared accounts; password card | Use pre-seeded accounts | "Accounts and reset are tested; here's the prepared account." |
+| Overrun / lost timer | Timer; which beat is optional | 5-minute cut: drop 3D, history, booking; keep A/B, VTON, friend, close | "Let me jump to the part that matters most." |
+| Projector resolution off | Browser zoom 100%/90%; fullscreen | Use 1440×900 window | — |
+| Dirty state on screen (test user, stale feed) | Incognito; reset script | Fresh incognito; restore backup | "Let me switch to the prepared clean session." |
+
+## 8.5 Ethical and honesty guardrails (non-negotiables)
+
+1. **No fabricated results** — if CatVTON/Prophet/CLIP are down, say so and show the fallback; never hand-edit an output.
+2. **Label everything synthetic or demo** — price history, store stock, booking, sample people, 2.5D preview, A/B 0 participants.
+3. **Explainability must match the score** — reasons are generated from the same breakdown; no hand-written per-product claims.
+4. **User control** — avoid list, "not for me", reset personalisation, delete try-on history, photo delete; PDPO-style consent flags.
+5. **No sensitive inference** — no body/health/identity inference; photos stay local; no uploaded face to any external service.
+6. **Attribution** — Myntra research images credited per product; CatVTON CC BY-NC-SA 4.0; model licences listed; academic, non-commercial framing.
+7. **No overclaiming** — mechanism evidence is separated from user lift; roadmap items are never described as live.
+
+# 9. Copy-Paste Coding-Agent Prompts (per module)
+
+## 9.1 How to use these prompts
+
+- **One module per session.** Start a fresh agent conversation for each prompt; paste **Prompt 0 (Master)** first, then the module prompt, and attach/point it at `FYP_PRODUCT_PLAN.md`, `README.md` and `DEMO_RUNBOOK.md`.
+- **Order matters:** Theme foundation (A) → SPS core (B) → SPS API (C) → For You UI (D) → wheel boost (E) → personas (F) → consent (J) → nice-to-haves (G/H, optional) → 3D (I, only after 2 Jan go) → demo prep (K) → deck content (L, optional). See §9.3.
+- **Branch per module**, small commits; run the tests named in the prompt plus the closest regression suites; stop and report if a task exceeds its estimate or fights the codebase.
+- **Never** let an agent add a framework, a CDN, a paid API, an npm dependency, or generated imagery. Never let it hard-code numbers or reasons into UI copy.
+- When an agent reports, require: files changed, tests run + output, evidence (URL/screenshot/JSON), open risks. No "done" without a command or test.
+
+### Prompt 0 — Master working agreement (paste with every module prompt)
+
+```text
+You are the coding agent for SmartMall, a final-year Hong Kong fashion e-commerce project (FYP).
+Repo root: C:\Users\wpuil\Downloads\SmartMall (Windows, PowerShell). Work only in this repo.
+
+READ FIRST (every session): FYP_PRODUCT_PLAN.md (v2.0, Sections 1–9), README.md, DEMO_RUNBOOK.md, package.json, and the files named in the module prompt.
+
+STACK (do not change): zero-dependency Node ESM server (server.js); vanilla-JS hash-router SPA in public/js (views export render(root, ctx)); JSON data in data/; local Python microservices (CLIP :8001, Prophet :8002, CatVTON :8003); Ollama :11434. No React/Vite/TypeScript. No new runtime dependencies, no CDN, no paid API, no generated imagery.
+
+NON-NEGOTIABLE RULES
+1. Read the relevant files before editing. Match existing patterns (ESM imports, lib modules with pure functions, JSON stores with small in-code migrations, views + ui.js helpers, i18n EN/zh-HK).
+2. Plan first: for any multi-file task, list files to touch, approach, risks; then implement. Ask if genuinely ambiguous — do not invent scope.
+3. Keep all existing tests green (baseline 332 Python + 35 Node + 6 SSE + 9 Mail). Run the tests you add/modify AND the closest existing regression tests before reporting.
+4. Honesty: no fabricated results or numbers. Every synthetic/demo claim must have a visible label (DEMO DATA, AI-GENERATED, 2.5D, BLUEPRINT, NICE-TO-HAVE, A/B 0 PARTICIPANTS). Reasons/scores must come from the same computed breakdown, never hard-coded per product.
+5. Privacy: photos stay in the browser and go only to localhost CatVTON; no image upload/storage; no body/health/identity inference; every read/write scoped to the signed-in account (or guest bucket); never accept an account id from the request body.
+6. Bilingual: user-facing copy in EN + 繁體中文 consistent with public/js/i18n.js.
+7. UI direction: "Acid Grid + pixel accents" — tokens in public/css/acid.css; pixel sprite in public/assets/pixel-sprite.svg + public/js/pixel.js; 2–3px ink borders, offset hard shadows, "Arial Black" display, Consolas mono labels, palette #F5F1E6 / #0B0B0B / #D8FF3E / #2E4BFF / #FF5A26; no old dark-purple (#8B7BFF/#070A10) on P0 screens. Match design/mockups/07-acid-grid.html.
+8. Small commits on the branch named in the prompt. Do not modify unrelated files. Do not touch data/clip-index.*, data/price-history.json, data/products.json unless the task explicitly says so.
+9. Stop and report if: the task exceeds its timebox; a requirement conflicts with an existing test; a service is needed but down; or the change would break the demo path.
+10. Final report format: (a) what changed & why, (b) files touched, (c) tests run + exact results, (d) demo evidence (URL/screenshot path), (e) open risks / follow-ups.
+```
+
+### Prompt A — Acid Grid + pixel design system and P0 screens
+
+```text
+Branch: feat/acid-theme. Timebox: 1.5–2 days. This is the visual foundation for the 8 Jan demo.
+
+GOAL
+Implement the chosen "Acid Grid + pixel accents" direction as a reversible theme layer and restyle the P0 screens. Reference mockup: design/mockups/07-acid-grid.html (use its tokens, borders, shadows, ticker, badges, drawer and pixel accents). Do NOT change product behaviour or API contracts.
+
+DELIVERABLES
+1. public/css/acid.css — new theme loaded AFTER public/css/styles.css in public/index.html. Tokens: --ink #0B0B0B, --paper #F5F1E6, --lime #D8FF3E, --blue #2E4BFF, --orange #FF5A26, --white #FFFFFF, --muted #5E594E; 2–3px ink borders; 3–8px hard offset shadows; 0–4px corners (999px pills only); Arial Black display; Consolas mono labels; focus ring 3px solid var(--blue); ticker pause on hover / prefers-reduced-motion; responsive at 1440 and 1024.
+2. public/assets/pixel-sprite.svg + public/js/pixel.js — pixel star/plus, 10px checker rule, pixel arrow; helpers to inject sprite once; no external images/fonts.
+3. public/css/styles.css — extract hard-coded colours into CSS variables where needed for the override; keep all class names stable; no layout regressions.
+4. public/js/ui.js — shared components: ticker, matchBadge, reasonChip, scoreBars, demoTag (DEMO / AI-GENERATED / 2.5D / BLUEPRINT / NICE-TO-HAVE), pixelLabel, pageHeader; use them in the views below.
+5. Restyle P0 routes (keep markup/behaviour, replace visuals): home, shop, product, welcome, survey, tryon, closet, stores, assistant, agent, cart, order + the shared header/nav in app.js and the chat widget (public/css/widget.css must stay consistent and usable).
+6. Add tools/test_acid_ui_e2e.py — headless smoke: key routes load; acid.css tokens present; no #8B7BFF/#070A10 on P0; pixel sprite in DOM; matchBadge/why drawer hooks exist; focus styles; no console errors. (Use existing headless/CDP helpers if present; otherwise check served HTML/CSS + a minimal DOM check.)
+7. Screenshots: save 1440×900 captures of Home, Shop (with Why drawer), Product, Try-on, Wheel, Stores to reports/screenshots/acid/ (or .cache/shots/acid/ if reports is gitignored) and report paths.
+
+DO NOT
+- Change SPS/API/wheel/agent logic in this task; do not remove existing classes used by tests; do not restyle P1 pages yet (login/account, wishlist, feed, messages, notifications, support, forecast, visual, priceagent, memory, aesthetic, dashboard, share) — a follow-up task after the P0 set is signed off.
+- Add runtime fonts or CDN assets.
+
+ACCEPTANCE
+- `acid.css` loaded once after styles.css; removing that <link> restores the old theme (rollback).
+- All existing suites you touch stay green; test_acid_ui_e2e.py passes.
+- 1440×900 screenshots show Acid Grid + pixel accents on all P0 screens; no old purple on P0.
+- Report includes file list, test output, screenshot paths, and any page where the override leaks.
+```
+
+### Prompt B — SPS core module (pure, no I/O)
+
+```text
+Branch: feat/sps. Timebox: 1 day. Depends on: nothing. Read FYP_PRODUCT_PLAN.md §4, §5.7 and the existing lib/agent/aesrec.js colour families, lib/userState.js, lib/survey.js, lib/store.js.
+
+GOAL
+Create lib/recommend.js — a pure, deterministic, explainable 100-point SmartMall Personalisation Score (SPS). No file I/O, no HTTP, no dates read from the clock except an injected "now".
+
+CONTRACT (exported functions)
+- colourFamily(colourName) -> 'black'|'white'|'grey'|'blue'|'green'|'olive'|'beige'|'brown'|'red'|'pink'|'purple'|'yellow'|'orange'|'teal'|'neutral'|'other' (plus likedFamilies/avoid handling).
+- buildProfile({ onboarding, preferences, profile, now }) -> { styles, colours, avoidColours, occasions, budgetHKD, wardrobeIds, wheelBoost, notForMe, hasAnswers, attention }.
+- scoreProduct(product, profile) -> { total, parts: [{ key, label:{en,zh}, points, max, detail:{en,zh} }], excluded: null|'avoid'|'owned' }.
+  Rules: style 30 × matched tags / product tags; colour exact 20 / family 12 / neutral 8; occasion 15 via groups (Work={Work,Office,Business,Interview,Formal}; Weekend={Weekend,Casual}; Dinner={Dinner,Date,Party}; Outdoor={Outdoor,Hiking,Travel,Vacation,Ski}; Gym={Gym}); budget 10 in range / 5 within ±15% of range (product USD × 7.8 → HKD); wardrobe 10 gap / 5 one owned / 0 two+; behaviour 15 × min(1, points/6) where view=1, search=2, save=3 over last 14 days; wheelBoost style counts as a liked style and adds a reason; avoid colour families exclude; owned items excluded.
+- rankProducts(products, profile, { limit, scope, compare, defaultIds }) -> { items:[{...product, match, breakdown, reasons, excludedBy}], hidden:{count, ids, colours}, before:[ids], after:[ids], coldStart, profile }.
+  Sort by total desc, rating desc, id asc. Diversity guard: at most 2 per subcategory in the top 5. `before` = defaultIds if given, else rating-weighted popularity; `after` = ranked ids. Cold start when no answers/attention/wheelBoost → Popular + coldStart:true.
+- reasonsFor(product, scored, profile) -> array of bilingual reason strings generated from `parts` (style, colour, occasion, budget, wardrobe, behaviour, wheel boost, avoid note, cold-start note).
+- FEEDBACK: a product in profile.notForMe removes subcategory? No — penalise that product's subcategory by 15 points (floor 0) on subsequent rankings.
+- COLD START / RESET / deterministic tie-break verified.
+
+TESTS
+Create tools/test_recommendation.mjs (Node, no server, no new deps): ≥22 checks. Include the worked fixtures:
+- Persona A (Minimal/Smart Casual/Classic; Navy, Beige, White, Grey; avoid Pink/Coral/Red; Work/Weekend/Dinner; budget HKD 300–1500; wardrobe p005,p010,p014,p008,p074; attention views p069×2, p073, p009, save p069): p073 = 83, p069 = 81, p013 = 68, p071 = 62, p065 = 58 (from §4.3); avoided items excluded; hidden count entries.
+- Persona B (Street/Sporty/Casual; Black/Navy/Grey/Olive; avoid Beige/Cream/Pink; Weekend/Outdoor/Gym; budget HKD 150–800; wardrobe p056,p057,p014,p039,p059; attention p063×2, p064×2, p039, save p064): p064 = 90, p063 = 90, p055 = 80, p060 = 80, p058 = 65.
+- Boundary tests (budget ±15%, exact vs family vs neutral colour, zeros, 2 owned, tie-break, diversity guard, wheel boost, not-for-me penalty, cold start, determinism across two runs, sum(parts) === total for every product in data/products.json).
+Also verify the SPS runs on all 107 products in < 10 ms.
+
+DO NOT
+- Touch server.js, UI, or data files in this task. Do not import existing lib modules that do I/O; copy only pure colour/occasion logic you need.
+- Do not use randomness or wall-clock time directly (inject `now`).
+
+REPORT: exports, rule mapping table, test command + output, timing, and any ambiguity you resolved.
+```
+
+### Prompt C — Personalisation API, attention log, feedback and reset
+
+```text
+Branch: feat/sps-api (on top of feat/sps). Timebox: 0.5–1 day. Read lib/userState.js, lib/recommend.js, server.js (route patterns, session handling), lib/store.js, tools/test_userstate_e2e.py.
+
+GOAL
+Persist per-account preferences/attention and expose the recommendation API. Keep every existing endpoint working.
+
+1. EXTEND lib/userState.js (additive, backwards-compatible; keep existing exports and behaviour)
+   - Per account: preferences { wardrobeIds, wheelBoost, feedback:{notForMe}, budgetMode }, attention[] (last 200; view/search/save; 14-day window used by SPS), tryonHistory[] (last 5; garmentId, mode, at), consent { personalisation, photo, friendSharing, at }.
+   - Migration: old accounts without these fields get safe defaults; old top-level shape still migrates to { accounts: { guest: … } }; existing tests on onboarding/history must still pass.
+   - Helpers: recordAttention(account, event), getAttention(account, now), savePreferences/patchPreferences, recordTryon, getTryonHistory, clearTryonHistory, getConsent/setConsent, resetPersonalisation(account, {all}).
+2. NEW endpoints in server.js (JSON, existing session cookie; guest bucket allowed where noted; validate everything; never trust an account id from the body):
+   - POST /api/attention { kind:'view'|'search'|'save', productId?, query? } → { ok, count } (allow-list kinds; product must exist; query ≤ 120 chars).
+   - GET /api/recommendations?scope=home|shop|all&limit=&compare=1 → { ok, scope, items:[{...product, match, breakdown, reasons}], hidden:{count, ids, colours}, before:[ids], after:[ids], profile:{styles, colours, avoidColours, occasions, budget, wheelBoost, hasAnswers, wardrobeIds?}, coldStart, generatedAt }.
+   - POST /api/recommendations/feedback { productId, action:'not_for_me' } → { ok }.
+   - POST /api/recommendations/reset { all?: boolean } → { ok } (clears preferences/feedback/attention/wheelBoost; keeps onboarding unless all:true).
+   - GET /api/me/data → personalisation payload; POST /api/me/reset { scope:'personalisation'|'all' }; GET/PUT /api/consent.
+3. CLIENT HOOKS: in public/js/views/product.js fire POST /api/attention {kind:'view', productId} when a product page opens (fire-and-forget, ignore failures); in public/js/wishlist.js (or wherever wishlist toggles) fire {kind:'save'}; in search submits fire {kind:'search', query}. Do not block rendering on these calls.
+4. TESTS: tools/test_recommend_e2e.py (≥22 checks, run against :3000): guest vs account isolation; attention cap/window; recommendations shape; compare before/after; hide avoided colours; breakdown sums to match; reasons present & bilingual; feedback moves the item; reset → coldStart; invalid kind/product → 400; unauthenticated /api/me/data → 401; existing onboarding/history/assistant endpoints unchanged.
+5. Run: new e2e + tools/test_userstate_e2e.py + tools/test_site_regression.py + node tools/test_onboarding_rank.mjs. Report exact results + a sample JSON payload (truncated) for Persona A and B.
+
+DO NOT: change ranking rules (that is lib/recommend.js), alter existing route response shapes, or store images/body data.
+```
+
+### Prompt D — Home "For You" + Shop "For You" + "Why this?" drawer (Acid Grid)
+
+```text
+Branch: feat/for-you-ui. Timebox: 1–1.5 days. Read §4, §5.3, §5.8, design/mockups/07-acid-grid.html, public/js/views/home.js, public/js/views/shop.js, public/js/ui.js, public/js/api.js, public/css/styles.css + acid.css.
+
+GOAL
+Make the personalisation visible and explainable in the UI, consuming /api/recommendations (never compute scores in the browser).
+
+HOME (public/js/views/home.js)
+- For You rail: top 5 items from GET /api/recommendations?scope=home (fall back to existing featured list if the call fails, labelled "Popular").
+- Each card: match badge (“83 match”), 1–2 reason chips, price, wishlist heart.
+- Profile card: styles, palette swatches, avoid chips (+ "N items hidden"), occasions, budget, wheel boost if present, "Edit style profile" link.
+- Why band: "Because you chose…" summary + "What we hid" (count/colours/ids note) + "Before → after" (default vs For You) + short weights line; link to the full drawer.
+- Keep the existing first-visit onboarding banner; hide it when hasOnboarded or after finishing.
+- Keep the existing feature cards/search; integrate the "50 new clothes & trousers" strip if trivial (static link ok).
+
+SHOP (public/js/views/shop.js)
+- Add "For you" as the default sort (keep "Price ↑/↓", "Rating", "Popular/Default order" options). Local price/rating sorts must still work; the "For you"/"Popular" orders come from the API (or sort locally only when no API).
+- Match badges + reason chips on cards; a "Why this?" affordance on each card; selected card state.
+- Why drawer (right drawer, 430px on desktop; full-width sheet under 900px): header “WHY THIS? ✕” + “SPS = 83/100”; product row; six breakdown bars from the API `breakdown` (bars width = points/max); the API `reasons` text; hidden-avoid note; BEFORE → AFTER block (default vs For You); buttons: Not for me (POST feedback → refresh), ♡ Save, Edit answers (→ #/welcome or profile), Reset personalisation (confirm → POST reset → refresh); deterministic footnote.
+- Before/after toggle in the toolbar: "Default order ↔ For you" using compare=1; hidden count note.
+- Cold start: show Popular list + a CTA card "Answer 10 questions to personalise this list" (links #/welcome); never show fake personalised reasons.
+- Keep existing search/filter/category behaviour and URL hash expectations; ensure no console errors.
+
+I18N: EN + 繁體中文 strings via i18n.js (or the existing pattern); labels for DEMO/synthetic where relevant.
+
+TESTS / EVIDENCE
+- tools/test_recommend_e2e.py (or a new test_for_you_ui_e2e.py) verifies: Home & Shop render match badges; drawer opens with breakdown; hidden note shows; Not for me changes order; reset shows cold-start; compare toggle works. Use existing headless/CDP helper if available; otherwise API-level checks + a screenshot checklist.
+- Screenshots 1440×900: Home For You + why band; Shop default; Shop + drawer open; cold start. Save & report paths.
+- Run: new UI test, tools/test_storefront_e2e.py, tools/test_userstate_e2e.py, node tools/test_onboarding_rank.mjs.
+
+DO NOT: recompute scores client-side; hard-code per-product reasons; remove existing sort/filter features; break the chat widget or nav.
+```
+
+### Prompt E — Onboarding → wheel unlock + style boost
+
+```text
+Branch: feat/wheel-boost. Timebox: 1–1.5 days. Read §3.5, §5.3 B, lib/survey.js, lib/userState.js, public/js/views/welcome.js, public/js/views/survey.js, tools/test_survey_e2e.py.
+
+GOAL
+After the 10 answers, the shopper spins the style wheel: server-chosen coupon + style boost → refreshed picks with visible rank changes. Keep the existing #/survey wheel flow working.
+
+1. SERVER (lib/survey.js + server.js): add unlock({ onboarding, account }) reusing the existing session/spin/coupon logic; POST /api/wheel/unlock → { ok, coupon:{code, amount}, boost:{style, label}, sessionId }. The outcome is chosen server-side (never by the client); store preferences.wheelBoost = { style, label, at } and the coupon in the existing coupon store. Boost styles must come from the existing wheel segments/STYLES vocabulary (Minimal, Smart Casual, Classic, Street, Sporty, Bold, Cozy, Elegant).
+2. WHEEL IN SPS: lib/recommend.js — wheelBoost style is added to the user's style list and adds a reason line ("Because the wheel added Sporty" / 「因為輪盤加咗 Sporty」). Keep the sun of points at 100 (style term only).
+3. UI (welcome.js + a finish-and-unlock step; reuse survey wheel markup/styles in Acid Grid): after the last onboarding question → "Finish & spin" → spin → reveal card with coupon + boost + "Just refreshed for you" list (3 rows with ↑/NEW/— arrows computed from GET /api/recommendations?compare=1) + “See my updated picks →” (home). Skip/close works; coupon code copyable; "cost/odds" note from the existing benchmark (HK$3.92–5.36 per spin; break-even +2.68 pp at HK$200 margin).
+4. COUPON: ensure the issued coupon persists and applies in cart as today.
+5. TESTS: tools/test_wheel_boost_e2e.py — unlock returns server-chosen coupon + valid boost; boost stored; compare shows at least one position change OR a new top-5 entry; reason cites the boost; coupon applies at cart; existing reserve; skip path; existing tools/test_survey_e2e.py and node follow-up tests stay green.
+6. Screenshots: finish-and-unlock step + reveal card (before/after list). Report paths.
+
+DO NOT: change the existing survey question bank or its scoring; pick the prize in the browser; break `#/survey` used by tests/screenshots; remove the honest cost/odds note.
+```
+
+### Prompt F — Two personas: seeder, answers view, reset
+
+```text
+Branch: feat/personas. Timebox: 0.5–1 day. Read §2, §4.3, §5.5, lib/auth.js, lib/userState.js, server.js, DEMO_RUNBOOK.md.
+
+GOAL
+Two repeatable demo personas + an evaluator-visible answers summary.
+
+1. tools/seed_personas.mjs (Node ESM, idempotent; run with server on :3000): create or update two accounts via the existing API/auth helpers:
+   - chloe@smartmall.demo / DemoPersona1234 — name "Chloe"; onboarding: styles [Minimal, Smart Casual, Classic], colours [Navy Blue, Beige, White, Grey], avoidColours [Pink, Coral, Red], occasions [Work, Weekend, Dinner], budget {min:300,max:1500}, categories [Apparel, Footwear]; preferences.wardrobeIds [p005,p010,p014,p008,p074]; attention: view p069×2, p073, p009; save p069; searches "trench coat", "work shirt"; wheelBoost {style:"Classic"}.
+   - marco@smartmall.demo / DemoPersona1234 — name "Marco"; onboarding: styles [Street, Sporty, Casual], colours [Black, Navy Blue, Grey, Olive], avoidColours [Beige, Cream, Pink], occasions [Weekend, Outdoor, Gym], budget {min:150,max:800}, categories [Apparel]; preferences.wardrobeIds [p056,p057,p014,p039,p059]; attention: view p063×2, p064×2, p039; save p064; searches "hoodie", "track pants"; no wheelBoost.
+   Print each persona's top 5 from GET /api/recommendations?scope=home (id, name_zh, match) and assert the two top-5s differ in ≥3 positions (exit non-zero otherwise).
+2. tools/reset_demo.py (or .mjs): options --backup (copy data/ demo files to .cache/demo_backup/), --restore, --fresh-a (clear Chloe's onboarding/preferences/attention/wheelBoost so she can do the live onboarding in the demo; Marco stays seeded), --personas (re-seed both), --social (clear test accounts/social/notifications while keeping personas). Never delete product/user files outside the demo scope; print what changed.
+3. Answers view: on #/account (or a compact "Your style profile" panel linked from the Why drawer) show the persona's styles, palette, avoid list, occasions, budget, wheel boost, wardrobe count, and a "What changes this?" note; for a fresh account show the cold-start prompt linking to #/welcome.
+4. Update DEMO_RUNBOOK.md accounts section with the two personas + password + how to reset; update the §2 script references if names/emails differ.
+5. TESTS: tools/test_persona_seed_e2e.py — both can log in; answers stored; top-5 differs; seeder idempotent (running twice leaves 2 accounts, not 4); --fresh-a makes Chloe cold-start; --personas restores; test account cleanup works.
+
+DO NOT: store real personal data; use real emails; change the SPS rules; commit the demo accounts' password hashes outside data/users.json (gitignored).
+```
+
+### Prompt G — Try-on history (nice-to-have; only if comfortable)
+
+```text
+Branch: feat/tryon-history. Timebox: 0.5 day MAX. Read §3.10, §5.3 D, §5.5, lib/userState.js, public/js/views/tryon.js, public/js/views/closet.js.
+
+GOAL (nice-to-have): the wardrobe remembers the last 5 looks tried (garment id + timestamp + mode), with no images stored.
+1. userState.tryonHistory (last 5; garmentId, mode 'photo'|'album', at); getters/recorders/clear.
+2. API: POST /api/tryon/history { garmentId, mode } (validate garment id against data/tryon-garments.json; only when the try-on succeeded); GET /api/tryon/history → { items:[{garmentId, name, name_zh, image, at, mode}] } (last 5); DELETE /api/tryon/history.
+3. CLIENT: after a successful result in tryon.js, POST history; closet.js "Looks you tried" section (last 5, "AI try-on" label, garment image only, time, remove + clear); if the API is unavailable or empty, hide the section gracefully.
+4. TESTS: tools/test_tryon_history_e2e.py (CRUD, max 5, invalid garment → 400, privacy: response/state contains no image data/URLs from the VTON result, clear works).
+5. Screenshot of the wardrobe section. Report paths.
+STOP RULE: if this is not done in 0.5 day or the try-on flow becomes fragile, revert the branch and use the fallback (saved items + style profile).
+```
+
+### Prompt H — Store visit booking (nice-to-have; only if comfortable)
+
+```text
+Branch: feat/booking. Timebox: 1 day MAX. Read §3.13, §5.3 E, §5.5, lib/stores.js, public/js/views/stores.js, public/js/views/product.js, lib/orders.js (patterns), notification helpers in server.js/lib/social.js.
+
+GOAL (nice-to-have): a clearly-labelled demo "reserve a visit" for a product in stock.
+1. lib/bookings.js — JSON-backed data/bookings.json { bookings:[…] } with small migration; validate storeId, productId, stock at that store (existing helper), date (today+1 … +14 days), slot from allowed set (e.g., 11:00–20:00 hourly); code SMV-XXXX (unique); status reserved/cancelled; listByAccount; cancel(code, account).
+2. API: POST /api/bookings (auth required) → { ok, booking }; GET /api/bookings → { ok, bookings }; DELETE /api/bookings/:code → { ok } (owner only). Send an in-app notification ("Your visit is reserved — demo") via the existing notification/SSE helper. Add demo label in every response.
+3. UI (Acid Grid): "Reserve a visit" entry on stores page (and PDP store card): pick store with stock → date/time → confirm → booking card with code + "Demo reservation — not a live merchant system" + cancel; "My bookings" list on stores page. Add an orange NICE-TO-HAVE tag.
+4. TESTS: tools/test_booking_e2e.py (create/list/cancel, validation, per-account isolation, stock check, code format, demo label).
+5. Screenshot. Report paths.
+STOP RULE: if this exceeds 1 day or the UI gets fiddly, revert and use the fallback (locator + stock + pickup + a static "reserve" slide). Do not connect to any real merchant system.
+```
+
+### Prompt I — 3D turntable preview (stretch; ONLY after the 2 Jan go/no-go)
+
+```text
+Branch: feat/turntable. Timebox: 1 day prototype + 0.5–1 day integration; GO/NO-GO on 2 Jan. Read §5.9, §3.7, public/js/views/tryon.js, public/js/closetPhoto.js.
+
+GOAL (stretch): a 2.5D turntable preview of the current try-on result — no new model, no new GPU load, no new dependency.
+APPROACH (forced unless it fails): CSS 3D. public/js/turntable.js renders: container with perspective; layered depth elements (soft halo/ellipse, blurred silhouette copy, the result image card, rim highlight); pointer drag rotates rotateY ±35° with easing; preset buttons Front / 3/4 / Side snap; optional slow auto-rotate (off under prefers-reduced-motion; pauses on hover); angle indicator. Destroy cleanly on route change/retry.
+- Entry only when a try-on result exists; if init fails or JS disabled → plain 2D result remains.
+- Label: "3D preview (2.5D) — AI-generated look, not a 3D garment reconstruction" (EN + zh-HK).
+- Performance: CSS transforms only; no canvas/large loops; aim ≥30 fps on the laptop; check CPU/GPU stays flat.
+- README/DEMO_RUNBOOK: mark as STRETCH, go/no-go 2 Jan, fallback = 2D + blueprint slide.
+TESTS / EVIDENCE
+- tools/test_turntable_e2e.py or a documented manual checklist (loads on result, drag updates transform, presets switch, reduced-motion, fallback, no console errors, no network calls). Screenshot at two angles.
+STOP RULES
+- If not demo-ready after 2 hours of polish on 3 Jan → stop, keep 2D, report NO-GO, and add the blueprint slide instead. Do not start camera work.
+OPTIONAL only if the CSS version is done and easy: a local copy of Three.js (no CDN) for a mannequin card; otherwise skip.
+```
+
+### Prompt J — PDPO consent centre, "My data", reset
+
+```text
+Branch: feat/consent. Timebox: 0.5 day. Read §5.5, §5.10, lib/userState.js, public/js/views/account.js, public/js/views/welcome.js.
+
+GOAL
+Give the shopper visibility and control, in plain language, without claiming legal certification.
+1. CONSENT: per-account consent { personalisation, photo, friendSharing, at }. Capture at onboarding/finish-and-unlock with a clear notice + toggle (EN + 繁體中文): what is stored, why, how to reset; default state must be explicit (the demo can pre-select “use my answers” with a visible notice). If personalisation consent is off → SPS returns cold start/Popular and the UI offers to turn it on; guest unaffected.
+2. API: GET/PUT /api/consent (allow-listed booleans); GET /api/me/data (personalisation summary: answers, preferences, attention count, try-on history count, bookings, consent; no secrets/hashes); POST /api/me/reset { scope }.
+3. UI (#/account): "Privacy & my data" card — consent toggles; what is stored; Delete try-on history; Reset personalisation; Reset all; link to the privacy note; demo reminder "not legal advice / FYP demo". Keep existing account settings/logout/private toggle intact.
+4. TESTS: tools/test_consent_e2e.py — consent persists per account; turning personalisation off → cold start; reset clears; data endpoint returns only own data; guest vs account; no password/hash leakage.
+5. Screenshot. Update README privacy section + DEMO_RUNBOOK Q&A.
+DO NOT: add third-party analytics, claim PDPO certification, or infer sensitive data.
+```
+
+### Prompt K — Demo readiness: pre-flight, reset/backup, full tests, docs, deck numbers
+
+```text
+Branch: chore/demo-prep (after features; run 3–5 Jan, plus ~4 Jan forecast refresh). Timebox: 1.5 days.
+
+GOAL
+Make the 8 Jan demo repeatable and the evidence accurate.
+
+1. tools/demo_preflight.py — one command: web :3000 healthy; catalogue 107; CLIP online & indexed 105; Prophet online (40 products); CatVTON online; Ollama reachable; Personas present (Marco seeded; Chloe fresh or seeded per mode); onboarding state; test accounts/social/notifications clean; fallback screenshots present; forecast data date; print PASS/FAIL summary to .cache/preflight.txt.
+2. tools/reset_demo.py — backup/restore data/ demo files; re-seed personas; fresh-A option; clear social/test accounts; keep products/index/price history unless asked.
+3. Forecast refresh (~4 Jan): run tools/build_price_history.py → restart Prophet (:8002) → run tools/eval_forecast.py → update README/plan numbers if they changed; keep synthetic labels; rerun tools/test_forecast_e2e.py.
+4. Full test run: every Python/Node/SSE/Mail suite (including the new ones); fix only real regressions; update counts in README, plan, DEMO_RUNBOOK, report_faq.json, weekly-report generator if needed; run tools/verify_clothes50.py and node tools/test_router_llm.mjs with the mock server.
+5. Demo kit: refreshed screenshots (Home, Shop+drawer, Wheel, PDP, Try-on, 3D if present, Wardrobe, Stores, Friend/notification, Agent) to the screenshots folder; fallback one-pager; print-ready account card; update DEMO_RUNBOOK for Acid Grid, personas, new numbers, fallbacks and 5/8-minute cuts.
+6. Deck numbers table (reports/fyp_numbers.md or .cache): tests counts, catalogue 107/CLIP 105, NDCG, MAPE (refreshed), CLIP Recall, wheel economics, VTON timing, agent checks, A/B 0 participants, known limits — only numbers you actually ran.
+7. Final branch: commit, push, update Drive (plan docx/md, runbook, numbers, screenshots).
+
+REPORT: preflight output, test matrix (suite → pass/fail/count), numbers table, screenshots list, any known red tests with reason and mitigation.
+DO NOT: add features, change ranking rules, hide failing tests, or edit benchmark numbers except from a fresh run.
+```
+
+### Prompt L — Optional: deck content sync (docs only)
+
+```text
+Branch: docs/deck. Timebox: 0.5 day. Read §7 and the numbers table produced by Prompt K.
+Create reports/fyp_deck_outline.md: the 14 main slides + 7 appendix slides from §7, rewritten with the ACTUAL numbers from the latest test/benchmark runs (cite the run/date). Each slide: title, on-slide text (≤35 words), visual description/screenshot path, speaker notes, timing. Add the Q&A table and the 6 Jan rehearsal checklist. Do not invent facts; mark anything not yet measured as "to measure".
+```
+
+## 9.2 Prompt sequence, branches and gates
+
+| Step | Prompt | Branch | When | Gate / cut |
+|---|---|---|---|---|
+| 0 | Master | — | every session | — |
+| 1 | A — Theme foundation + P0 | `feat/acid-theme` | Week 1 | P0 only; P1 pages follow if time |
+| 2 | B — SPS core | `feat/sps` | Week 1 | Unit tests must pass before UI |
+| 3 | C — SPS API | `feat/sps-api` | Week 1 | E2E green |
+| 4 | D — For You + Why UI | `feat/for-you-ui` | Week 1 | M1 evidence: A/B + drawer |
+| 5 | E — Wheel boost | `feat/wheel-boost` | Week 1 | Rank change verified |
+| 6 | F — Personas | `feat/personas` | Week 1 (M1 23 Dec) | Top-5 differ ≥ 3 |
+| 7 | J — Consent centre | `feat/consent` | Week 2 | P1 |
+| 8 | G — Try-on history (optional) | `feat/tryon-history` | Week 2 | Cut if > 0.5 day / fragile |
+| 9 | H — Booking (optional) | `feat/booking` | Week 2 | Cut if > 1 day / fiddly |
+| 10 | A3 — P1 theme pages | `feat/acid-theme-p1` | Week 2 | Cut if behind |
+| 11 | I — 3D turntable | `feat/turntable` | 2–3 Jan only after **go** | No-go → blueprint |
+| 12 | K — Demo prep | `chore/demo-prep` | 30 Dec–5 Jan | M2/M4/M5 |
+| 13 | L — Deck content (optional) | `docs/deck` | 4–5 Jan | docs only |
+
+## 9.3 Standard verification commands
+
+```powershell
+# services first (one-time per session)
+start-with-ai.bat            # web + CLIP + Prophet + CatVTON
+# separate terminal: Ollama must be running (:11434); second web for widget tests:
+$env:PORT="3100"; node server.js
+
+# new suites
+node tools\test_recommendation.mjs
+.venv\Scripts\python.exe tools\test_recommend_e2e.py
+.venv\Scripts\python.exe tools\test_wheel_boost_e2e.py
+.venv\Scripts\python.exe tools\test_persona_seed_e2e.py
+.venv\Scripts\python.exe tools\test_acid_ui_e2e.py
+
+# regressions (run at M1, M2, M4, M5)
+.venv\Scripts\python.exe tools\test_site_regression.py
+.venv\Scripts\python.exe tools\test_storefront_e2e.py
+.venv\Scripts\python.exe tools\test_userstate_e2e.py
+.venv\Scripts\python.exe tools\test_agent_e2e.py
+.venv\Scripts\python.exe tools\test_tryon_e2e.py
+.venv\Scripts\python.exe tools\test_forecast_e2e.py
+.venv\Scripts\python.exe tools\test_stores_e2e.py
+.venv\Scripts\python.exe tools\test_auth_e2e.py
+.venv\Scripts\python.exe tools\test_survey_e2e.py
+.venv\Scripts\python.exe tools\test_social_e2e.py
+.venv\Scripts\python.exe tools\test_visual_e2e.py
+.venv\Scripts\python.exe tools\test_experiment_e2e.py
+.venv\Scripts\python.exe tools\test_aesthetic_e2e.py
+.venv\Scripts\python.exe tools\test_widget_e2e.py http://127.0.0.1:3100
+.venv\Scripts\python.exe tools\test_analytics_e2e.py http://127.0.0.1:3100
+.venv\Scripts\python.exe tools\verify_clothes50.py
+
+node tools\test_api_client.mjs
+node tools\test_engagement.mjs
+node tools\test_followup.mjs
+node tools\test_onboarding_rank.mjs
+node tools\test_sse.mjs
+node tools\test_mail.mjs
+# with tools/mock_llm_server.py --port 11435
+node tools\test_router_llm.mjs 11435
+
+# demo operations
+.venv\Scripts\python.exe tools\clean_test_accounts.py
+node tools\seed_personas.mjs
+.venv\Scripts\python.exe tools\demo_preflight.py
+```
+
+## 9.4 Working agreement with the agent (summary card)
+
+1. **Plan → implement → test → report.** No silent scope.
+2. **One branch, one module, small commits.**
+3. **No new dependencies, no CDN, no cloud, no generated imagery.**
+4. **No fabricated numbers:** scores/reasons derive from the same computation; demo/synthetic labels always visible.
+5. **Privacy:** local photos only; per-account data; no sensitive inference; reset/delete works.
+6. **Bilingual** EN + 繁體中文; **Acid Grid + pixel** visual language.
+7. **Protect the demo path:** core (For You + why + wheel + personas) first, nice-to-haves second, 3D last; cut before you break.
+8. **Evidence over assertion:** a test command or a screenshot for every claim.
 
 ---
 
@@ -566,12 +1684,12 @@ Five static mockups (HTML + PNG) illustrate the new surfaces; they are design pr
 | 04 | Product page — decision page | `04-pdp.html` / `shots/04-pdp.png` | Fit/size, “83 match” strip, AI try-on CTA, price forecast with buy/wait advisory (demo label), store stock + reserve, and “style it with your wardrobe”. |
 | 05 | Try-on studio | `05-tryon-studio.html` / `shots/05-tryon-studio.png` | Before/after CatVTON result with AI label, privacy controls, delete photo, try-on history, 3D preview (stretch), and the future “live mirror” blueprint. |
 
-**Set B — five colour + layout directions (16 Dec):**
+**Set B — five colour + layout directions (16 Dec) · selected: 07 Acid Grid + pixel accents:**
 
 | # | Direction | Palette | Screen / layout | File |
 |---|---|---|---|---|
 | 06 | **Ivory Editorial** | `#F5EFE4 · #1C1915 · #B84E27 · #6F8264 · #B08A4A` | Home — warm magazine: serif display, ranked editorial list, pull-quote why band, “50 new clothes” strip | `06-ivory-editorial.html` |
-| 07 | **Acid Grid** | `#D8FF3E · #0B0B0B · #F5F1E6 · #2E4BFF · #FF5A26` | Shop + Why drawer — neo-brutalist: hard borders, offset shadows, ticker, chunky score bars | `07-acid-grid.html` |
+| 07 | **Acid Grid + pixel accents** ✅ selected | `#D8FF3E · #0B0B0B · #F5F1E6 · #2E4BFF · #FF5A26` | Shop + Why drawer — neo-brutalist: hard borders, offset shadows, ticker, chunky score bars | `07-acid-grid.html` |
 | 08 | **Deep Lagoon** | `#041B24 · #45E8C9 · #A7F6E6 · #F5ECDB · #2E788F` | Product page — dark glass bento: floating pill nav, glass tiles, signal rings, forecast sparkline | `08-deep-lagoon.html` |
 | 09 | **Blush Atelier** | `#FBF1EC · #C96F80 · #D9B97E · #3D2236 · #FFF9F5` | Wheel + reveal — soft centred lookbook: arch image pair, rose/champagne wheel, rounded cards | `09-blush-atelier.html` |
 | 10 | **Midnight Gold** | `#0A0908 · #D4B06A · #F3ECE0 · #5B1E2B · #13110E` | Try-on studio — cinematic split: full-bleed image stage, serif editorial controls, gold hairlines | `10-midnight-gold.html` |
@@ -586,7 +1704,8 @@ Design language: Set A keeps the existing SmartMall dark palette (`#070A10` back
 
 - Baseline: existing SmartMall build (107 items since 16 Dec). Demo date 8 Jan; build freeze 5 Jan; rehearsal 6 Jan.
 - **MVP scope confirmed (16 Dec):** items 1–3 are core; **try-on history** and **store booking** are nice-to-have — drop if time is short, implementation is fiddly, or the laptop is not powerful enough, using the alternatives in Appendix A; **3D turntable built last**; real-time camera → 3D stays a future blueprint.
-- **UI (16 Dec):** Set A dark purple + Set B five colour/layout directions presented; final direction to be chosen (can mix palette and layout).
+- **UI direction selected (16 Dec):** **07 Acid Grid + pixel accents** (neo-brutalist grid; pixel stars, checker rules, chunky ticker). Set A and the other Set B directions remain on file as alternatives; rollout via reversible `acid.css`, P0 screens first.
+- **Sections 5–9 delivered (16 Dec):** technical architecture, MVP backlog & roadmap, presentation deck outline, risk & tradeoff matrix, and copy-paste coding-agent prompts (this document v2.0).
 - 3D: build the turntable **at the very end**; go/no-go 2 Jan. Camera-driven rotation only if the turntable is easy; otherwise blueprint.
 - Personas: Chloe (A) and Marco (B), seeded for the demo — plan only until approved.
 - Wheel: real coupon + style boost after onboarding.
