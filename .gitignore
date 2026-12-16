@@ -57,3 +57,10 @@ __pycache__/
 
 # Expiring friend-feedback share links (24h)
 data/shares.json
+
+# UI concept mockups: duplicated catalogue photos and large screenshots stay local / Drive
+design/mockups/assets/
+design/mockups/shots/
+
+# Prophet eval temp dirs created in the project root
+tmp*/

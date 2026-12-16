@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UI Concept 03 — Finish &amp; unlock: wheel + refreshed picks</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  .flow-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 4px 0 16px; }
+  .steps { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+  .steps .st { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  .steps .st.done { color: #8DEBC0; border-color: rgba(61, 214, 140, 0.3); background: rgba(61, 214, 140, 0.06); }
+  .steps .st.on { color: #fff; background: var(--brand-soft); border-color: rgba(139, 123, 255, 0.55); font-weight: 600; }
+  .progress { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.07); max-width: 300px; overflow: hidden; }
+  .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius: 2px; }
+  .layout { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; align-items: stretch; }
+  .qcard { padding: 20px 22px; display: flex; flex-direction: column; }
+  .qcard h2 { font-size: 24px; margin: 8px 0 8px; }
+  .qcard .qsub { color: var(--ink-2); font-size: 12.5px; margin: 0 0 16px; }
+  .pair { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 8px; align-items: center; }
+  .opt { position: relative; text-align: left; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); padding: 8px; color: inherit; display: block; }
+  .opt img { width: 100%; height: 190px; object-fit: cover; object-position: top center; border-radius: 10px; background: #EEF0F4; }
+  .opt b { display: block; margin: 9px 2px 1px; font-size: 12.5px; }
+  .opt span { display: block; margin: 0 2px; font-size: 10.5px; color: var(--muted); }
+  .opt.sel { border-color: rgba(139, 123, 255, 0.8); box-shadow: 0 0 0 3px rgba(139, 123, 255, 0.16); }
+  .opt.sel::after { content: '✓'; position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #120E2A; font-size: 18px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+  .vs { text-align: center; color: var(--muted); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .whyask { margin-top: 14px; font-size: 11px; color: var(--muted); line-height: 1.55; border-left: 2px solid var(--brand); padding-left: 10px; }
+  .q-actions { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; }
+  .answers-so-far { margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--line); }
+  .answers-so-far .label { margin: 0 0 7px; }
+  .q-actions .skip { font-size: 11.5px; color: var(--muted); }
+  .right { display: flex; flex-direction: column; gap: 14px; }
+  .wheel-card { padding: 16px 18px; display: flex; flex-direction: column; align-items: center; }
+  .wheel-card .between { width: 100%; margin-bottom: 6px; }
+  .wheel-card h3 { font-size: 14px; }
+  .wheel-wrap { position: relative; width: 286px; height: 286px; margin: 6px 0 2px; }
+  .wheel-wrap svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 16px 38px rgba(84, 66, 210, 0.35)); }
+  .wheel-pointer { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); font-size: 16px; color: var(--accent); text-shadow: 0 2px 8px rgba(255, 138, 102, 0.6); }
+  .wheel-note { font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.5; }
+  .result-card { padding: 14px 18px 16px; border-color: rgba(139, 123, 255, 0.35); background: linear-gradient(180deg, rgba(34, 30, 66, 0.55), rgba(16, 19, 27, 0.94)); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 800; color: #FFD2A8; }
+  .prize-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 8px; }
+  .prize { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.04); }
+  .prize b { display: block; font-size: 21px; letter-spacing: -0.02em; }
+  .prize span { font-size: 10px; color: var(--muted); }
+  .prize.boost b { color: #FFC4A8; }
+  .result-note { font-size: 11px; color: var(--ink-2); line-height: 1.55; margin: 6px 0 10px; }
+  .result-note b { color: #fff; }
+  .updated { padding: 10px 12px; border-radius: 12px; background: rgba(61, 214, 140, 0.055); border: 1px solid rgba(61, 214, 140, 0.22); }
+  .updated .label { margin: 0 0 6px; color: #8DEBC0; }
+  .mini-row { display: grid; grid-template-columns: 42px 1fr auto; gap: 8px; align-items: center; padding: 4px 0; }
+  .mini-row img { width: 42px; height: 48px; object-fit: cover; object-position: top center; border-radius: 7px; background: #EEF0F4; }
+  .mini-row .mn { font-size: 11.5px; font-weight: 600; }
+  .mini-row .ms { font-size: 9.5px; color: var(--muted); }
+  .delta { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+  .delta.up { color: #8DEBC0; background: rgba(61, 214, 140, 0.12); }
+  .delta.new { color: #FFD2A8; background: rgba(255, 138, 102, 0.12); }
+  .delta.same { color: var(--muted); background: rgba(255, 255, 255, 0.06); }
+  .result-card .btn.block { margin-top: 12px; height: 38px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand"><span class="brand-mark">◆</span> SmartMall</a>
+  <div class="search"><span>Search products, brands or occasions…</span><span>⌘K</span></div>
+  <nav class="nav">
+    <a>Home</a><a>Shop</a><a>Assistant</a><a>AI Agent</a><a>Feed</a><a>Messages</a><a>Stores</a><a>Wardrobe</a><a>Me</a>
+  </nav>
+  <div class="top-actions">
+    <span class="pill-btn mock-pill">UI Concept 03 / 05 · Finish &amp; unlock</span>
+    <span class="pill-btn">EN</span>
+    <button class="icon-btn">🔔</button>
+    <button class="icon-btn">♡</button>
+    <button class="icon-btn">🛍</button>
+  </div>
+</header>
+
+<main class="wrap">
+  
+  <div class="flow-top">
+    <div class="steps">
+      <span class="st done">✓ 1 · Style</span><span class="st done">✓ 2 · Colours</span><span class="st done">✓ 3 · Occasions</span><span class="st on">4 · Finish &amp; unlock</span>
+    </div>
+    <div class="progress"><i style="width:100%"></i></div>
+    <span class="muted small">Chloe · 10 answers saved</span>
+  </div>
+
+  <div class="layout">
+    <section class="card qcard">
+      <div class="eyebrow">Last question · 4 of 4</div>
+      <h2>Which feels more like you?</h2>
+      <p class="qsub">Pick one — this pair trains your style weight. You can skip it.</p>
+
+      <div class="pair">
+        <button class="opt sel">
+          <img src="assets/p009.jpg" alt="" />
+          <b>Tailored &amp; sharp</b><span>Wool blazer · structured</span>
+        </button>
+        <div class="vs">or</div>
+        <button class="opt">
+          <img src="assets/p039.jpg" alt="" />
+          <b>Cosy &amp; functional</b><span>Fleece midlayer · relaxed</span>
+        </button>
+      </div>
+
+      <div class="whyask"><b>Why we ask:</b> pairwise choices (“which one?”) are more reliable than star ratings — and the winner becomes a small style weight (not a hard filter).</div>
+
+      <div class="answers-so-far">
+        <div class="label">Your answers so far · 10</div>
+        <div class="chips">
+          <span class="chip on">Minimal</span><span class="chip on">Smart Casual</span><span class="chip on">Classic</span>
+          <span class="chip">Navy</span><span class="chip">Beige</span><span class="chip">White</span><span class="chip">Grey</span>
+          <span class="chip avoid">Pink</span><span class="chip avoid">Coral</span><span class="chip avoid">Red</span>
+          <span class="chip">Work</span><span class="chip">Weekend</span><span class="chip">HK$300–1,500</span>
+        </div>
+      </div>
+
+      <div class="q-actions">
+        <a class="skip">Skip this question</a>
+        <a class="btn primary">Finish &amp; spin →</a>
+      </div>
+    </section>
+
+    <div class="right">
+      <div class="card wheel-card">
+        <div class="between"><h3>Your style wheel</h3><span class="chip good">Outcome chosen server-side</span></div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <svg viewBox="0 0 280 280" aria-label="Style wheel">
+            <circle cx="140" cy="140" r="128" fill="none" stroke="rgba(139,123,255,0.35)" stroke-width="1.5"></circle>
+            <g stroke="rgba(7,10,16,0.75)" stroke-width="2">
+              <path d="M140 140 L140 22 A118 118 0 0 1 223.4 56.6 Z" fill="#31286B"></path>
+              <path d="M140 140 L223.4 56.6 A118 118 0 0 1 258 140 Z" fill="#4A2F5C"></path>
+              <path d="M140 140 L258 140 A118 118 0 0 1 223.4 223.4 Z" fill="#3B2E7A"></path>
+              <path d="M140 140 L223.4 223.4 A118 118 0 0 1 140 258 Z" fill="#2C3C6B"></path>
+              <path d="M140 140 L140 258 A118 118 0 0 1 56.6 223.4 Z" fill="#3D2B4F"></path>
+              <path d="M140 140 L56.6 223.4 A118 118 0 0 1 22 140 Z" fill="#2F4A63"></path>
+              <path d="M140 140 L22 140 A118 118 0 0 1 56.6 56.6 Z" fill="#5A3320"></path>
+              <path d="M140 140 L56.6 56.6 A118 118 0 0 1 140 22 Z" fill="#2A2350"></path>
+            </g>
+            <g fill="#FFFFFF" font-family="-apple-system, Segoe UI, Arial" font-size="9.5" font-weight="700" text-anchor="middle" opacity="0.92">
+              <text x="170" y="69">Minimal</text>
+              <text x="212" y="112">Sporty</text>
+              <text x="212" y="172">Classic</text>
+              <text x="170" y="215">Elegant</text>
+              <text x="110" y="215">Smart</text>
+              <text x="68" y="172">Cozy</text>
+              <text x="68" y="112">Casual</text>
+              <text x="110" y="69">Bold</text>
+            </g>
+            <circle cx="140" cy="140" r="36" fill="#0C0F16" stroke="rgba(139,123,255,0.75)" stroke-width="2"></circle>
+            <text x="140" y="145" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, Segoe UI, Arial" font-size="10.5" font-weight="800" letter-spacing="1.4">SPIN</text>
+          </svg>
+        </div>
+        <div class="wheel-note">One spin after 10 answers. The prize is chosen on the server, not by the browser; the wheel and coupon cost are benchmarked.</div>
+      </div>
+
+      <div class="card result-card">
+        <div class="badge">🎉 You unlocked</div>
+        <div class="prize-row">
+          <div class="prize"><b>HK$15</b><span>coupon · code SMART15</span></div>
+          <div class="prize boost"><b>+Sporty</b><span>style boost · from the wheel</span></div>
+        </div>
+        <div class="result-note">Because the wheel added <b>Sporty</b>, the <b>Fleece Pullover</b> moved up 6 places and entered your top 5. Your coupon applies at the cart.</div>
+        <div class="updated">
+          <div class="label">Just refreshed for you</div>
+          <div class="mini-row"><img src="assets/p073.jpg" alt="" /><div><div class="mn">Navy Oxford Shirt</div><div class="ms">83 match · still #1</div></div><span class="delta same">— 1</span></div>
+          <div class="mini-row"><img src="assets/p069.jpg" alt="" /><div><div class="mn">Cream Trench Coat</div><div class="ms">81 match · budget + work</div></div><span class="delta up">↑ 2</span></div>
+          <div class="mini-row"><img src="assets/p039.jpg" alt="" /><div><div class="mn">Fleece Pullover</div><div class="ms">+Sporty boost · now in top 5</div></div><span class="delta new">NEW</span></div>
+        </div>
+        <a class="btn primary block">See my updated picks →</a>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

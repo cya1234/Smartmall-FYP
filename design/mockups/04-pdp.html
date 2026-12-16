@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UI Concept 04 — Product page: decision page (fit · forecast · store)</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  .crumbs { font-size: 11px; color: var(--muted); margin: 2px 0 12px; display: flex; gap: 6px; align-items: center; }
+  .crumbs b { color: var(--ink-2); font-weight: 600; }
+  .pdp { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 26px; align-items: start; }
+  .gallery { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: #EEF0F4; }
+  .gallery img { width: 100%; height: 560px; object-fit: cover; object-position: top center; }
+  .gal-tags { position: absolute; left: 12px; top: 12px; display: flex; gap: 6px; }
+  .gal-tag { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(10, 12, 17, 0.8); color: #E7E9F2; border-radius: 7px; padding: 5px 8px; font-weight: 700; }
+  .gal-note { position: absolute; left: 12px; bottom: 12px; font-size: 9.5px; color: #3A4150; background: rgba(255, 255, 255, 0.85); padding: 4px 8px; border-radius: 7px; }
+  .info .brand { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .info h1 { font-size: 32px; margin: 6px 0 6px; }
+  .rating-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-2); }
+  .price-row { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 4px; }
+  .price-row .big { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; }
+  .price-row .was { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+  .price-row .tag { font-size: 10px; color: #8DEBC0; background: rgba(61, 214, 140, 0.1); border: 1px solid rgba(61, 214, 140, 0.25); border-radius: 6px; padding: 2px 6px; }
+  .why-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: rgba(139, 123, 255, 0.08); border: 1px solid rgba(139, 123, 255, 0.28); margin: 12px 0; }
+  .why-strip .m { font-size: 12px; font-weight: 800; color: #DCD6FF; margin-right: 2px; }
+  .why-strip a { margin-left: auto; font-size: 11px; color: var(--brand-2); font-weight: 600; }
+  .opt-label { display: flex; align-items: center; justify-content: space-between; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin: 12px 0 7px; }
+  .sizes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .size { width: 44px; height: 38px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.02); color: var(--ink-2); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+  .size.on { background: #fff; color: #12151D; border-color: #fff; }
+  .size.off { opacity: 0.35; text-decoration: line-through; }
+  .fit-note { font-size: 11px; color: var(--muted); margin-top: 7px; }
+  .ctas { display: flex; gap: 8px; margin: 16px 0 8px; flex-wrap: wrap; }
+  .ctas .btn { height: 46px; padding: 0 18px; border-radius: 12px; flex: 1 1 auto; }
+  .ctas .icon { flex: 0 0 46px; padding: 0; }
+  .sub-links { display: flex; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+  .sub-links a { color: var(--brand-2); }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-top: 18px; }
+  .panel { padding: 15px 17px; }
+  .panel h3 { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin-bottom: 4px; }
+  .sub-tag { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid var(--line); color: var(--muted); padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+  .sub-tag.warn { color: #FFD2A8; border-color: rgba(255, 138, 102, 0.35); }
+  .adv { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0 2px; }
+  .adv span { font-size: 12px; font-weight: 600; color: #8DEBC0; }
+  .adv-sub { font-size: 11px; color: var(--ink-2); margin: 0 0 8px; }
+  .chart { margin: 4px 0 2px; }
+  .chart svg { width: 100%; height: 92px; display: block; }
+  .chart-legend { display: flex; justify-content: space-between; font-size: 9px; color: var(--muted); margin-top: 2px; }
+  .fine { font-size: 9.5px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  .store-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 11.5px; }
+  .store-row:last-of-type { border-bottom: none; }
+  .store-row .dist { color: var(--muted); font-size: 10.5px; }
+  .stock { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px; }
+  .stock.in { color: #8DEBC0; background: rgba(61, 214, 140, 0.1); }
+  .stock.low { color: #FFD2A8; background: rgba(255, 138, 102, 0.12); }
+  .store-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+  .style { margin-top: 18px; }
+  .style .section-head { margin: 0 0 10px; }
+  .style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .mini-product { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255, 255, 255, 0.02); }
+  .mini-product img { width: 54px; height: 64px; object-fit: cover; object-position: top center; border-radius: 8px; background: #EEF0F4; }
+  .mini-product .mp-n { font-size: 12px; font-weight: 600; }
+  .mini-product .mp-p { font-size: 11px; color: var(--muted); }
+  .mini-product .mp-m { margin-left: auto; font-size: 10px; color: #C9C1FF; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand"><span class="brand-mark">◆</span> SmartMall</a>
+  <div class="search"><span>Search products, brands or occasions…</span><span>⌘K</span></div>
+  <nav class="nav">
+    <a>Home</a><a class="on">Shop</a><a>Assistant</a><a>AI Agent</a><a>Feed</a><a>Messages</a><a>Stores</a><a>Wardrobe</a><a>Me</a>
+  </nav>
+  <div class="top-actions">
+    <span class="pill-btn mock-pill">UI Concept 04 / 05 · Product page</span>
+    <span class="pill-btn">EN</span>
+    <button class="icon-btn">🔔<span class="dot"></span></button>
+    <button class="icon-btn">♡</button>
+    <button class="icon-btn">🛍<span class="cnt">2</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+    <div class="crumbs">Shop <span>›</span> Apparel <span>›</span> Shirts <span>›</span> <b>Navy Oxford Shirt</b></div>
+
+  <div class="pdp">
+    <div>
+      <div class="gallery">
+        <img src="assets/p073.jpg" alt="Navy Oxford Shirt" />
+        <div class="gal-tags"><span class="gal-tag">Navy Blue</span><span class="gal-tag">Shirt</span></div>
+        <div class="gal-note">Photo: Myntra catalogue · model wears M</div>
+      </div>
+    </div>
+
+    <div class="info">
+      <div class="brand">Turtle Check · Smart Casual / Classic</div>
+      <h1>Navy Oxford Shirt</h1>
+      <div class="rating-row"><span style="color:#FFD27A">★★★★★</span> <b>4.6</b> · 128 reviews · <span>Cotton oxford</span></div>
+      <div class="price-row"><span class="big">HK$616</span><span class="was" style="text-decoration:none">≈ US$79</span><span class="tag">Inside your budget</span></div>
+
+      <div class="why-strip">
+        <span class="m">83 match</span>
+        <span class="chip on">Minimal</span><span class="chip on">Smart Casual</span><span class="chip on">Classic</span>
+        <span class="chip">Navy</span><span class="chip">Work</span>
+        <a>Why this? →</a>
+      </div>
+
+      <div class="opt-label"><span>Colour</span><span>Navy Blue</span></div>
+      <div class="chips">
+        <span class="chip on"><span class="sw" style="background:#1F2E4D"></span>Navy Blue</span>
+        <span class="chip"><span class="sw" style="background:#EAF1F8"></span>Sky Blue</span>
+        <span class="chip"><span class="sw" style="background:#F2F3F5"></span>Off White</span>
+      </div>
+
+      <div class="opt-label"><span>Size</span><span style="text-transform:none;letter-spacing:0">Fit: true to size · model 183 cm wears M</span></div>
+      <div class="sizes">
+        <button class="size">XS</button><button class="size">S</button><button class="size on">M</button><button class="size">L</button><button class="size">XL</button><button class="size off">XXL</button>
+      </div>
+      <div class="fit-note">Runs true to size · slim through the chest · 2% stretch. <span style="color:var(--ink-2)">Your usual top size: M.</span></div>
+
+      <div class="ctas">
+        <a class="btn accent">✨ Try on with AI</a>
+        <a class="btn primary">Add to cart · HK$616</a>
+        <a class="btn ghost icon">♡</a>
+      </div>
+      <div class="sub-links">
+        <span>🔒 AI try-on uses your saved photo — nothing leaves this machine.</span>
+        <a>3D preview (stretch)</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="two">
+    <section class="card panel">
+      <h3>Price forecast <span class="sub-tag warn">Demo history · not live market</span></h3>
+      <div class="adv">Wait — predicted HK$568 <span>in 3 weeks (−8%)</span></div>
+      <p class="adv-sub">Best time to buy: late January. Confidence: medium · 30-day Prophet forecast.</p>
+      <div class="chart">
+        <svg viewBox="0 0 520 92" preserveAspectRatio="none" aria-label="Price forecast chart">
+          <defs>
+            <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8B7BFF" stop-opacity="0.35"></stop>
+              <stop offset="100%" stop-color="#8B7BFF" stop-opacity="0"></stop>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="74" x2="520" y2="74" stroke="#252B38" stroke-width="1"></line>
+          <line x1="0" y1="46" x2="520" y2="46" stroke="#252B38" stroke-width="1" stroke-dasharray="3 4"></line>
+          <line x1="0" y1="18" x2="520" y2="18" stroke="#252B38" stroke-width="1" stroke-dasharray="3 4"></line>
+          <path d="M0 30 L70 26 L140 36 L210 44 L280 52 L350 58 L420 62 L520 66 L520 80 L0 80 Z" fill="url(#area)"></path>
+          <path d="M0 30 L70 26 L140 36 L210 44 L280 52 L350 58 L420 62 L520 66" fill="none" stroke="#A995FF" stroke-width="2.2" stroke-linejoin="round"></path>
+          <path d="M350 58 L420 62 L520 66" fill="none" stroke="#8B7BFF" stroke-width="2.2" stroke-dasharray="5 4"></path>
+          <circle cx="350" cy="58" r="4" fill="#FF8A66" stroke="#0B0E14" stroke-width="2"></circle>
+          <text x="356" y="49" fill="#FFC4A8" font-size="10" font-family="-apple-system, Segoe UI, Arial" font-weight="700">now HK$616</text>
+          <text x="438" y="87" fill="#8B7BFF" font-size="9" font-family="-apple-system, Segoe UI, Arial">predicted HK$568</text>
+        </svg>
+        <div class="chart-legend"><span>30 days ago</span><span>now</span><span>+1w</span><span>+2w</span><span>+3w</span></div>
+      </div>
+      <div class="fine">Trend is predicted from a synthetic 800-day price history (demo data) — not a live market feed. Model error on the demo series: MAPE 0.34%.</div>
+    </section>
+
+    <section class="card panel">
+      <h3>Try it in store <span class="sub-tag">Pickup &amp; visit</span></h3>
+      <div class="store-row">
+        <div><b>Tsim Sha Tsui</b><div class="dist">0.8 km · 3 items in stock</div></div>
+        <span class="stock in">M in stock</span>
+      </div>
+      <div class="store-row">
+        <div><b>Mong Kok</b><div class="dist">2.4 km · 5 items in stock</div></div>
+        <span class="stock in">M in stock</span>
+      </div>
+      <div class="store-row">
+        <div><b>Causeway Bay</b><div class="dist">3.1 km · 1 item in stock</div></div>
+        <span class="stock low">Low stock</span>
+      </div>
+      <div class="store-actions">
+        <span class="muted" style="font-size:10.5px">Same-day pickup before 6 pm · held for 3 days</span>
+        <a class="btn primary sm">Reserve a visit →</a>
+      </div>
+      <div class="fine">Stock is a demo dataset. A reservation creates a demo booking code; no live merchant system is connected.</div>
+    </section>
+  </div>
+
+  <section class="style">
+    <div class="section-head">
+      <div><h2 style="font-size:17px">Style it with your wardrobe</h2><p class="section-sub">Completes the look — all from pieces you own or can try on next</p></div>
+      <a class="pill">See full outfit →</a>
+    </div>
+    <div class="style-grid">
+      <div class="mini-product"><img src="assets/p010.jpg" alt="" /><div><div class="mp-n">Stretch Chino Trousers</div><div class="mp-p">HK$538 · you own this</div></div><span class="mp-m">Owned ✓</span></div>
+      <div class="mini-product"><img src="assets/p013.jpg" alt="" /><div><div class="mp-n">Leather Penny Loafers</div><div class="mp-p">HK$1,030 · 68 match</div></div><span class="mp-m">68</span></div>
+      <div class="mini-product"><img src="assets/p009.jpg" alt="" /><div><div class="mp-n">Tailored Wool Blazer</div><div class="mp-p">HK$1,287 · 56 match</div></div><span class="mp-m">56</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

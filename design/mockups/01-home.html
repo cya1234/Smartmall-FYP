@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UI Concept 01 — Home: personalisation at first sight</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  .hero { display: grid; grid-template-columns: 1.35fr 0.9fr; gap: 36px; align-items: center; margin: 22px 0 10px; }
+  .hero-cta { display: flex; gap: 10px; margin: 22px 0 16px; }
+  .hero-meta { font-size: 11.5px; color: var(--muted); display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .hero-meta b { color: var(--ink-2); font-weight: 600; }
+  .profile-card { padding: 18px 20px; }
+  .pc-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+  .pc-head a { font-size: 11px; color: var(--brand-2); font-weight: 600; }
+  .pc-foot { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .reward { font-size: 10.5px; padding: 5px 9px; border-radius: 8px; background: rgba(255, 138, 102, 0.1); border: 1px solid rgba(255, 138, 102, 0.3); color: #FFC4A8; }
+  .pc-foot a { font-size: 11px; color: var(--brand-2); font-weight: 600; }
+  .why { display: grid; grid-template-columns: 1.35fr 1fr 1.1fr; gap: 0; margin-top: 18px; overflow: hidden; }
+  .why-col { padding: 16px 18px; }
+  .why-col + .why-col { border-left: 1px solid var(--line); }
+  .why h4 { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .wrow { display: flex; align-items: center; gap: 8px; font-size: 11.5px; margin-bottom: 6px; }
+  .wrow .wname { width: 62px; color: var(--ink-2); }
+  .wrow .bar { flex: 1; }
+  .wrow .wval { width: 44px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 11px; }
+  .wrow.alt .bar i { background: linear-gradient(90deg, #FF8A66, #FFB187); }
+  .hidden-note { font-size: 11px; color: var(--ink-2); margin-top: 8px; line-height: 1.55; }
+  .mini-ids { font-size: 10px; color: var(--muted); margin-top: 6px; line-height: 1.6; }
+  .change-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+  .change-col .label { margin: 0 0 6px; }
+  .mini-list { font-size: 10.5px; color: var(--ink-2); line-height: 1.9; }
+  .mini-list b { color: var(--muted); font-weight: 700; margin-right: 4px; font-size: 9.5px; }
+  .arrow { color: var(--brand-2); font-size: 16px; }
+  .change-link { font-size: 10.5px; color: var(--brand-2); font-weight: 600; display: inline-block; margin-top: 8px; }
+  .why-foot { margin-top: 10px; padding: 10px 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; color: var(--muted); }
+  .why-foot a { color: var(--brand-2); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand"><span class="brand-mark">◆</span> SmartMall</a>
+  <div class="search"><span>Search products, brands or occasions…</span><span>⌘K</span></div>
+  <nav class="nav">
+    <a class="on">Home</a><a>Shop</a><a>Assistant</a><a>AI Agent</a><a>Feed</a><a>Messages</a><a>Stores</a><a>Wardrobe</a><a>Me</a>
+  </nav>
+  <div class="top-actions">
+    <span class="pill-btn mock-pill">UI Concept 01 / 05 · Home</span>
+    <span class="pill-btn">EN</span>
+    <button class="icon-btn">🔔<span class="dot"></span></button>
+    <button class="icon-btn">♡</button>
+    <button class="icon-btn">🛍<span class="cnt">2</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  
+  <section class="hero">
+    <div>
+      <div class="eyebrow">Good evening, Chloe</div>
+      <h1>Your palette,<br/>your week.</h1>
+      <p class="lede">Personalised from your 10 answers and 7 days of browsing. Every pick tells you why — and you can change it in one click.</p>
+      <div class="hero-cta">
+        <a class="btn primary">Shop your picks →</a>
+        <a class="btn ghost">Edit style profile</a>
+      </div>
+      <div class="hero-meta">
+        <span>✦ <b>57</b> fashion items</span>
+        <span>· <b>HK$300–1,500</b> budget</span>
+        <span>· <b>4</b> colours in your palette</span>
+        <span>· <b>4</b> items hidden by your avoid list</span>
+      </div>
+    </div>
+
+    <aside class="card profile-card">
+      <div class="pc-head"><span>Your style profile</span><a>Edit →</a></div>
+      <div class="label">Style</div>
+      <div class="chips"><span class="chip on">Minimal</span><span class="chip on">Smart Casual</span><span class="chip on">Classic</span></div>
+      <div class="label">Palette</div>
+      <div class="chips">
+        <span class="chip"><span class="sw" style="background:#1F2E4D"></span>Navy</span>
+        <span class="chip"><span class="sw" style="background:#D8CBB4"></span>Beige</span>
+        <span class="chip"><span class="sw" style="background:#F2F3F5"></span>White</span>
+        <span class="chip"><span class="sw" style="background:#8A9099"></span>Grey</span>
+      </div>
+      <div class="label">Avoid</div>
+      <div class="chips">
+        <span class="chip avoid">Pink</span><span class="chip avoid">Coral</span><span class="chip avoid">Red</span>
+        <span class="chip ghost small" style="border:none;color:var(--muted)">4 items hidden</span>
+      </div>
+      <div class="label">Occasions · Budget</div>
+      <div class="chips">
+        <span class="chip">Work</span><span class="chip">Weekend</span><span class="chip">Dinner</span>
+        <span class="chip">HK$300–1,500</span>
+      </div>
+      <div class="pc-foot">
+        <span class="reward">🎁 HK$15 coupon + Sporty boost</span>
+        <a>Why these picks?</a>
+      </div>
+    </aside>
+  </section>
+
+  <div class="section-head">
+    <div>
+      <h2>For you</h2>
+      <p class="section-sub">Ranked by your answers, wardrobe and recent views · <span style="color:var(--brand-2)">updated 2 min ago</span></p>
+    </div>
+    <div class="pills">
+      <span class="pill on">✦ For you</span><span class="pill">New in</span><span class="pill">Default order</span>
+    </div>
+  </div>
+
+  <div class="grid cols-5">
+    <article class="pcard">
+      <div class="pcard-media"><img src="assets/p073.jpg" alt="" /><span class="match">✦ <b>83</b> match</span><button class="heart on">♥</button></div>
+      <div class="pcard-body">
+        <div class="pbrand">Turtle Check</div>
+        <div class="pname">Navy Oxford Shirt</div>
+        <div class="pmeta">Navy Blue · Shirt</div>
+        <div class="prow"><span class="price">HK$616</span><span class="rating">★ 4.6</span></div>
+        <div class="preason"><span>Navy · your palette</span><span>Work</span></div>
+      </div>
+    </article>
+    <article class="pcard">
+      <div class="pcard-media"><img src="assets/p069.jpg" alt="" /><span class="match">✦ <b>81</b> match</span><button class="heart">♡</button></div>
+      <div class="pcard-body">
+        <div class="pbrand">Forever New</div>
+        <div class="pname">Cream Trench Coat</div>
+        <div class="pmeta">Cream · Jacket</div>
+        <div class="prow"><span class="price">HK$1,474</span><span class="rating">★ 4.6</span></div>
+        <div class="preason"><span>Classic + Smart Casual</span><span>Work</span></div>
+      </div>
+    </article>
+    <article class="pcard">
+      <div class="pcard-media"><img src="assets/p013.jpg" alt="" /><span class="match">✦ <b>68</b> match</span><button class="heart">♡</button></div>
+      <div class="pcard-body">
+        <div class="pbrand">Northward</div>
+        <div class="pname">Leather Penny Loafers</div>
+        <div class="pmeta">Brown · Shoes</div>
+        <div class="prow"><span class="price">HK$1,030</span><span class="rating">★ 4.5</span></div>
+        <div class="preason"><span>Classic + Smart Casual</span><span>Office</span></div>
+      </div>
+    </article>
+    <article class="pcard">
+      <div class="pcard-media"><img src="assets/p071.jpg" alt="" /><span class="match">✦ <b>62</b> match</span><button class="heart">♡</button></div>
+      <div class="pcard-body">
+        <div class="pbrand">Benetton</div>
+        <div class="pname">Blue Knit Sweater</div>
+        <div class="pmeta">Blue · Sweater</div>
+        <div class="prow"><span class="price">HK$694</span><span class="rating">★ 4.5</span></div>
+        <div class="preason"><span>Minimal</span><span>Work · Dinner</span></div>
+      </div>
+    </article>
+    <article class="pcard">
+      <div class="pcard-media"><img src="assets/p065.jpg" alt="" /><span class="match">✦ <b>58</b> match</span><button class="heart">♡</button></div>
+      <div class="pcard-body">
+        <div class="pbrand">Forever New</div>
+        <div class="pname">Black Midi Dress</div>
+        <div class="pmeta">Black · Dress</div>
+        <div class="prow"><span class="price">HK$928</span><span class="rating">★ 4.5</span></div>
+        <div class="preason"><span>Classic</span><span>Work · Dinner</span></div>
+      </div>
+    </article>
+  </div>
+
+  <section class="card why">
+    <div class="why-col">
+      <h4>Because you chose</h4>
+      <div class="wrow"><span class="wname">Style</span><div class="bar"><i style="width:100%"></i></div><span class="wval">30 / 30</span></div>
+      <div class="wrow"><span class="wname">Colour</span><div class="bar"><i style="width:100%"></i></div><span class="wval">20 / 20</span></div>
+      <div class="wrow"><span class="wname">Occasion</span><div class="bar"><i style="width:100%"></i></div><span class="wval">15 / 15</span></div>
+      <div class="wrow"><span class="wname">Budget</span><div class="bar"><i style="width:100%"></i></div><span class="wval">10 / 10</span></div>
+      <div class="wrow"><span class="wname">Wardrobe</span><div class="bar"><i style="width:50%"></i></div><span class="wval">5 / 10</span></div>
+      <div class="wrow"><span class="wname">Behaviour</span><div class="bar"><i style="width:20%"></i></div><span class="wval">3 / 15</span></div>
+      <div class="hidden-note">The panel quotes your <b>literal answers</b>, not a black box. Each point comes from a stated rule.</div>
+    </div>
+
+    <div class="why-col">
+      <h4>What we hid for you</h4>
+      <div class="chips"><span class="chip avoid">Pink</span><span class="chip avoid">Coral</span><span class="chip avoid">Red</span></div>
+      <div class="hidden-note"><b>4 items</b> in colours you asked to avoid were left out of For You — they are still findable by search.</div>
+      <div class="mini-ids">p001 Linen Wrap Dress · p003 Coral Maxi · p023 Silk Scarf · p025 Lip Trio</div>
+      <div class="chips" style="margin-top:10px"><span class="chip">Edit avoid list</span><span class="chip">Show anyway</span></div>
+    </div>
+
+    <div class="why-col">
+      <h4>Before → after your answers</h4>
+      <div class="change-grid">
+        <div class="change-col">
+          <div class="label">Default order</div>
+          <div class="mini-list"><b>01</b>p001 · Linen Wrap Dress<br/><b>02</b>p002 · Emerald Slip Dress<br/><b>03</b>p003 · Coral Maxi Dress<br/><b>04</b>p004 · Linen Shirt<br/><b>05</b>p005 · Sky Blue Oxford</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="change-col">
+          <div class="label" style="color:var(--brand-2)">For you</div>
+          <div class="mini-list"><b>01</b>p073 · Navy Oxford Shirt<br/><b>02</b>p069 · Cream Trench Coat<br/><b>03</b>p013 · Leather Loafers<br/><b>04</b>p071 · Blue Knit Sweater<br/><b>05</b>p065 · Black Midi Dress</div>
+        </div>
+      </div>
+      <a class="change-link">Show what changed →</a>
+    </div>
+
+    <div class="why-foot" style="grid-column: 1 / -1">
+      <span>Rule: SPS = Style 30 · Colour 20 · Occasion 15 · Budget 10 · Wardrobe 10 · Behaviour 15. Scores in this mockup are illustrative.</span>
+      <a>Not for me</a> · <a>Reset personalisation</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # SmartMall — FYP Product Plan (Sections 1–4)
 
 **Status:** Draft v1 for approval — Sections 5–9 to follow after confirmation
-**Date:** 16 Dec 2026 · **Demo target:** 8 Jan 2027 (assumed final demo / defence)
+**Date:** 16 Dec 2026 (v1.1) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan
 **Baseline:** the existing SmartMall build (57 products, local CatVTON, price forecast, assistant/agent, social, accounts)
 **Language:** English (UI copy examples in HK English + Traditional Chinese)
 
@@ -19,17 +19,18 @@
 |---|---|
 | Plan basis | Existing SmartMall build — plan works from what is live today and lists only the gaps |
 | Demo date | **8 Jan 2027** → ~3 calendar weeks from 16 Dec; assume ~13–15 productive working days over Christmas/New Year |
-| 3D + real-time VTON | Attempt a live 3D demo **if time allows**; schedule it **last**. If it costs too much time, show it as a future blueprint |
+| 3D + real-time VTON | Attempt a live 3D turntable **if time allows**; schedule it **last**. Real-time camera → 3D stays a **future blueprint** unless the 3D preview proves easy — then attempt it after 3D |
 | Two personas | **Plan only** for now — not built yet |
 | Coupon / style wheel | Build it for real (coupon + preference weighting) |
 | Demo setup | One laptop, multiple browser windows (normal + incognito) |
 | Language | **All English** (report, slides, plan) |
 | Delivery | Reply + Google Drive Word document |
+| Dates | Build freeze **5 Jan** · rehearsal **6 Jan** · demo **8 Jan** (7 Jan spare) |
 
 **Labelled assumptions**
 
 1. Solo developer; effort estimates are person-days. Parallelise if teammates help.
-2. Jan 8 is the final demo/defence; build freeze **5 Jan**, buffer 6 Jan, rehearsal 7 Jan.
+2. Jan 8 is the final demo/defence; build freeze **5 Jan**, rehearsal **6 Jan**, demo **8 Jan** (7 Jan spare).
 3. No paid cloud APIs. VTON and the local LLM run on the existing RTX 4070 (12 GB); CatVTON is single-image.
 4. "3D model VTON" means a **3D turntable preview** (VTON image presented on a rotatable 3D mannequin / depth card, 3–4 views) — not true 3D garment reconstruction.
 5. "Real-time camera VTON" means **webcam motion drives the 3D preview** (a "digital twin" preview, not a generative video); it is a future blueprint unless everything else is done.
@@ -529,3 +530,57 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 2. Is the 3D interpretation right — **3D turntable preview (2.5D, labelled)**, with true 3D reconstruction and real-time camera → 3D as future blueprint?
 3. Build freeze **5 Jan**, rehearsal **7 Jan**, demo **8 Jan** — correct?
 4. Anything to add or remove from the feature list before I write the architecture and backlog?
+
+
+---
+
+# Appendix A — MVP scope in plain language
+
+> Written to answer: *“I don’t understand — what exactly is in the MVP?”* Each item below is a **small feature we would build between 16 Dec and 5 Jan**, on top of what already exists. “Days” are rough solo-developer estimates for the backlog in Section 6.
+
+| # | MVP item | What it means in one sentence | What exists today | What we would build | Why it matters for the demo | Rough effort | If we cut it |
+|---|---|---|---|---|---|---|---|
+| 1 | **SPS + For You + explanation** | A simple 100-point rule that ranks the catalogue for each shopper, shown on Home/Shop with a “because you chose…” panel. | Onboarding answers and pairwise survey answers are saved; a ranking nudge already runs inside the assistant/agent; Home/Shop default order is not personalised. | A small scorer module (style 30, colour 20, occasion 15, budget 10, wardrobe 10, behaviour 15); “For You” rail + Shop default sort; match badges; “Why this?” drawer; filter out avoided colours; cold start = Popular. | **This is the proof that answers change recommendations.** Without it the demo shows a questionnaire but nothing visibly changes. | 2–3 days · medium risk | Don’t cut. If time is short, ship Home rail + drawer only, skip the “show what changed” toggle. |
+| 2 | **Wheel after onboarding** | After the 10 answers, spin the existing prize wheel; it gives a coupon **and** a style boost that visibly refreshes the picks. | A preference survey + server-chosen prize wheel (HK$1–10 coupon), already costed and benchmarked; survey lives on a separate page. | Move the wheel to the end of onboarding; add a wheel-granted style boost (+ e.g. Sporty) to the preference profile; show “updated picks” with rank arrows. | Turns the questionnaire into a rewarding, visible moment; proves preference weighting, not just a coupon. | 1–1.5 days · low risk | Keep the existing wheel as-is and only mention the boost; don’t cut the coupon. |
+| 3 | **Two personas** | Two demo accounts — Chloe (minimal, office, navy/beige) and Marco (street, weekend, black/grey) — whose answers give visibly different recommendations. | Accounts already exist; onboarding/search history are per account; wardrobe/survey preferences/attention are shared demo data. | Seed two accounts with different answers, wardrobe, behaviour; add a small per-account preference profile so SPS reads the account first. | Lets us show **side-by-side proof** in one screen: same catalogue, two different lists. | 0.5–1 day · low–medium risk | Don’t cut; without it the demo is generic. Could simulate B by changing A’s answers live if seeding fails. |
+| 4 | **Try-on history** | The wardrobe keeps the last looks you tried (garment + time) and lets you reopen them. | Wardrobe, wishlist, memory and Aesrec exist; try-on results are ephemeral and not stored. | Store try-on history entries per account (garment id + time; thumbnails stay local); show last 5 in “Wardrobe”; allow delete. | Makes the journey continuous: “I tried this on” → wardrobe → recommendation / Aesrec. | 0.5 day · low risk | Cut if needed; show saved items + style profile only. |
+| 5 | **Store booking (demo)** | “Reserve a visit” — pick a store and a time slot for the selected item, get a demo booking code and a reminder. | Store locator, per-store stock and pickup guidance exist. | A small reservation form + record (store, slot, item, user, code) + notification; labelled “demo booking — no live merchant system”. | Closes the **online → physical store** loop in the story; otherwise the journey ends at the cart. | 1 day · low–medium risk | Cut to a non-interactive “Reserve a visit” button on a slide if time is tight. |
+| 6 | **3D turntable (stretch)** | Rotate the AI try-on result on a 3D mannequin/card to see front / three-quarter / side. | Photo VTON + curated garments exist; no 3D viewer. | A lightweight turntable (Three.js or CSS 3D) using the VTON image; drag to rotate; 3 presets; labelled “AI-generated 3D preview (stretch)”; 2D fallback. | Bonus “wow”; directly answers the 3D-model VTON requirement on the slides. | 2–4 days · medium–high risk | **This is the designed cut.** Go/no-go **2 Jan**; if not working, deck shows the blueprint. |
+
+**What is already built and simply needs to be shown (no build cost):** catalogue/PDP/cart/checkout + order status, wishlist, login/register/reset email/private account, photo VTON (CatVTON + 17 demo garments + privacy/delete), price forecast, AI assistant + widget + agent (Aesrec, travel, survey, friend feedback, capsule), social (feed, DM, groups, notifications), friends feedback consent flow, store locator/stock, dashboard, tests (332 Python + 35 Node + 6 SSE + 9 Mail).
+
+**Decision rule for the next three weeks**
+
+1. **Week 1 (17–23 Dec):** items 1 and 2 + start 3 (personalisation is the core of the story).
+2. **Week 2 (27 Dec–2 Jan):** finish 3, 4, 5; **go/no-go on 3D on 2 Jan**.
+3. **Week 3 (3–5 Jan):** content/demo polish, story rehearsal, reports; **freeze 5 Jan**.
+4. **6 Jan:** full rehearsal. **8 Jan:** demo.
+5. If a day slips: cut **3D first**, then **store booking** (show locator only), then **try-on history**. Do **not** cut items 1–3.
+
+---
+
+# Appendix B — UI concepts
+
+Five static mockups (HTML + PNG) illustrate the new surfaces; they are design proposals, not production code:
+
+| # | Screen | File (in `design/mockups/`) | What it shows |
+|---|---|---|---|
+| 01 | Home — personalisation at first sight | `01-home.html` / `shots/01-home.png` | Profile card (answers + avoid list), For You rail with match badges and reason chips, and the “Because you chose / What we hid / Before → after” panel. |
+| 02 | Shop — “Why this?” drawer | `02-shop-why.html` / `shots/02-shop-why.png` | Profile-applied filters, match badges, and the explainability drawer with the six SPS components and hidden avoids. |
+| 03 | Finish & unlock — wheel + refreshed picks | `03-wheel-reveal.html` / `shots/03-wheel-reveal.png` | Last pairwise question, server-chosen style wheel, coupon + style boost, and “just refreshed for you” rank changes. |
+| 04 | Product page — decision page | `04-pdp.html` / `shots/04-pdp.png` | Fit/size, “83 match” strip, AI try-on CTA, price forecast with buy/wait advisory (demo label), store stock + reserve, and “style it with your wardrobe”. |
+| 05 | Try-on studio | `05-tryon-studio.html` / `shots/05-tryon-studio.png` | Before/after CatVTON result with AI label, privacy controls, delete photo, try-on history, 3D preview (stretch), and the future “live mirror” blueprint. |
+
+Design language: the existing SmartMall dark palette (`#070A10` background, `#8B7BFF` brand, `#FF8A66` accent), product photography on light surfaces, pill chips, 16–18 px radii. All mockups use real catalogue images and the real CatVTON output from the 15 Dec test.
+
+---
+
+# Appendix C — confirmed decisions (16 Dec)
+
+- Baseline: existing SmartMall build. Demo date 8 Jan; build freeze 5 Jan; rehearsal 6 Jan.
+- 3D: attempt the turntable after core; if easy, add camera-driven rotation; otherwise future blueprint. Real-time camera → 3D is otherwise roadmap.
+- Personas: Chloe (A) and Marco (B), seeded for the demo — plan only until approved.
+- Wheel: real coupon + style boost after onboarding.
+- Demo setup: one laptop, two browser windows.
+- Language: English plan/slides; UI copy remains bilingual (HK English + Traditional Chinese).
+- Delivery: reply + Google Drive Word document (plus this file in the repo).

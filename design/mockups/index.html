@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartMall — UI Concepts (5 screens)</title>
+<link rel="stylesheet" href="mock.css" />
+<style>
+  .gallery { display: grid; grid-template-columns: 1fr; gap: 26px; margin-top: 18px; }
+  .concept { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface); }
+  .concept-head { display: flex; align-items: baseline; gap: 12px; padding: 14px 18px; flex-wrap: wrap; }
+  .concept-head b { font-size: 15px; }
+  .concept-head span { color: var(--muted); font-size: 12px; }
+  .concept-head a { margin-left: auto; font-size: 11.5px; color: var(--brand-2); font-weight: 600; }
+  .concept img { display: block; width: 100%; border-top: 1px solid var(--line); }
+  canvas { display: none; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand"><span class="brand-mark">◆</span> SmartMall</a>
+  <span class="pill-btn mock-pill" style="margin-left:auto">UI Concepts · 5 screens · 16 Dec 2026</span>
+</header>
+<main class="wrap">
+  <h1 style="font-size:34px;margin:8px 0 6px">UI concepts for the 8 Jan demo</h1>
+  <p class="lede">Five design proposals for the new surfaces: personalisation at first sight, explainability, the finish-and-unlock moment, the decision page, and the try-on studio. Concept mockups only — the plan is in <b>FYP_PRODUCT_PLAN.md</b>.</p>
+  <p class="section-sub" style="margin-top:10px">Click a title to open the live HTML mockup.</p>
+  <div class="gallery">
+    <section class="concept">
+      <div class="concept-head"><b>01 · Home — personalisation at first sight</b><span>profile card · For You rail · “Because you chose” panel</span><a href="01-home.html">Open mockup →</a></div>
+      <a href="01-home.html"><img src="shots/01-home.png" alt="Home concept" /></a>
+    </section>
+    <section class="concept">
+      <div class="concept-head"><b>02 · Shop — “Why this?” drawer</b><span>match badges · six SPS components · hidden avoids</span><a href="02-shop-why.html">Open mockup →</a></div>
+      <a href="02-shop-why.html"><img src="shots/02-shop-why.png" alt="Shop concept" /></a>
+    </section>
+    <section class="concept">
+      <div class="concept-head"><b>03 · Finish &amp; unlock — wheel + refreshed picks</b><span>pairwise question · style wheel · coupon + boost</span><a href="03-wheel-reveal.html">Open mockup →</a></div>
+      <a href="03-wheel-reveal.html"><img src="shots/03-wheel-reveal.png" alt="Wheel concept" /></a>
+    </section>
+    <section class="concept">
+      <div class="concept-head"><b>04 · Product page — decision page</b><span>fit · AI try-on · forecast · store reserve</span><a href="04-pdp.html">Open mockup →</a></div>
+      <a href="04-pdp.html"><img src="shots/04-pdp.png" alt="PDP concept" /></a>
+    </section>
+    <section class="concept">
+      <div class="concept-head"><b>05 · Try-on studio</b><span>before/after VTON · privacy · 3D preview · future mirror</span><a href="05-tryon-studio.html">Open mockup →</a></div>
+      <a href="05-tryon-studio.html"><img src="shots/05-tryon-studio.png" alt="Try-on studio concept" /></a>
+    </section>
+  </div>
+</main>
+</body>
+</html>
