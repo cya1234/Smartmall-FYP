@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 08 — Deep Lagoon · Product page</title>
+<style>
+  :root {
+    --bg: #041B24; --bg2: #072B37; --aqua: #45E8C9; --seafoam: #A7F6E6; --sand: #F5ECDB;
+    --muted: #86B1B8; --line: rgba(167, 246, 230, 0.17); --glass: rgba(255, 255, 255, 0.055);
+    --glass2: rgba(255, 255, 255, 0.085); --coral: #FF8A66;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(880px 500px at 88% -6%, rgba(69, 232, 201, 0.20), transparent 62%),
+      radial-gradient(700px 460px at 2% 18%, rgba(46, 120, 160, 0.28), transparent 60%),
+      linear-gradient(160deg, #041B24 0%, #062633 55%, #03161E 100%);
+    background-attachment: fixed;
+    color: var(--sand);
+    font-family: Bahnschrift, "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1250px; margin: 0 auto; padding: 0 30px 34px; }
+  .caps { font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  /* floating glass topbar */
+  .topbar { position: sticky; top: 12px; z-index: 20; margin: 16px auto 0; max-width: 1250px; padding: 0 30px; }
+  .bar { display: flex; align-items: center; gap: 16px; height: 58px; padding: 0 16px; border-radius: 999px; background: rgba(7, 34, 44, 0.72); border: 1px solid var(--line); backdrop-filter: blur(18px); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.01em; }
+  .brand i { width: 22px; height: 22px; border-radius: 50%; background: var(--aqua); color: #04222A; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; }
+  .nav { display: flex; gap: 2px; margin-left: 10px; }
+  .nav a { font-size: 11.5px; color: #BFE3E0; padding: 7px 11px; border-radius: 999px; }
+  .nav a.on { background: rgba(69, 232, 201, 0.16); color: var(--aqua); font-weight: 600; }
+  .bar-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .gbtn { height: 32px; min-width: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: #DDF3EF; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+  .gbtn.solid { background: var(--aqua); color: #04222A; border-color: var(--aqua); font-weight: 700; }
+
+  .strip { display: flex; align-items: center; gap: 10px; padding: 14px 4px 6px; }
+  .strip .sw { display: inline-flex; gap: 4px; }
+  .strip .sw i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,.3); }
+  .strip .r { margin-left: auto; }
+  .crumbs { font-size: 10.5px; color: var(--muted); display: flex; gap: 7px; align-items: center; padding: 9px 4px 12px; }
+
+  /* main */
+  .pdp { display: grid; grid-template-columns: 1.04fr 0.96fr; gap: 16px; align-items: start; }
+  .glass { background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.035)); border: 1px solid var(--line); border-radius: 24px; backdrop-filter: blur(14px); }
+  .hero { position: relative; overflow: hidden; border-radius: 26px; }
+  .hero img { width: 100%; height: 442px; object-fit: cover; object-position: top center; background: #EDE9DD; }
+  .hero-tags { position: absolute; left: 14px; top: 14px; display: flex; gap: 7px; }
+  .hpill { padding: 6px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; backdrop-filter: blur(10px); }
+  .hpill.aqua { background: var(--aqua); color: #04222A; }
+  .hpill.glass { background: rgba(4, 27, 36, 0.68); color: var(--sand); border: 1px solid rgba(255,255,255,.24); }
+  .hero-foot { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 16px; background: rgba(4, 23, 30, 0.72); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.12); font-size: 11px; }
+  .hero-foot .dots { display: inline-flex; gap: 5px; margin-left: 8px; vertical-align: middle; }
+  .hero-foot .dots i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); display: inline-block; }
+  .mini-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .tile { padding: 12px 13px; border-radius: 18px; }
+  .tile .t-top { display: flex; align-items: center; gap: 8px; }
+  .tile .t-top img { width: 30px; height: 36px; object-fit: cover; object-position: top center; border-radius: 7px; background: #EDE9DD; }
+  .tile b { font-size: 11.5px; letter-spacing: 0.01em; display: block; }
+  .tile span { font-size: 9.5px; color: var(--muted); display: block; }
+  .tile .big { font-size: 16px; font-weight: 700; color: var(--aqua); margin: 6px 0 1px; letter-spacing: 0.01em; }
+  .tile .spark { margin-top: 4px; height: 26px; }
+  .tile .spark svg { width: 100%; height: 26px; display: block; }
+  .tile .link { font-size: 9.5px; color: var(--seafoam); margin-top: 4px; display: inline-block; }
+
+  .info { padding: 20px 22px 18px; }
+  .brandline { display: flex; align-items: center; justify-content: space-between; }
+  .brandline .nm { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--aqua); font-weight: 700; }
+  .brandline .rt { font-size: 10.5px; color: var(--muted); }
+  h1 { font-size: 38px; line-height: 1.05; letter-spacing: -0.015em; margin: 9px 0 8px; font-weight: 600; color: #FCF8EF; }
+  .price-row { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 12px; }
+  .price-row .p { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: #fff; }
+  .price-row .sub { font-size: 10.5px; color: var(--muted); }
+  .chiprow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 10px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); color: #CDEEE9; background: rgba(255,255,255,.03); }
+  .chip.on { background: rgba(69, 232, 201, 0.14); border-color: rgba(69, 232, 201, 0.45); color: var(--aqua); font-weight: 600; }
+
+  .why-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 7px; }
+  .why-head a { font-size: 10px; color: var(--seafoam); }
+  .signals { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .sig { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+  .sig .ring { width: 34px; height: 34px; border-radius: 50%; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: var(--aqua); background: conic-gradient(var(--aqua) var(--p), rgba(255,255,255,.1) 0); position: relative; }
+  .sig .ring::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #08242E; }
+  .sig .ring span { position: relative; z-index: 1; }
+  .sig b { display: block; font-size: 10.5px; font-weight: 600; color: #F4EFE4; }
+  .sig span { display: block; font-size: 9px; color: var(--muted); }
+
+  .opt-label { display: flex; justify-content: space-between; align-items: center; margin: 13px 0 6px; }
+  .sizes { display: flex; gap: 6px; }
+  .size { width: 42px; height: 36px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: #CDEEE9; font-size: 11.5px; font-weight: 600; }
+  .size.on { background: var(--sand); color: #0A242C; border-color: var(--sand); }
+  .size.off { opacity: 0.32; text-decoration: line-through; }
+  .fit { font-size: 10px; color: var(--muted); margin-top: 6px; }
+  .cta-row { display: flex; gap: 8px; margin: 14px 0 8px; }
+  .btn { height: 44px; padding: 0 16px; border-radius: 14px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; }
+  .btn.aqua { background: linear-gradient(135deg, #5DF0D4, #34D9BA); color: #04222A; flex: 1.1; box-shadow: 0 12px 30px rgba(69, 232, 201, 0.22); }
+  .btn.outline { border-color: rgba(245, 236, 219, 0.34); color: #FCF8EF; flex: 1; background: rgba(255,255,255,.03); }
+  .btn.icon { width: 44px; padding: 0; border-color: var(--line); color: var(--seafoam); }
+  .cta-note { font-size: 9.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .cta-note i { width: 5px; height: 5px; border-radius: 50%; background: var(--aqua); display: inline-block; }
+
+  .style-row { margin-top: 14px; }
+  .style-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .style-head b { font-size: 12.5px; font-weight: 600; }
+  .style-head a { font-size: 10px; color: var(--seafoam); }
+  .style-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .mini { display: flex; align-items: center; gap: 8px; padding: 7px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+  .mini img { width: 42px; height: 50px; object-fit: cover; object-position: top center; border-radius: 9px; background: #EDE9DD; }
+  .mini b { display: block; font-size: 10.5px; font-weight: 600; line-height: 1.25; }
+  .mini span { display: block; font-size: 9px; color: var(--muted); margin-top: 2px; }
+  footer { display: flex; justify-content: space-between; margin-top: 20px; padding: 12px 4px 0; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="bar">
+    <a class="brand"><i>◆</i>SmartMall</a>
+    <nav class="nav"><a>Home</a><a class="on">Shop</a><a>Assistant</a><a>AI Agent</a><a>Feed</a><a>Stores</a><a>Wardrobe</a></nav>
+    <div class="bar-right"><span class="gbtn">EN</span><span class="gbtn">🔔</span><span class="gbtn">♡</span><span class="gbtn solid">Bag · 2</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="strip">
+    <span class="caps">Direction 08 / 10 · Deep Lagoon</span>
+    <span class="sw"><i style="background:#041B24"></i><i style="background:#45E8C9"></i><i style="background:#A7F6E6"></i><i style="background:#F5ECDB"></i><i style="background:#2E788F"></i></span>
+    <span class="caps" style="letter-spacing:.1em">Glass bento product page</span>
+    <span class="caps r">Illustrative figures · 107 items</span>
+  </div>
+  <div class="crumbs">Shop <span>›</span> Apparel <span>›</span> Jacket <span>›</span> <span style="color:#DDF3EF">Cream Trench Coat</span></div>
+
+  <div class="pdp">
+    <!-- LEFT -->
+    <div>
+      <section class="hero glass" style="padding:0">
+        <img src="assets/p069.jpg" alt="Cream Trench Coat" />
+        <div class="hero-tags"><span class="hpill aqua">✦ 81 match</span><span class="hpill glass">Forever New</span></div>
+        <div class="hero-foot">
+          <span>Cream · Jacket <span class="dots"><i style="background:#EFE8DA"></i><i style="background:#D8CBB4"></i><i style="background:#1F2E4D"></i></span></span>
+          <span><b style="font-size:14px">HK$1,474</b> <span style="color:var(--muted)">· inside budget</span></span>
+        </div>
+      </section>
+
+      <div class="mini-tiles">
+        <div class="tile glass">
+          <div class="t-top"><img src="assets/person-01.jpg" alt="" /><div><b>Try on with AI</b><span>20 steps · ~20 s · local</span></div></div>
+          <div class="big">See it on you</div>
+          <span>Saved photo · private by design</span>
+        </div>
+        <div class="tile glass">
+          <div class="t-top"><div><b>Price forecast</b><span>demo history · not live market</span></div></div>
+          <div class="big">Wait · −8%</div>
+          <div class="spark"><svg viewBox="0 0 180 26" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#45E8C9" stop-opacity=".5"/><stop offset="100%" stop-color="#45E8C9" stop-opacity="0"/></linearGradient></defs><path d="M0 5 L36 4 L72 9 L108 13 L144 16 L180 19 L180 26 L0 26 Z" fill="url(#sg)"/><path d="M0 5 L36 4 L72 9 L108 13 L144 16 L180 19" fill="none" stroke="#45E8C9" stroke-width="2"/><circle cx="142" cy="16" r="3" fill="#FF8A66"/></svg></div>
+          <a class="link">Predicted HK$1,355 in 3 weeks →</a>
+        </div>
+        <div class="tile glass">
+          <div class="t-top"><div><b>In store</b><span>Tsim Sha Tsui · Mong Kok</span></div></div>
+          <div class="big">M in stock</div>
+          <span>Same-day pickup before 6 pm</span>
+          <div><a class="link">Reserve a visit (nice-to-have) →</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <section class="glass info">
+      <div class="brandline"><span class="nm">Forever New · Classic / Smart Casual</span><span class="rt">★ 4.6 · 128 reviews</span></div>
+      <h1>Cream Trench Coat</h1>
+      <div class="price-row"><span class="p">HK$1,474</span><span class="sub">≈ US$189 · inside your HK$300–1,500</span></div>
+      <div class="chiprow">
+        <span class="chip on">Classic</span><span class="chip on">Smart Casual</span><span class="chip">Cream</span><span class="chip">Work</span><span class="chip">Weekend</span><span class="chip">You saved this</span>
+      </div>
+
+      <div class="why-head"><span class="caps">Why this pick · 81 / 100</span><a>Full breakdown →</a></div>
+      <div class="signals">
+        <div class="sig"><span class="ring" style="--p:100%"><span>30</span></span><div><b>Style · 30 / 30</b><span>Classic + Smart Casual match</span></div></div>
+        <div class="sig"><span class="ring" style="--p:40%"><span>8</span></span><div><b>Colour · 8 / 20</b><span>Cream — neutral + your palette</span></div></div>
+        <div class="sig"><span class="ring" style="--p:100%"><span>15</span></span><div><b>Occasion · 15 / 15</b><span>Work and Weekend</span></div></div>
+        <div class="sig"><span class="ring" style="--p:100%"><span>10</span></span><div><b>Budget · 10 / 10</b><span>Inside HK$300–1,500</span></div></div>
+      </div>
+
+      <div class="opt-label"><span class="caps">Size</span><span style="font-size:10px;color:var(--muted)">True to size · model 175 cm wears M</span></div>
+      <div class="sizes"><button class="size">XS</button><button class="size">S</button><button class="size on">M</button><button class="size">L</button><button class="size">XL</button><button class="size off">XXL</button></div>
+      <div class="fit">Regular fit · 100% cotton twill · you usually wear M.</div>
+
+      <div class="cta-row">
+        <a class="btn aqua">✨ Try on with AI</a>
+        <a class="btn outline">Add to cart · HK$1,474</a>
+        <a class="btn icon">♡</a>
+      </div>
+      <div class="cta-note"><i></i> AI try-on uses your saved photo — nothing leaves this machine. 3D preview is a final-stretch bonus.</div>
+
+      <div class="style-row">
+        <div class="style-head"><b>Style it with your wardrobe</b><a>See full outfit →</a></div>
+        <div class="style-grid">
+          <div class="mini"><img src="assets/p073.jpg" alt="" /><div><b>Navy Oxford Shirt</b><span>HK$616 · 83 match</span></div></div>
+          <div class="mini"><img src="assets/p010.jpg" alt="" /><div><b>Chino Trousers</b><span>Owned ✓ · HK$538</span></div></div>
+          <div class="mini"><img src="assets/p013.jpg" alt="" /><div><b>Penny Loafers</b><span>HK$1,030 · 68 match</span></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span class="caps">SmartMall · FYP concept · Direction 08 — Deep Lagoon</span>
+    <span class="caps" style="letter-spacing:.08em">#041B24 · #45E8C9 · #A7F6E6 · #F5ECDB · #2E788F</span>
+  </footer>
+</main>
+</body>
+</html>

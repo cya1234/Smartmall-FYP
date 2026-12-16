@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 09 — Blush Atelier · Wheel + reveal</title>
+<style>
+  :root {
+    --bg: #FBF1EC; --cream: #FFF9F5; --rose: #C96F80; --rose-deep: #A94F62; --plum: #3D2236;
+    --champagne: #D9B97E; --line: #EEDBD4; --muted: #9B7F80; --ink2: #5E4650;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(760px 420px at 50% -10%, rgba(217, 185, 126, 0.22), transparent 65%),
+      radial-gradient(620px 380px at 100% 40%, rgba(201, 111, 128, 0.10), transparent 65%),
+      var(--bg);
+    color: var(--plum);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13.5px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  .serif { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .caps { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  .topbar { border-bottom: 1px solid var(--line); background: rgba(251, 241, 236, 0.9); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); }
+  .topbar-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 66px; max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .tl { display: flex; gap: 18px; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); }
+  .brand { text-align: center; }
+  .brand b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 23px; letter-spacing: 0.01em; }
+  .brand span { display: block; font-size: 7.5px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+  .tr { display: flex; justify-content: flex-end; gap: 16px; font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); }
+
+  .strip { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 0 4px; }
+  .strip .sw { display: inline-flex; gap: 4px; }
+  .strip .sw i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(61,34,54,.16); display: inline-block; }
+  .strip .r { position: absolute; right: 32px; }
+
+  .hero { text-align: center; padding: 26px 0 8px; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 12px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: #E6CFC8; display: inline-block; }
+  .dots i.on { background: var(--rose); width: 22px; border-radius: 4px; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 44px; letter-spacing: -0.02em; margin: 10px 0 8px; }
+  h1 em { color: var(--rose-deep); font-style: italic; }
+  .hero p { color: var(--ink2); font-size: 13.5px; margin: 0 auto; max-width: 46ch; }
+
+  .pair { display: flex; justify-content: center; align-items: center; gap: 34px; margin: 24px 0 8px; }
+  .arch { width: 246px; text-align: left; position: relative; }
+  .arch-img { border-radius: 140px 140px 22px 22px; overflow: hidden; border: 1px solid var(--line); background: var(--cream); box-shadow: 0 22px 46px rgba(61, 34, 54, 0.11); position: relative; padding: 7px; }
+  .arch-img img { width: 100%; height: 286px; object-fit: cover; object-position: top center; border-radius: 132px 132px 16px 16px; background: #F2EBE5; }
+  .arch.sel .arch-img { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(201, 111, 128, 0.22), 0 22px 46px rgba(61, 34, 54, 0.13); }
+  .sel-chip { display: inline-flex; align-items: center; gap: 4px; margin-left: 7px; font-size: 8.5px; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; background: var(--rose); padding: 3px 7px; border-radius: 999px; font-weight: 700; vertical-align: 2px; }
+  .arch b .sel-chip { color: #fff; font-size: 8.5px; letter-spacing: 0.12em; }
+  .arch b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 17px; margin: 11px 0 1px; }
+  .arch span { font-size: 10.5px; color: var(--muted); letter-spacing: 0.02em; }
+  .or { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--cream); display: inline-flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-style: italic; font-size: 13px; color: var(--rose-deep); box-shadow: 0 10px 24px rgba(61,34,54,.08); margin-top: -40px; }
+
+  .reveal { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 16px; margin: 16px auto 0; max-width: 980px; align-items: stretch; }
+  .card { border-radius: 26px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--cream), #FDF6F2); box-shadow: 0 24px 55px rgba(61, 34, 54, 0.09); }
+  .wheel-card { padding: 16px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .wheel-card .cap { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .wheel-card h3 { font-family: Georgia, serif; font-weight: 400; font-size: 17px; margin: 0; }
+  .mini-chip { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose-deep); border: 1px solid #EBC7C3; background: #FBEDE9; padding: 3px 7px; border-radius: 999px; font-weight: 600; }
+  .wheel { position: relative; width: 226px; height: 226px; margin: 8px 0 4px; }
+  .wheel svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 16px 30px rgba(169, 79, 98, 0.20)); }
+  .wheel-pointer { position: absolute; top: -3px; left: 50%; transform: translateX(-50%); color: var(--rose-deep); font-size: 14px; }
+  .wheel-note { font-size: 10px; color: var(--muted); line-height: 1.55; max-width: 30ch; }
+  .result-card { padding: 16px 20px 16px; }
+  .eyebrow { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--rose-deep); font-weight: 700; margin-bottom: 7px; }
+  .prize-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .prize { border-radius: 16px; border: 1px solid var(--line); background: #fff; padding: 9px 12px; }
+  .prize b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 24px; letter-spacing: -0.01em; line-height: 1.1; }
+  .prize span { font-size: 9.5px; color: var(--muted); letter-spacing: 0.03em; }
+  .prize.boost { background: linear-gradient(135deg, #F9E9E2, #FBF3EC); border-color: #EFD4C9; }
+  .prize.boost b { color: var(--rose-deep); }
+  .note { font-size: 11px; color: var(--ink2); line-height: 1.55; margin: 9px 0 9px; }
+  .note b { color: var(--plum); }
+  .refreshed { border-top: 1px solid var(--line); padding-top: 8px; }
+  .refreshed .caps { display: block; margin-bottom: 5px; }
+  .rrow { display: grid; grid-template-columns: 36px 1fr auto; gap: 9px; align-items: center; padding: 4px 0; }
+  .rrow img { width: 36px; height: 43px; object-fit: cover; object-position: top center; border-radius: 8px; background: #F2EBE5; }
+  .rrow .n { font-size: 11px; font-weight: 600; }
+  .rrow .m { font-size: 9.5px; color: var(--muted); }
+  .delta { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .delta.same { color: var(--muted); background: rgba(61,34,54,.06); }
+  .delta.up { color: #2F7A5A; background: #E3F3EA; }
+  .delta.new { color: #8C4A1F; background: #FBE7D8; }
+  .actions { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+  .btn { height: 40px; padding: 0 18px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; }
+  .btn.rose { background: var(--rose); color: #fff; flex: 1; box-shadow: 0 12px 26px rgba(201, 111, 128, 0.28); }
+  .btn.skip { border-color: var(--line); color: var(--ink2); background: transparent; }
+  footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); margin-top: 22px; padding: 12px 0 20px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tl"><a>Home</a><a>Shop</a><a>Assistant</a></div>
+    <a class="brand"><b>SmartMall</b><span>Hong Kong · Atelier</span></a>
+    <div class="tr"><a>Wardrobe</a><a>Bag · 2</a></div>
+  </div>
+</header>
+
+<main class="wrap" style="position:relative">
+  <div class="strip">
+    <span class="caps">Direction 09 / 10 · Blush Atelier</span>
+    <span class="sw"><i style="background:#FBF1EC"></i><i style="background:#C96F80"></i><i style="background:#D9B97E"></i><i style="background:#3D2236"></i><i style="background:#FFF9F5"></i></span>
+    <span class="caps" style="letter-spacing:.1em">Soft centred lookbook</span>
+    <span class="caps r">Illustrative figures · 107 items</span>
+  </div>
+
+  <section class="hero">
+    <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <div class="caps">One last question · 4 of 4</div>
+    <h1>Which feels more <em>like you?</em></h1>
+    <p>Pick one — this pair trains your style weight. You can skip it, and change it later.</p>
+
+    <div class="pair">
+      <div class="arch sel">
+        <div class="arch-img"><img src="assets/p009.jpg" alt="" /></div>
+        <b>Tailored &amp; sharp <span class="sel-chip">✓ Selected</span></b><span>Wool blazer · structured</span>
+      </div>
+      <div class="or">or</div>
+      <div class="arch">
+        <div class="arch-img"><img src="assets/p039.jpg" alt="" /></div>
+        <b>Cosy &amp; functional</b><span>Fleece midlayer · relaxed</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="card wheel-card">
+      <div class="cap"><h3>Your style wheel</h3><span class="mini-chip">Server-chosen</span></div>
+      <div class="wheel">
+        <div class="wheel-pointer">▼</div>
+        <svg viewBox="0 0 280 280" aria-label="Style wheel">
+          <circle cx="140" cy="140" r="128" fill="none" stroke="#EBCFC7" stroke-width="1.5"></circle>
+          <g stroke="#FBF1EC" stroke-width="3">
+            <path d="M140 140 L140 22 A118 118 0 0 1 223.4 56.6 Z" fill="#D9B97E"></path>
+            <path d="M140 140 L223.4 56.6 A118 118 0 0 1 258 140 Z" fill="#C96F80"></path>
+            <path d="M140 140 L258 140 A118 118 0 0 1 223.4 223.4 Z" fill="#A94F62"></path>
+            <path d="M140 140 L223.4 223.4 A118 118 0 0 1 140 258 Z" fill="#6E3A52"></path>
+            <path d="M140 140 L140 258 A118 118 0 0 1 56.6 223.4 Z" fill="#E8C9A6"></path>
+            <path d="M140 140 L56.6 223.4 A118 118 0 0 1 22 140 Z" fill="#C96F80"></path>
+            <path d="M140 140 L22 140 A118 118 0 0 1 56.6 56.6 Z" fill="#B9899A"></path>
+            <path d="M140 140 L56.6 56.6 A118 118 0 0 1 140 22 Z" fill="#D9B97E"></path>
+          </g>
+          <g fill="#FFF9F5" font-family="Georgia, serif" font-size="10.5" font-style="italic" text-anchor="middle">
+            <text x="170" y="70">Minimal</text><text x="211" y="112">Sporty</text><text x="211" y="171">Classic</text><text x="170" y="213">Elegant</text>
+            <text x="110" y="213">Smart</text><text x="69" y="171">Cosy</text><text x="69" y="112">Casual</text><text x="110" y="70">Bold</text>
+          </g>
+          <circle cx="140" cy="140" r="37" fill="#FFF9F5" stroke="#C96F80" stroke-width="1.5"></circle>
+          <text x="140" y="145" text-anchor="middle" fill="#A94F62" font-family="Georgia, serif" font-size="11" font-weight="700" letter-spacing="1.6">SPIN</text>
+        </svg>
+      </div>
+      <div class="wheel-note">One spin after ten answers. The prize is decided on the server; the wheel and coupon cost are benchmarked.</div>
+    </div>
+
+    <div class="card result-card">
+      <div class="eyebrow">🎀 You unlocked</div>
+      <div class="prize-row">
+        <div class="prize"><b>HK$15</b><span>coupon · code SMART15</span></div>
+        <div class="prize boost"><b>+ Sporty</b><span>style boost · from the wheel</span></div>
+      </div>
+      <p class="note">Because the wheel added <b>Sporty</b>, the <b>Fleece Pullover</b> moved up six places and entered your top five. Your coupon applies at the cart.</p>
+      <div class="refreshed">
+        <span class="caps">Just refreshed for you</span>
+        <div class="rrow"><img src="assets/p073.jpg" alt="" /><div><div class="n">Navy Oxford Shirt</div><div class="m">83 match · still #1</div></div><span class="delta same">— 1</span></div>
+        <div class="rrow"><img src="assets/p069.jpg" alt="" /><div><div class="n">Cream Trench Coat</div><div class="m">81 match · budget + work</div></div><span class="delta up">↑ 2</span></div>
+        <div class="rrow"><img src="assets/p039.jpg" alt="" /><div><div class="n">Fleece Pullover</div><div class="m">+Sporty boost · now top 5</div></div><span class="delta new">NEW</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn rose">See my updated picks →</a>
+        <a class="btn skip">Skip</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span class="caps">SmartMall · FYP concept · Direction 09 — Blush Atelier</span>
+    <span class="caps" style="letter-spacing:.08em">#FBF1EC · #C96F80 · #D9B97E · #3D2236 · #FFF9F5</span>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # SmartMall — FYP Product Plan (Sections 1–4)
 
 **Status:** Draft v1 for approval — Sections 5–9 to follow after confirmation
-**Date:** 16 Dec 2026 (v1.2) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan
+**Date:** 16 Dec 2026 (v1.3) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan
 **Baseline:** the existing SmartMall build (**107 products** from 16 Dec — the original 57 plus 50 clothes & trousers, p075–p124; local CatVTON, price forecast, assistant/agent, social, accounts)
 **Language:** English (UI copy examples in HK English + Traditional Chinese)
 
@@ -19,7 +19,9 @@
 |---|---|
 | Plan basis | Existing SmartMall build — plan works from what is live today and lists only the gaps |
 | Demo date | **8 Jan 2027** → ~3 calendar weeks from 16 Dec; assume ~13–15 productive working days over Christmas/New Year |
-| 3D + real-time VTON | Attempt a live 3D turntable **if time allows**; schedule it **last**. Real-time camera → 3D stays a **future blueprint** unless the 3D preview proves easy — then attempt it after 3D |
+| 3D + real-time VTON | **Confirmed 16 Dec:** build the 3D turntable **last** (go/no-go 2 Jan); real-time camera → 3D stays a **future blueprint** unless the turntable turns out easy — then attempt it after 3D |
+| MVP scope | **Confirmed 16 Dec:** items 1–3 are core; **try-on history** and **store booking** are nice-to-have — drop if time is short, fiddly, or the laptop is struggling; 3D turntable built last; real-time = blueprint |
+| Nice-to-have fallbacks | Try-on history → show saved items + style profile; store booking → locator + stock + pickup guidance with a static “reserve” slide |
 | Two personas | **Plan only** for now — not built yet |
 | Coupon / style wheel | Build it for real (coupon + preference weighting) |
 | Demo setup | One laptop, multiple browser windows (normal + incognito) |
@@ -97,13 +99,13 @@ Hong Kong online fashion shoppers face five recurring frictions:
 | Login, reset email, profile, private account | ✅ | PDPO consent centre (view/reset/delete prefs) | OAuth, 2FA |
 | Post-login deeper survey | ⚠️ exists as survey + agent survey | **✏️ one coherent "style profile" step** | Longitudinal preference tracking |
 | Photo VTON (CatVTON, 17 demo garments) | ✅ | Before/after view + save look; keep privacy/delete | More garments, multi-garment |
-| **3D turntable preview** | ✏️ | **🅿️ attempt after core; else PPT blueprint** | True 3D garment reconstruction |
+| **3D turntable preview** | ✏️ | **🅿️ built last; if time/power short → PPT blueprint** | True 3D garment reconstruction |
 | **Real-time camera → 3D ("digital twin")** | ✏️ | **🔭 PPT blueprint; live only if 3D done** | Real-time, low-latency streaming |
 | Price prediction + cross-platform price agent | ✅ | Embed advisory on PDP; honest labels | Real price feeds |
-| Wardrobe / closet / style profile | ⚠️ wardrobe + memory; no try-on history | **✏️ try-on history + saved looks** | Auto wardrobe from orders |
+| Wardrobe / closet / style profile | ⚠️ wardrobe + memory; no try-on history | **✏️ nice-to-have: try-on history + saved looks** (cut if short; alt = saved items + style profile) | Auto wardrobe from orders |
 | Messages / notifications (live SSE, DM, group) | ✅ | Add price-drop / saved-look reminders | Partner & store messages |
 | AI chatbot (assistant + agent, follow-ups) | ✅ | Keep; rehearse 3 demo prompts | Larger local model, voice |
-| Store locator, stock, pickup | ✅ | **✏️ "reserve a visit" (demo record)** | Real merchant booking |
+| Store locator, stock, pickup | ✅ | **✏️ nice-to-have: "reserve a visit" (demo record)** (cut if short; alt = locator + stock + pickup) | Real merchant booking |
 | Friends feedback + social | ✅ (built 15 Dec) | Show consent-gated feedback moment | Friend graph, group voting analytics |
 | A/B experiment framework | ✅ (0 participants) | Honest statement + recruiting plan | 15–25 real participants |
 | PDPO consent / privacy centre | ⚠️ partial | **✏️ consent flags, view/reset personalisation** | DPO review, audit log |
@@ -144,10 +146,10 @@ Hong Kong online fashion shoppers face five recurring frictions:
 | 3:15–4:05 | `#/tryon` | A picks the cream coat (p069). Use saved photo / sample person. Run try-on (~20 s) → before/after. Read the privacy notice; press Delete photo to show control. | Real CatVTON on RTX 4070; AI-generated label; photo never stored server-side | Try-on offline → overlay preview fallback; say "it degrades gracefully — here is the fallback"; show the saved real result |
 | 4:05–4:30 | `#/tryon` 3D (stretch) | If the 3D turntable is ready: drag to rotate, show three presets. If not: say "3D is our stretch goal — here is the blueprint" and move on. | Live rotation > 30 fps; label "AI-generated 3D preview" | Not ready → future-blueprint slide; no fake |
 | 4:30–5:00 | PDP p031 / `#/forecast` | Open the ski jacket (or cream coat): price trend + "buy now / wait" advisory. Point to the "demo history, not live market" label. | Forecast + advisory; MAPE 0.34% on demo history; cross-platform price agent | Service down → linear-trend fallback; show the honest label |
-| 5:00–5:30 | `#/closet` | Wardrobe: owned items, saved items, **try-on history** (just created), style profile. "Try anytime" from the saved photo. | Wardrobe gaps → recommendations; Aesrec uses wardrobe | History not yet built → show saved items + style profile; skip the history line |
+| 5:00–5:30 | `#/closet` | Wardrobe: owned items, saved items, **try-on history (nice-to-have)** (just created), style profile. "Try anytime" from the saved photo. | Wardrobe gaps → recommendations; Aesrec uses wardrobe | History not yet built → show saved items + style profile; skip the history line |
 | 5:30–6:00 | Floating 💬 widget | Ask "有冇適合返工嘅外套？" → results with reason. Follow up: "第二件有咩碼？" → it rewrites the reference and answers from the catalogue. | Multi-turn follow-up; answers quote tools only; LLM off → rules fallback | LLM slow → answer arrives via rules; say so |
 | 6:00–6:35 | `#/agent` friend feedback | Send Chloe's outfit for Marco's opinion — show the **draft** and recipients first; confirm; Marco's window gets the live notification; he replies; Chloe gets notified. | Nothing sent before confirmation; 24 h link; SSE < 1 s | Share unavailable → show notifications centre + price reminder instead |
-| 6:35–7:05 | `#/stores` + shopping bag | Pick a store with the item in stock; "Reserve a visit" → choose slot → confirmation code. | Store stock, pickup guidance, demo reservation | Booking not built → show locator + stock and say booking is next sprint |
+| 6:35–7:05 | `#/stores` + shopping bag | Pick a store with the item in stock; "Reserve a visit" **(nice-to-have)** → choose slot → confirmation code. | Store stock, pickup guidance, demo reservation | Booking not built → show locator + stock and say booking is next sprint |
 | 7:05–7:25 | Transfer to closing slide | Recap: "It learned you, explained why, let you try, closed the loop." | — | — |
 | 7:25–8:00 | Closing slide | What is live vs roadmap; honesty line: A/B has **0 real participants** so far; 3D/real-time are stretch/future; thank you + questions. | — | — |
 
@@ -516,21 +518,14 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 
 # Next
 
-**I have not written any production code.** Sections 5–9 are next and are waiting for your confirmation:
+**Status (16 Dec):** MVP scope, 3D build order, nice-to-have fallbacks, dates and the 107-item catalogue are confirmed; Set A and Set B UI concepts have been presented.
 
-- **5. Technical architecture** (frontend/backend/storage/AI/VTON/3D pipeline, mermaid diagram, API endpoints, data models, mock/fallback strategy)
-- **6. MVP backlog and roadmap** (Phase 1/2/3, effort in days, risk, what to cut)
-- **7. Presentation deck outline** (slide-by-slide, future blueprint slide, tradeoff slide)
-- **8. Risk and tradeoff matrix**
-- **9. Copy-paste-ready prompts for the coding agent, per module**
+**Two choices before the build:**
 
-**Please confirm before I continue:**
+1. **Which UI direction?** Keep Set A (existing dark purple) or choose one of Set B — **06 Ivory Editorial**, **07 Acid Grid**, **08 Deep Lagoon**, **09 Blush Atelier**, **10 Midnight Gold** — or mix them (e.g., palette from one, layout from another). The chosen direction can be applied across all screens.
+2. **Go-ahead for Sections 5–9:** 5 Technical architecture · 6 MVP backlog & roadmap · 7 Presentation deck outline · 8 Risk & tradeoff matrix · 9 Coding-agent prompts.
 
-1. Is the MVP scope in §1.5 right — especially: **SPS + For You + explanation**, **wheel after onboarding**, **two personas**, **try-on history**, **store booking (demo)**, **3D turntable as a last-priority stretch**?
-2. Is the 3D interpretation right — **3D turntable preview (2.5D, labelled)**, with true 3D reconstruction and real-time camera → 3D as future blueprint?
-3. Build freeze **5 Jan**, rehearsal **7 Jan**, demo **8 Jan** — correct?
-4. Anything to add or remove from the feature list before I write the architecture and backlog?
-
+No production code has been written for the plan itself; the 107-item catalogue is live (commit `d997339`).
 
 ---
 
@@ -543,19 +538,19 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 | 1 | **SPS + For You + explanation** | A simple 100-point rule that ranks the catalogue for each shopper, shown on Home/Shop with a “because you chose…” panel. | Onboarding answers and pairwise survey answers are saved; a ranking nudge already runs inside the assistant/agent; Home/Shop default order is not personalised. | A small scorer module (style 30, colour 20, occasion 15, budget 10, wardrobe 10, behaviour 15); “For You” rail + Shop default sort; match badges; “Why this?” drawer; filter out avoided colours; cold start = Popular. | **This is the proof that answers change recommendations.** Without it the demo shows a questionnaire but nothing visibly changes. | 2–3 days · medium risk | Don’t cut. If time is short, ship Home rail + drawer only, skip the “show what changed” toggle. |
 | 2 | **Wheel after onboarding** | After the 10 answers, spin the existing prize wheel; it gives a coupon **and** a style boost that visibly refreshes the picks. | A preference survey + server-chosen prize wheel (HK$1–10 coupon), already costed and benchmarked; survey lives on a separate page. | Move the wheel to the end of onboarding; add a wheel-granted style boost (+ e.g. Sporty) to the preference profile; show “updated picks” with rank arrows. | Turns the questionnaire into a rewarding, visible moment; proves preference weighting, not just a coupon. | 1–1.5 days · low risk | Keep the existing wheel as-is and only mention the boost; don’t cut the coupon. |
 | 3 | **Two personas** | Two demo accounts — Chloe (minimal, office, navy/beige) and Marco (street, weekend, black/grey) — whose answers give visibly different recommendations. | Accounts already exist; onboarding/search history are per account; wardrobe/survey preferences/attention are shared demo data. | Seed two accounts with different answers, wardrobe, behaviour; add a small per-account preference profile so SPS reads the account first. | Lets us show **side-by-side proof** in one screen: same catalogue, two different lists. | 0.5–1 day · low–medium risk | Don’t cut; without it the demo is generic. Could simulate B by changing A’s answers live if seeding fails. |
-| 4 | **Try-on history** | The wardrobe keeps the last looks you tried (garment + time) and lets you reopen them. | Wardrobe, wishlist, memory and Aesrec exist; try-on results are ephemeral and not stored. | Store try-on history entries per account (garment id + time; thumbnails stay local); show last 5 in “Wardrobe”; allow delete. | Makes the journey continuous: “I tried this on” → wardrobe → recommendation / Aesrec. | 0.5 day · low risk | Cut if needed; show saved items + style profile only. |
-| 5 | **Store booking (demo)** | “Reserve a visit” — pick a store and a time slot for the selected item, get a demo booking code and a reminder. | Store locator, per-store stock and pickup guidance exist. | A small reservation form + record (store, slot, item, user, code) + notification; labelled “demo booking — no live merchant system”. | Closes the **online → physical store** loop in the story; otherwise the journey ends at the cart. | 1 day · low–medium risk | Cut to a non-interactive “Reserve a visit” button on a slide if time is tight. |
-| 6 | **3D turntable (stretch)** | Rotate the AI try-on result on a 3D mannequin/card to see front / three-quarter / side. | Photo VTON + curated garments exist; no 3D viewer. | A lightweight turntable (Three.js or CSS 3D) using the VTON image; drag to rotate; 3 presets; labelled “AI-generated 3D preview (stretch)”; 2D fallback. | Bonus “wow”; directly answers the 3D-model VTON requirement on the slides. | 2–4 days · medium–high risk | **This is the designed cut.** Go/no-go **2 Jan**; if not working, deck shows the blueprint. |
+| 4 | **Try-on history** | The wardrobe keeps the last looks you tried (garment + time) and lets you reopen them. | Wardrobe, wishlist, memory and Aesrec exist; try-on results are ephemeral and not stored. | Store try-on history entries per account (garment id + time; thumbnails stay local); show last 5 in “Wardrobe”; allow delete. | Makes the journey continuous: “I tried this on” → wardrobe → recommendation / Aesrec. | 0.5 day · low risk · **nice-to-have** | **Drop if time is short, it gets fiddly, or the laptop is struggling;** alternative = show saved items + style profile only. |
+| 5 | **Store booking (demo)** | “Reserve a visit” — pick a store and a time slot for the selected item, get a demo booking code and a reminder. | Store locator, per-store stock and pickup guidance exist. | A small reservation form + record (store, slot, item, user, code) + notification; labelled “demo booking — no live merchant system”. | Closes the **online → physical store** loop in the story; otherwise the journey ends at the cart. | 1 day · low–medium risk · **nice-to-have** | **Drop if time is short or difficult;** alternative = locator + stock + pickup guidance with a non-interactive “Reserve a visit” slide. |
+| 6 | **3D turntable (stretch)** | Rotate the AI try-on result on a 3D mannequin/card to see front / three-quarter / side. | Photo VTON + curated garments exist; no 3D viewer. | A lightweight turntable (Three.js or CSS 3D) using the VTON image; drag to rotate; 3 presets; labelled “AI-generated 3D preview (stretch)”; 2D fallback. | Bonus “wow”; directly answers the 3D-model VTON requirement on the slides. | 2–4 days · medium–high risk | **Built last (confirmed 16 Dec).** Go/no-go **2 Jan**; if not working — or the machine is struggling — deck shows the blueprint. |
 
 **What is already built and simply needs to be shown (no build cost):** catalogue/PDP/cart/checkout + order status, wishlist, login/register/reset email/private account, photo VTON (CatVTON + 17 demo garments + privacy/delete), price forecast, AI assistant + widget + agent (Aesrec, travel, survey, friend feedback, capsule), social (feed, DM, groups, notifications), friends feedback consent flow, store locator/stock, dashboard, tests (332 Python + 35 Node + 6 SSE + 9 Mail).
 
 **Decision rule for the next three weeks**
 
 1. **Week 1 (17–23 Dec):** items 1 and 2 + start 3 (personalisation is the core of the story).
-2. **Week 2 (27 Dec–2 Jan):** finish 3, 4, 5; **go/no-go on 3D on 2 Jan**.
+2. **Week 2 (27 Dec–2 Jan):** finish 3; build the **nice-to-haves 4 and 5 only if** the core is comfortable, the machine is coping and they are straightforward — otherwise use the alternatives above; **go/no-go on 3D on 2 Jan**.
 3. **Week 3 (3–5 Jan):** content/demo polish, story rehearsal, reports; **freeze 5 Jan**.
 4. **6 Jan:** full rehearsal. **8 Jan:** demo.
-5. If a day slips: cut **3D first**, then **store booking** (show locator only), then **try-on history**. Do **not** cut items 1–3.
+5. **If time slips or the laptop struggles:** drop **3D + real-time** first (blueprint slide), then **store booking**, then **try-on history** (both nice-to-have, with alternatives above). Do **not** cut items 1–3. If the machine cannot run the 3D stack comfortably, skip 3D outright — photo VTON, forecast and the agent still carry the demo.
 
 ---
 
@@ -571,14 +566,28 @@ Five static mockups (HTML + PNG) illustrate the new surfaces; they are design pr
 | 04 | Product page — decision page | `04-pdp.html` / `shots/04-pdp.png` | Fit/size, “83 match” strip, AI try-on CTA, price forecast with buy/wait advisory (demo label), store stock + reserve, and “style it with your wardrobe”. |
 | 05 | Try-on studio | `05-tryon-studio.html` / `shots/05-tryon-studio.png` | Before/after CatVTON result with AI label, privacy controls, delete photo, try-on history, 3D preview (stretch), and the future “live mirror” blueprint. |
 
-Design language: the existing SmartMall dark palette (`#070A10` background, `#8B7BFF` brand, `#FF8A66` accent), product photography on light surfaces, pill chips, 16–18 px radii. All mockups use real catalogue images and the real CatVTON output from the 15 Dec test.
+**Set B — five colour + layout directions (16 Dec):**
+
+| # | Direction | Palette | Screen / layout | File |
+|---|---|---|---|---|
+| 06 | **Ivory Editorial** | `#F5EFE4 · #1C1915 · #B84E27 · #6F8264 · #B08A4A` | Home — warm magazine: serif display, ranked editorial list, pull-quote why band, “50 new clothes” strip | `06-ivory-editorial.html` |
+| 07 | **Acid Grid** | `#D8FF3E · #0B0B0B · #F5F1E6 · #2E4BFF · #FF5A26` | Shop + Why drawer — neo-brutalist: hard borders, offset shadows, ticker, chunky score bars | `07-acid-grid.html` |
+| 08 | **Deep Lagoon** | `#041B24 · #45E8C9 · #A7F6E6 · #F5ECDB · #2E788F` | Product page — dark glass bento: floating pill nav, glass tiles, signal rings, forecast sparkline | `08-deep-lagoon.html` |
+| 09 | **Blush Atelier** | `#FBF1EC · #C96F80 · #D9B97E · #3D2236 · #FFF9F5` | Wheel + reveal — soft centred lookbook: arch image pair, rose/champagne wheel, rounded cards | `09-blush-atelier.html` |
+| 10 | **Midnight Gold** | `#0A0908 · #D4B06A · #F3ECE0 · #5B1E2B · #13110E` | Try-on studio — cinematic split: full-bleed image stage, serif editorial controls, gold hairlines | `10-midnight-gold.html` |
+
+Set B uses the newly added catalogue items (p101 washed blue jacket, p106 white jeans, p095 green sweater, p076 beige top) and notes 107 items / 50 new. Gallery: `design/mockups/index-b.html`; screenshots on Drive → `FYP/UI Concepts/Set B - 5 colour directions/`.
+
+Design language: Set A keeps the existing SmartMall dark palette (`#070A10` background, `#8B7BFF` brand, `#FF8A66` accent), product photography on light surfaces, pill chips, 16–18 px radii. Set B explores five alternatives (light editorial, neo-brutalist, dark glass, soft rose, midnight gold). All mockups use real catalogue images and the real CatVTON output from the 15 Dec test; figures are illustrative.
 
 ---
 
 # Appendix C — confirmed decisions (16 Dec)
 
-- Baseline: existing SmartMall build. Demo date 8 Jan; build freeze 5 Jan; rehearsal 6 Jan.
-- 3D: attempt the turntable after core; if easy, add camera-driven rotation; otherwise future blueprint. Real-time camera → 3D is otherwise roadmap.
+- Baseline: existing SmartMall build (107 items since 16 Dec). Demo date 8 Jan; build freeze 5 Jan; rehearsal 6 Jan.
+- **MVP scope confirmed (16 Dec):** items 1–3 are core; **try-on history** and **store booking** are nice-to-have — drop if time is short, implementation is fiddly, or the laptop is not powerful enough, using the alternatives in Appendix A; **3D turntable built last**; real-time camera → 3D stays a future blueprint.
+- **UI (16 Dec):** Set A dark purple + Set B five colour/layout directions presented; final direction to be chosen (can mix palette and layout).
+- 3D: build the turntable **at the very end**; go/no-go 2 Jan. Camera-driven rotation only if the turntable is easy; otherwise blueprint.
 - Personas: Chloe (A) and Marco (B), seeded for the demo — plan only until approved.
 - Wheel: real coupon + style boost after onboarding.
 - Demo setup: one laptop, two browser windows.

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 10 — Midnight Gold · Try-on salon</title>
+<style>
+  :root {
+    --bg: #0A0908; --panel: #13110E; --gold: #D4B06A; --gold-soft: #E8CE9B; --ivory: #F3ECE0;
+    --wine: #5B1E2B; --muted: #9A8F7E; --line: rgba(212, 176, 106, 0.26);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ivory); font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  .serif { font-family: "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif; }
+  .caps { font-size: 9px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .gold { color: var(--gold); }
+
+  .topbar { display: flex; align-items: center; gap: 26px; height: 60px; padding: 0 38px; border-bottom: 1px solid var(--line); background: rgba(10, 9, 8, 0.92); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px); }
+  .brand { display: flex; align-items: center; gap: 9px; font-family: "Palatino Linotype", Georgia, serif; font-size: 17px; letter-spacing: 0.16em; }
+  .brand i { color: var(--gold); font-style: normal; font-size: 11px; }
+  .nav { display: flex; gap: 22px; margin-left: 16px; }
+  .nav a { font-size: 9px; letter-spacing: 0.22em; text-transform: uppercase; color: #BDB19E; }
+  .nav a.on { color: var(--gold-soft); border-bottom: 1px solid var(--gold); padding-bottom: 4px; }
+  .right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .sw { display: inline-flex; gap: 4px; }
+  .sw i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,.22); }
+  .tag { font-size: 8.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--line); padding: 5px 10px; border-radius: 999px; }
+
+  .salon { display: grid; grid-template-columns: 1.06fr 0.94fr; min-height: 820px; }
+  /* left stage */
+  .stage { position: relative; background: #0E0C0A; overflow: hidden; min-height: 820px; }
+  .stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,8,.62) 0%, rgba(10,9,8,.06) 26%, rgba(10,9,8,.10) 62%, rgba(10,9,8,.86) 100%); pointer-events: none; }
+  .stage-inner { position: absolute; inset: 16px; border: 1px solid rgba(212, 176, 106, 0.42); z-index: 2; pointer-events: none; }
+  .stage-top { position: absolute; z-index: 3; left: 34px; right: 34px; top: 32px; display: flex; align-items: flex-start; justify-content: space-between; }
+  .stage-top .t1 { font-family: "Palatino Linotype", Georgia, serif; font-size: 20px; letter-spacing: 0.08em; }
+  .stage-top .t2 { display: block; margin-top: 4px; }
+  .ai-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 8.5px; letter-spacing: 0.2em; text-transform: uppercase; color: #1A140A; background: var(--gold); padding: 6px 10px; font-weight: 700; }
+  .stage-bottom { position: absolute; z-index: 3; left: 34px; right: 34px; bottom: 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+  .before { display: flex; align-items: center; gap: 10px; }
+  .before img { width: 62px; height: 78px; object-fit: cover; object-position: top center; border: 1px solid var(--gold); padding: 3px; background: #0E0C0A; }
+  .before span { font-size: 8.5px; letter-spacing: 0.18em; text-transform: uppercase; color: #D8CDB9; }
+  .before b { display: block; font-family: "Palatino Linotype", Georgia, serif; font-size: 14px; font-weight: 400; letter-spacing: 0.02em; color: var(--ivory); margin-top: 3px; }
+  .look-cap { text-align: right; }
+  .look-cap .n { font-family: "Palatino Linotype", Georgia, serif; font-size: 25px; font-style: italic; color: var(--ivory); line-height: 1.15; }
+  .look-cap .p { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-soft); margin-top: 5px; }
+  .stage-mid { position: absolute; z-index: 3; right: 30px; top: 50%; transform: rotate(90deg) translateX(50%); transform-origin: right center; font-size: 8px; letter-spacing: 0.32em; text-transform: uppercase; color: rgba(243, 236, 224, 0.62); white-space: nowrap; }
+
+  /* right */
+  .panel { padding: 34px 44px 28px 42px; border-left: 1px solid var(--line); background: linear-gradient(180deg, #100E0B, #0B0A08); display: flex; flex-direction: column; }
+  .dirstrip { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; }
+  .eyebrow { font-size: 9px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin-bottom: 8px; }
+  h1 { font-family: "Palatino Linotype", Palatino, Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1.06; letter-spacing: -0.01em; margin: 0 0 10px; }
+  h1 em { color: var(--gold-soft); font-style: italic; }
+  .lede { color: #C7BBA7; font-size: 12.5px; line-height: 1.65; max-width: 44ch; margin: 0 0 18px; }
+  .hr { height: 1px; background: var(--line); margin: 13px 0; }
+  .step { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .step a { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-soft); }
+  .glist { list-style: none; margin: 0; padding: 0; }
+  .glist li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(212, 176, 106, 0.13); font-size: 12px; color: #C9BEAB; }
+  .glist li.on { color: var(--ivory); }
+  .glist li .no { font-family: "Palatino Linotype", Georgia, serif; font-size: 12px; font-style: italic; color: var(--gold); width: 20px; }
+  .glist li .nx { margin-left: auto; font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--line); padding: 2px 6px; }
+  .glist li.on .nx { background: var(--gold); color: #1A140A; border-color: var(--gold); font-weight: 700; }
+  .photo-row { display: flex; align-items: center; gap: 11px; }
+  .photo-row img { width: 44px; height: 54px; object-fit: cover; object-position: top center; border: 1px solid var(--line); }
+  .photo-row b { display: block; font-size: 11.5px; font-weight: 600; }
+  .photo-row span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .photo-row .chg { margin-left: auto; font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-soft); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .privacy { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 11px 0 4px; font-size: 10px; color: #B9AD99; }
+  .privacy span::before { content: "— "; color: var(--gold); }
+  .cta-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+  .btn { height: 42px; padding: 0 17px; border-radius: 2px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; }
+  .btn.gold { background: var(--gold); color: #1A140A; flex: 1; }
+  .btn.outline { border-color: rgba(212, 176, 106, 0.5); color: var(--gold-soft); background: transparent; }
+  .btn.text { color: #B9AD99; padding: 0 6px; }
+  .bonus { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 14px; }
+  .turntable { position: relative; width: 86px; height: 96px; flex: 0 0 auto; perspective: 500px; }
+  .card3d { position: absolute; inset: 0; margin: auto; width: 62px; height: 82px; border-radius: 3px; overflow: hidden; transform: rotateY(-24deg) rotateX(2deg); box-shadow: 9px 11px 22px rgba(0, 0, 0, 0.65); border: 1px solid rgba(212, 176, 106, 0.55); }
+  .card3d img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .bonus .bt { font-size: 11.5px; color: var(--ivory); }
+  .bonus .bt b { font-family: "Palatino Linotype", Georgia, serif; font-size: 15px; font-weight: 400; font-style: italic; }
+  .bonus .bs { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .bonus .angles { display: flex; gap: 5px; margin-top: 6px; }
+  .angle { font-size: 8px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); padding: 2px 6px; }
+  .angle.on { color: #1A140A; background: var(--gold-soft); border-color: var(--gold-soft); font-weight: 700; }
+  .future { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(212, 176, 106, 0.16); }
+  .future .f { font-size: 9.5px; color: var(--muted); }
+  .future .f b { color: #C9BEAB; font-weight: 600; }
+  .future .bp { font-size: 8px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--line); padding: 3px 7px; white-space: nowrap; }
+  .foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; }
+  .foot .caps { font-size: 7.8px; letter-spacing: 0.18em; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand"><i>◆</i>SMARTMALL</a>
+  <nav class="nav"><a>Home</a><a>Shop</a><a>Assistant</a><a>AI Agent</a><a>Feed</a><a>Stores</a><a>Wardrobe</a></nav>
+  <div class="right"><span class="tag">The Atelier</span><span class="tag">Bag · 2</span></div>
+</header>
+
+<main class="salon">
+  <!-- LEFT: image stage -->
+  <section class="stage">
+    <img src="assets/tryon-result.png" alt="AI try-on result — Linen Wrap Dress" />
+    <div class="stage-inner"></div>
+    <div class="stage-top">
+      <div><div class="t1">Try-on Salon</div><span class="t2 caps">Nº 01 · private fitting</span></div>
+      <span class="ai-pill">✦ AI-generated</span>
+    </div>
+    <div class="stage-mid">CatVTON · 20 steps · 22.0 s · not stored</div>
+    <div class="stage-bottom">
+      <div class="before">
+        <img src="assets/person-01.jpg" alt="Before" />
+        <div><span>Before · your photo</span><b>Saved on this device</b></div>
+      </div>
+      <div class="look-cap">
+        <div class="n">Linen Wrap Dress</div>
+        <div class="p">HK$694 · p001 · 89 match</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: editorial controls -->
+  <section class="panel">
+    <div class="dirstrip">
+      <span class="caps" style="color:var(--gold-soft)">Direction 10 / 10 · Midnight Gold</span>
+      <span class="sw"><i style="background:#0A0908"></i><i style="background:#D4B06A"></i><i style="background:#F3ECE0"></i><i style="background:#5B1E2B"></i><i style="background:#13110E"></i></span>
+    </div>
+    <div class="eyebrow">The try-on salon</div>
+    <h1>See it on you, <em>privately.</em></h1>
+    <p class="lede">A local fitting room: your photo stays on this device, the AI try-on runs on this machine, and the result is labelled for what it is — a generated preview.</p>
+
+    <div class="hr"></div>
+    <div class="step"><span class="caps">01 / Choose a garment</span><a>All 17 demo pieces →</a></div>
+    <ul class="glist">
+      <li class="on"><span class="no">01</span>Linen Wrap Dress · Blush Pink<span class="nx">Selected</span></li>
+      <li><span class="no">02</span>Cream Trench Coat · Cream<span class="nx">Try</span></li>
+      <li><span class="no">03</span>Navy Oxford Shirt · Navy<span class="nx">Try</span></li>
+      <li><span class="no">04</span>Washed Blue Jacket · new<span class="nx">New</span></li>
+    </ul>
+
+    <div class="hr"></div>
+    <div class="step"><span class="caps">02 / Your photo</span><a>Change →</a></div>
+    <div class="photo-row">
+      <img src="assets/person-01.jpg" alt="" />
+      <div><b>Saved photo · Chloe</b><span>720 px · kept in this browser</span></div>
+      <a class="chg">Manage</a>
+    </div>
+    <div class="privacy"><span>Not stored server-side</span><span>Local service only</span><span>Delete any time</span><span>No body or face edits</span></div>
+
+    <div class="cta-row">
+      <a class="btn gold">♡ Save the look</a>
+      <a class="btn outline">Ask a friend</a>
+      <a class="btn text">Delete photo</a>
+    </div>
+
+    <div class="bonus">
+      <div class="turntable"><div class="card3d"><img src="assets/tryon-result.png" alt="" /></div></div>
+      <div>
+        <div class="bt"><b>3D preview</b> <span class="caps">· built last, go/no-go 2 Jan</span></div>
+        <div class="bs">A 2.5D turntable made from the try-on image — drag to rotate, three angles. Labelled as a preview, never “true 3D reconstruction”.</div>
+        <div class="angles"><span class="angle on">Front</span><span class="angle">3/4</span><span class="angle">Side</span></div>
+      </div>
+    </div>
+
+    <div class="future">
+      <div class="f"><b>Future · Live mirror</b> — webcam follows your turn; frames stay on-device. Blueprint only.</div>
+      <span class="bp">Blueprint</span>
+    </div>
+
+    <div class="foot">
+      <span class="caps">SmartMall · FYP · Direction 10 — Midnight Gold</span>
+      <span class="caps" style="letter-spacing:.1em">#0A0908 · #D4B06A · #F3ECE0 · #5B1E2B</span>
+    </div>
+  </section>
+</main>
+</body>
+</html>

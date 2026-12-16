@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 06 — Ivory Editorial · Home</title>
+<style>
+  :root {
+    --ivory: #F5EFE4; --paper: #FCF9F3; --ink: #1C1915; --ink2: #4D463B;
+    --muted: #8E8474; --line: #E1D5C2; --terra: #B84E27; --terra-soft: #F3D9CB;
+    --sage: #6F8264; --gold: #B08A4A;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--ivory); color: var(--ink);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 13.5px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  .serif { font-family: Georgia, "Times New Roman", "Palatino Linotype", serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 36px; }
+
+  /* topbar */
+  .topbar { border-bottom: 1px solid var(--line); background: rgba(245, 239, 228, 0.94); position: sticky; top: 0; z-index: 20; }
+  .topbar-in { display: flex; align-items: center; gap: 28px; height: 70px; max-width: 1240px; margin: 0 auto; padding: 0 36px; }
+  .brand { display: flex; flex-direction: column; line-height: 1.05; }
+  .brand b { font-family: Georgia, serif; font-size: 25px; letter-spacing: -0.02em; font-weight: 700; }
+  .brand span { font-size: 8.5px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+  .nav { display: flex; gap: 22px; margin-left: 22px; }
+  .nav a { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink2); padding-bottom: 3px; }
+  .nav a.on { color: var(--ink); border-bottom: 1.5px solid var(--terra); font-weight: 700; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink2); }
+  .top-right .bag { border: 1px solid var(--ink); padding: 6px 11px; border-radius: 999px; color: var(--ink); font-weight: 700; }
+
+  /* direction strip */
+  .strip { display: flex; align-items: center; gap: 12px; padding: 10px 0; font-size: 9.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .strip .sw { display: inline-flex; gap: 4px; }
+  .strip i { width: 13px; height: 13px; border-radius: 50%; display: inline-block; border: 1px solid rgba(28, 25, 21, 0.18); }
+  .strip .r { margin-left: auto; letter-spacing: 0.08em; text-transform: none; font-size: 10.5px; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 44px; padding: 26px 0 34px; align-items: start; }
+  .eyebrow { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--terra); font-weight: 700; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 62px; line-height: 1.02; letter-spacing: -0.025em; margin: 14px 0 18px; }
+  h1 em { font-style: italic; color: var(--terra); }
+  .lede { color: var(--ink2); font-size: 14.5px; max-width: 48ch; margin: 0 0 20px; }
+  .profile-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 22px; }
+  .tag { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 10px; border: 1px solid var(--line); background: var(--paper); border-radius: 999px; }
+  .tag.avoid { color: var(--terra); border-color: #E7B9A6; background: #FBEDE6; }
+  .sw-row { display: flex; align-items: center; gap: 5px; margin: 0 4px; }
+  .sw-row i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(28, 25, 21, 0.2); }
+  .cta-row { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: var(--ivory); font-size: 11.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 13px 22px; border-radius: 3px; border: 1px solid var(--ink); }
+  .btn:hover { background: var(--terra); border-color: var(--terra); }
+  .link { font-size: 11.5px; letter-spacing: 0.06em; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+  .meta-line { font-size: 10.5px; color: var(--muted); letter-spacing: 0.04em; }
+
+  .feature { position: relative; padding-top: 8px; }
+  .feature-main { position: relative; border: 1px solid var(--line); background: var(--paper); padding: 12px 12px 0; box-shadow: 14px 14px 0 rgba(184, 78, 39, 0.09); }
+  .feature-main img { width: 100%; height: 370px; object-fit: cover; object-position: top center; }
+  .feature-cap { display: flex; align-items: baseline; justify-content: space-between; padding: 11px 2px 12px; }
+  .feature-cap .nm { font-family: Georgia, serif; font-size: 17px; }
+  .feature-cap .mt { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--terra); font-weight: 700; }
+  .feature-cap .pr { font-size: 12px; color: var(--ink2); }
+  .float-note { position: absolute; left: -30px; bottom: 96px; background: var(--ink); color: var(--ivory); padding: 12px 15px; max-width: 215px; box-shadow: 0 14px 30px rgba(28, 25, 21, 0.16); }
+  .float-note b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 14px; line-height: 1.35; margin-bottom: 3px; }
+  .float-note span { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #D8B79E; }
+  .mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .mini { display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; }
+  .mini img { width: 58px; height: 70px; object-fit: cover; object-position: top center; background: #EFEAE0; }
+  .mini b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 14px; }
+  .mini span { font-size: 10.5px; color: var(--muted); }
+
+  /* section */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--ink); padding-top: 16px; margin-top: 8px; }
+  .section-head h2 { font-family: Georgia, serif; font-weight: 400; font-size: 30px; letter-spacing: -0.02em; margin: 0; }
+  .section-head .side { display: flex; align-items: center; gap: 14px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .side .opt { color: var(--muted); }
+  .side .opt.on { color: var(--ink); border-bottom: 1px solid var(--ink); padding-bottom: 2px; font-weight: 700; }
+  .rank-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; margin-top: 12px; }
+  .rank { display: grid; grid-template-columns: 58px 112px 1fr; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .rank-no { font-family: Georgia, serif; font-size: 34px; color: var(--terra); line-height: 1; font-style: italic; }
+  .rank img { width: 112px; height: 136px; object-fit: cover; object-position: top center; background: #EFEAE0; }
+  .rank .rb { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .rank .rn { font-family: Georgia, serif; font-size: 19px; line-height: 1.2; margin: 3px 0 2px; }
+  .rank .rm { font-size: 10.5px; color: var(--muted); }
+  .rank .rr { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+  .rank .price { font-weight: 700; font-size: 13px; }
+  .rank .match { font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--terra); font-weight: 700; }
+  .rank .why { grid-column: 3; font-family: Georgia, serif; font-style: italic; font-size: 12.5px; color: var(--ink2); margin-top: -20px; }
+  .rank .why::before { content: "↳ "; color: var(--terra); font-style: normal; }
+
+  /* why band */
+  .why-band { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 34px; background: var(--paper); border: 1px solid var(--line); padding: 24px 26px; margin: 26px 0 24px; position: relative; }
+  .why-band::before { content: ""; position: absolute; left: 0; top: 0; width: 4px; height: 100%; background: var(--terra); }
+  .wb-label { font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+  .pull { font-family: Georgia, serif; font-size: 21px; line-height: 1.38; letter-spacing: -0.01em; margin: 0 0 10px; }
+  .pull em { color: var(--terra); }
+  .weights { display: flex; flex-wrap: wrap; gap: 6px; }
+  .weights span { font-size: 9.5px; letter-spacing: 0.05em; border: 1px solid var(--line); padding: 3px 7px; border-radius: 2px; color: var(--ink2); }
+  .hidden-tags { display: flex; gap: 6px; margin-bottom: 9px; }
+  .dot-tag { font-size: 10px; letter-spacing: 0.06em; padding: 4px 9px; border-radius: 999px; border: 1px solid #E7B9A6; color: var(--terra); background: #FBEDE6; }
+  .wb-note { font-size: 11.5px; color: var(--ink2); line-height: 1.6; margin: 0 0 8px; }
+  .wb-link { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+  .ba { font-size: 11px; line-height: 1.8; color: var(--ink2); }
+  .ba b { font-weight: 700; color: var(--ink); }
+  .ba .old { color: var(--muted); text-decoration: line-through; }
+
+  /* new in */
+  .new-in { display: flex; align-items: center; gap: 24px; border-top: 1px solid var(--line); padding: 18px 0 26px; }
+  .new-copy { width: 235px; flex: 0 0 auto; }
+  .new-copy .eyebrow { color: var(--sage); margin-bottom: 6px; }
+  .new-copy h3 { font-family: Georgia, serif; font-weight: 400; font-size: 21px; margin: 0 0 6px; line-height: 1.2; }
+  .new-copy p { font-size: 11px; color: var(--ink2); margin: 0 0 8px; }
+  .new-items { display: flex; gap: 12px; flex: 1; }
+  .ni { flex: 1; }
+  .ni img { width: 100%; height: 150px; object-fit: cover; object-position: top center; background: #EFEAE0; border: 1px solid var(--line); }
+  .ni b { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 13px; margin-top: 7px; }
+  .ni span { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+  .new-cta { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 2px; white-space: nowrap; }
+  footer { border-top: 1px solid var(--line); padding: 14px 0 24px; display: flex; justify-content: space-between; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand"><b>SmartMall</b><span>Hong Kong · Personal styling</span></a>
+    <nav class="nav">
+      <a class="on">Home</a><a>Shop</a><a>Assistant</a><a>AI Agent</a><a>Feed</a><a>Stores</a><a>Wardrobe</a>
+    </nav>
+    <div class="top-right"><span>Search</span><span>Account</span><span class="bag">Bag · 2</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="strip">
+    <span>Direction 06 / 10 · Set B</span>
+    <span class="sw"><i style="background:#F5EFE4"></i><i style="background:#1C1915"></i><i style="background:#B84E27"></i><i style="background:#6F8264"></i><i style="background:#B08A4A"></i></span>
+    <span>Ivory Editorial</span>
+    <span class="r">Illustrative figures · 107 items in the catalogue</span>
+  </div>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">The personal edit · Chloe's week</div>
+      <h1>Dress for the day you <em>actually</em> have.</h1>
+      <p class="lede">A wardrobe edit built from ten answers, your closet and what you have been looking at — with the reason written next to every pick, and the colours you dislike left out.</p>
+      <div class="profile-row">
+        <span class="tag">Minimal</span><span class="tag">Smart Casual</span><span class="tag">Classic</span>
+        <span class="sw-row"><i style="background:#1F2E4D"></i><i style="background:#D8CBB4"></i><i style="background:#F2F3F5"></i><i style="background:#8A9099"></i></span>
+        <span class="tag avoid">Avoid: Pink · Coral · Red</span>
+      </div>
+      <div class="cta-row">
+        <a class="btn">Shop the edit →</a>
+        <a class="link">Edit style profile</a>
+      </div>
+      <div class="meta-line">107 pieces · 50 new clothes &amp; trousers this week · HK$300–1,500 budget · Work + Weekend</div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-main">
+        <img src="assets/p069.jpg" alt="Cream Trench Coat" />
+        <div class="feature-cap">
+          <div><div class="nm">Cream Trench Coat</div><div class="pr">Forever New · HK$1,474</div></div>
+          <div class="mt">02 · 81 match</div>
+        </div>
+      </div>
+      <div class="float-note">
+        <b>“Because you chose Classic + Smart Casual, and Work.”</b>
+        <span>Style 30 · Occasion 15 · Budget 10</span>
+      </div>
+      <div class="mini-row">
+        <div class="mini"><img src="assets/p073.jpg" alt="" /><div><b>Navy Oxford Shirt</b><span>HK$616 · 83 match</span></div></div>
+        <div class="mini"><img src="assets/p013.jpg" alt="" /><div><b>Leather Loafers</b><span>HK$1,030 · 68 match</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>For you, in order</h2>
+    <div class="side"><span class="opt">Default order</span><span class="opt on">For you</span><span class="opt">See what changed →</span></div>
+  </div>
+
+  <div class="rank-grid">
+    <div class="rank">
+      <div class="rank-no">01</div>
+      <img src="assets/p073.jpg" alt="" />
+      <div>
+        <div class="rb">Turtle Check</div>
+        <div class="rn">Navy Oxford Shirt</div>
+        <div class="rm">Navy Blue · Shirt</div>
+        <div class="rr"><span class="price">HK$616</span><span class="match">✦ 83 match</span></div>
+      </div>
+      <div class="why">“Navy is on your palette; you wear this to work.”</div>
+    </div>
+    <div class="rank">
+      <div class="rank-no">02</div>
+      <img src="assets/p069.jpg" alt="" />
+      <div>
+        <div class="rb">Forever New</div>
+        <div class="rn">Cream Trench Coat</div>
+        <div class="rm">Cream · Jacket</div>
+        <div class="rr"><span class="price">HK$1,474</span><span class="match">✦ 81 match</span></div>
+      </div>
+      <div class="why">“You saved this twice — and it fits your budget.”</div>
+    </div>
+    <div class="rank">
+      <div class="rank-no">03</div>
+      <img src="assets/p013.jpg" alt="" />
+      <div>
+        <div class="rb">Northward</div>
+        <div class="rn">Leather Penny Loafers</div>
+        <div class="rm">Brown · Shoes</div>
+        <div class="rr"><span class="price">HK$1,030</span><span class="match">✦ 68 match</span></div>
+      </div>
+      <div class="why">“Completes the work look; you own no loafers.”</div>
+    </div>
+    <div class="rank">
+      <div class="rank-no">04</div>
+      <img src="assets/p071.jpg" alt="" />
+      <div>
+        <div class="rb">Benetton</div>
+        <div class="rn">Blue Knit Sweater</div>
+        <div class="rm">Blue · Sweater</div>
+        <div class="rr"><span class="price">HK$694</span><span class="match">✦ 62 match</span></div>
+      </div>
+      <div class="why">“Minimal knit for the office — and no duplicate in your closet.”</div>
+    </div>
+  </div>
+
+  <section class="why-band">
+    <div>
+      <div class="wb-label">Why these picks</div>
+      <p class="pull">“Because you chose <em>Minimal, Smart Casual and Classic</em> — and asked us to hide Pink, Coral and Red.”</p>
+      <div class="weights">
+        <span>Style 30 / 30</span><span>Colour 20 / 20</span><span>Occasion 15 / 15</span><span>Budget 10 / 10</span><span>Wardrobe 5 / 10</span><span>Behaviour 3 / 15</span>
+      </div>
+    </div>
+    <div>
+      <div class="wb-label">What we hid for you</div>
+      <div class="hidden-tags"><span class="dot-tag">Pink</span><span class="dot-tag">Coral</span><span class="dot-tag">Red</span></div>
+      <p class="wb-note"><b>19 items</b> in colours you asked to avoid are left out of this edit — they stay findable by search.</p>
+      <a class="wb-link">Adjust avoid list</a>
+    </div>
+    <div>
+      <div class="wb-label">Before → after your answers</div>
+      <div class="ba">
+        <b>Default</b> <span class="old">p001 · p002 · p003</span><br/>
+        <b>For you</b> p073 · p069 · p013<br/>
+        <b>Style match in top 4</b> 4 / 4
+      </div>
+      <p class="wb-note" style="margin-top:8px">Same catalogue, different order — and every point traceable to an answer.</p>
+    </div>
+  </section>
+
+  <section class="new-in">
+    <div class="new-copy">
+      <div class="eyebrow">Just landed</div>
+      <h3>50 new clothes &amp; trousers</h3>
+      <p>New tops, shirts, knitwear, sweatshirts, jackets, jeans, trousers, track pants and shorts.</p>
+      <a class="new-cta">Shop the new 50 →</a>
+    </div>
+    <div class="new-items">
+      <div class="ni"><img src="assets/p106.jpg" alt="" style="object-position:center 72%" /><b>White Jeans</b><span>HK$616 · new</span></div>
+      <div class="ni"><img src="assets/p101.jpg" alt="" /><b>Washed Blue Jacket</b><span>HK$1,396 · new</span></div>
+      <div class="ni"><img src="assets/p095.jpg" alt="" /><b>Green Sweater</b><span>HK$772 · new</span></div>
+      <div class="ni"><img src="assets/p076.jpg" alt="" /><b>Beige Striped Top</b><span>HK$351 · new</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SmartMall · FYP concept · Direction 06 — Ivory Editorial</span>
+    <span>#F5EFE4 · #1C1915 · #B84E27 · #6F8264 · #B08A4A</span>
+  </footer>
+</div>
+</body>
+</html>

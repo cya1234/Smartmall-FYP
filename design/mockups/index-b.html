@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SmartMall — Set B: five colour + layout directions</title>
+<style>
+  :root { --bg: #F4F1EA; --ink: #171614; --muted: #6E685E; --line: #E1DACE; --card: #FCFAF6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; width: 100%; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 42px 34px 60px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ink); padding-bottom: 14px; }
+  .top b { font-family: Georgia, serif; font-size: 22px; font-weight: 700; }
+  .top a { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 42px; letter-spacing: -0.02em; margin: 26px 0 10px; line-height: 1.08; }
+  h1 em { color: #9E4A5C; }
+  .lede { color: var(--muted); max-width: 62ch; margin: 0 0 8px; }
+  .note { font-size: 11.5px; color: var(--muted); margin: 0 0 26px; }
+  .list { display: flex; flex-direction: column; gap: 26px; }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .item-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 15px 20px; }
+  .item-head .no { font-family: Georgia, serif; font-style: italic; font-size: 16px; color: var(--muted); }
+  .item-head b { font-family: Georgia, serif; font-size: 21px; font-weight: 400; }
+  .item-head .sub { color: var(--muted); font-size: 12px; }
+  .item-head a { margin-left: auto; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+  .sw { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: middle; }
+  .sw i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.18); }
+  .item img { border-top: 1px solid var(--line); }
+  .foot { margin-top: 34px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <b>SmartMall</b>
+    <a href="index.html">← Set A (dark purple)</a>
+  </div>
+  <h1>Set B — five colour <em>and layout</em> directions</h1>
+  <p class="lede">Five alternative visual directions for the 8 Jan demo. Each changes the palette, typography and layout, and shows a different key screen so you can see how the system behaves; any direction can be applied across the whole site.</p>
+  <p class="note">Concept mockups only — illustrative figures (107 items after the 50-item clothes &amp; trousers addition). Real photos from the catalogue and a real CatVTON result.</p>
+
+  <div class="list">
+    <section class="item">
+      <div class="item-head"><span class="no">06</span><b>Ivory Editorial</b><span class="sub">Home / For You · warm magazine layout</span><span class="sw"><i style="background:#F5EFE4"></i><i style="background:#1C1915"></i><i style="background:#B84E27"></i><i style="background:#6F8264"></i><i style="background:#B08A4A"></i></span><a href="06-ivory-editorial.html">Open →</a></div>
+      <a href="06-ivory-editorial.html"><img src="shots/06-ivory-editorial.png" alt="Ivory Editorial — Home" /></a>
+    </section>
+    <section class="item">
+      <div class="item-head"><span class="no">07</span><b>Acid Grid</b><span class="sub">Shop + Why drawer · neo-brutalist grid</span><span class="sw"><i style="background:#D8FF3E"></i><i style="background:#0B0B0B"></i><i style="background:#F5F1E6"></i><i style="background:#2E4BFF"></i><i style="background:#FF5A26"></i></span><a href="07-acid-grid.html">Open →</a></div>
+      <a href="07-acid-grid.html"><img src="shots/07-acid-grid.png" alt="Acid Grid — Shop and Why drawer" /></a>
+    </section>
+    <section class="item">
+      <div class="item-head"><span class="no">08</span><b>Deep Lagoon</b><span class="sub">Product page · dark glass bento</span><span class="sw"><i style="background:#041B24"></i><i style="background:#45E8C9"></i><i style="background:#A7F6E6"></i><i style="background:#F5ECDB"></i><i style="background:#2E788F"></i></span><a href="08-deep-lagoon.html">Open →</a></div>
+      <a href="08-deep-lagoon.html"><img src="shots/08-deep-lagoon.png" alt="Deep Lagoon — Product page" /></a>
+    </section>
+    <section class="item">
+      <div class="item-head"><span class="no">09</span><b>Blush Atelier</b><span class="sub">Wheel + reveal · soft centred lookbook</span><span class="sw"><i style="background:#FBF1EC"></i><i style="background:#C96F80"></i><i style="background:#D9B97E"></i><i style="background:#3D2236"></i><i style="background:#FFF9F5"></i></span><a href="09-blush-atelier.html">Open →</a></div>
+      <a href="09-blush-atelier.html"><img src="shots/09-blush-atelier.png" alt="Blush Atelier — Wheel and reveal" /></a>
+    </section>
+    <section class="item">
+      <div class="item-head"><span class="no">10</span><b>Midnight Gold</b><span class="sub">Try-on studio · cinematic split-screen</span><span class="sw"><i style="background:#0A0908"></i><i style="background:#D4B06A"></i><i style="background:#F3ECE0"></i><i style="background:#5B1E2B"></i><i style="background:#13110E"></i></span><a href="10-midnight-gold.html">Open →</a></div>
+      <a href="10-midnight-gold.html"><img src="shots/10-midnight-gold.png" alt="Midnight Gold — Try-on salon" /></a>
+    </section>
+  </div>
+
+  <div class="foot"><span>SmartMall · FYP · UI concepts Set B · 16 Dec 2026</span><span>Concept mockups only — not production code</span></div>
+</main>
+</body>
+</html>

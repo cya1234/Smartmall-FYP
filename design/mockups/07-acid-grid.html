@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction 07 — Acid Grid · Shop + Why</title>
+<style>
+  :root {
+    --lime: #D8FF3E; --black: #0B0B0B; --paper: #F5F1E6; --white: #FFFFFF;
+    --blue: #2E4BFF; --orange: #FF5A26; --grey: #D8D3C6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--paper); color: var(--black); font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img { display: block; max-width: 100%; }
+  .display { font-family: "Arial Black", "Arial Bold", "Segoe UI", Impact, sans-serif; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+  .mono { font-family: Consolas, "Courier New", monospace; }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 0 30px; }
+
+  /* topbar */
+  .topbar { background: var(--black); color: var(--white); border-bottom: 3px solid var(--black); }
+  .topbar-in { max-width: 1300px; margin: 0 auto; padding: 0 30px; height: 62px; display: flex; align-items: center; gap: 22px; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-mark { width: 34px; height: 34px; background: var(--lime); color: var(--black); display: inline-flex; align-items: center; justify-content: center; font-family: "Arial Black", sans-serif; font-size: 14px; border: 2px solid var(--lime); }
+  .brand b { font-family: "Arial Black", sans-serif; font-size: 17px; letter-spacing: 0.02em; }
+  .nav { display: flex; gap: 4px; margin-left: 8px; }
+  .nav a { font-family: Consolas, monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 7px 10px; color: #EDEAE0; }
+  .nav a.on { background: var(--lime); color: var(--black); font-weight: 700; }
+  .top-right { margin-left: auto; display: flex; gap: 6px; }
+  .tbtn { font-family: Consolas, monospace; font-size: 11px; text-transform: uppercase; border: 2px solid #fff; color: #fff; background: transparent; padding: 6px 10px; }
+  .tbtn.on { background: var(--lime); color: var(--black); border-color: var(--lime); font-weight: 700; }
+
+  /* ticker */
+  .ticker { background: var(--lime); border-bottom: 3px solid var(--black); overflow: hidden; }
+  .ticker-in { display: flex; gap: 26px; align-items: center; white-space: nowrap; padding: 7px 30px; font-family: Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  .ticker .star { color: var(--blue); }
+
+  /* heading */
+  .head { display: flex; align-items: flex-end; gap: 18px; padding: 22px 0 12px; }
+  .head h1 { font-family: "Arial Black", sans-serif; font-size: 66px; line-height: 0.86; margin: 0; letter-spacing: -0.045em; }
+  .for-you-box { background: var(--blue); color: #fff; padding: 9px 14px; font-family: "Arial Black", sans-serif; font-size: 15px; letter-spacing: 0.01em; border: 3px solid var(--black); box-shadow: 5px 5px 0 var(--black); margin-bottom: 8px; }
+  .head-meta { margin-left: auto; text-align: right; font-family: Consolas, monospace; font-size: 10.5px; line-height: 1.7; text-transform: uppercase; }
+  .head-meta .sw { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 4px; }
+  .head-meta .sw i { width: 12px; height: 12px; display: inline-block; border: 1.5px solid var(--black); }
+
+  /* profile bar */
+  .profile-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; background: var(--white); border: 2px solid var(--black); box-shadow: 5px 5px 0 var(--black); padding: 9px 12px; margin-bottom: 12px; }
+  .p-label { font-family: Consolas, monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; background: var(--black); color: var(--lime); padding: 4px 7px; }
+  .chip { font-family: Consolas, monospace; font-size: 10.5px; border: 1.5px solid var(--black); padding: 4px 8px; background: var(--paper); white-space: nowrap; }
+  .chip.on { background: var(--lime); font-weight: 700; }
+  .chip.avoid { background: #FFE0D2; border-color: var(--orange); color: #9A2A00; font-weight: 700; }
+  .profile-bar .edit { margin-left: auto; font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; text-transform: uppercase; background: var(--black); color: #fff; padding: 5px 10px; border: 2px solid var(--black); }
+
+  /* filter row */
+  .filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .f-chip { font-family: Consolas, monospace; font-size: 10.5px; text-transform: uppercase; padding: 6px 11px; border: 2px solid var(--black); background: var(--white); }
+  .f-chip.on { background: var(--black); color: var(--lime); font-weight: 700; }
+  .filters .sort { margin-left: auto; font-family: Consolas, monospace; font-size: 10.5px; text-transform: uppercase; border-bottom: 2px solid var(--black); padding-bottom: 2px; }
+
+  /* grid */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { position: relative; background: var(--white); border: 2.5px solid var(--black); box-shadow: 5px 5px 0 var(--black); }
+  .card.sel { box-shadow: 8px 8px 0 var(--blue); border-color: var(--black); outline: 3px solid var(--lime); outline-offset: -7px; }
+  .card-media { position: relative; height: 218px; overflow: hidden; background: #EDE9DD; border-bottom: 2.5px solid var(--black); }
+  .card-media img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .badge { position: absolute; top: 8px; left: 8px; background: var(--black); color: var(--lime); font-family: Consolas, monospace; font-size: 10px; font-weight: 700; padding: 4px 7px; text-transform: uppercase; }
+  .badge.new { background: var(--blue); color: #fff; left: auto; right: 8px; }
+  .card-body { padding: 9px 10px 10px; }
+  .c-brand { font-family: Consolas, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #5E594E; }
+  .c-name { font-family: "Arial Black", sans-serif; font-size: 13.5px; line-height: 1.18; margin: 3px 0 3px; text-transform: uppercase; }
+  .c-meta { font-family: Consolas, monospace; font-size: 9.5px; color: #5E594E; text-transform: uppercase; }
+  .c-row { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
+  .c-price { font-family: "Arial Black", sans-serif; font-size: 14px; }
+  .c-reason { font-family: Consolas, monospace; font-size: 9px; background: var(--lime); border: 1.5px solid var(--black); padding: 2px 5px; }
+  .c-why { position: absolute; top: 8px; right: 8px; background: var(--lime); border: 2px solid var(--black); font-family: "Arial Black", sans-serif; font-size: 9px; padding: 4px 7px; letter-spacing: 0.02em; }
+  .new-ribbon { background: var(--lime); border-top: 2.5px solid var(--black); border-bottom: 2.5px solid var(--black); margin: 20px 0 0; padding: 8px 30px; display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
+
+  /* drawer */
+  .backdrop { position: fixed; inset: 0; background: rgba(11, 11, 11, 0.42); z-index: 30; }
+  .drawer { position: fixed; z-index: 40; right: 26px; top: 86px; max-height: calc(100vh - 106px); width: 430px; background: var(--paper); border: 3px solid var(--black); box-shadow: 10px 10px 0 var(--lime); display: flex; flex-direction: column; overflow: hidden; }
+  .d-head { background: var(--lime); border-bottom: 3px solid var(--black); padding: 12px 15px; display: flex; align-items: center; justify-content: space-between; }
+  .d-head h3 { font-family: "Arial Black", sans-serif; font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .d-close { width: 28px; height: 28px; border: 2px solid var(--black); background: var(--white); font-family: "Arial Black", sans-serif; font-size: 12px; line-height: 1; }
+  .d-body { padding: 14px 15px 12px; overflow: hidden; }
+  .d-prod { display: flex; gap: 11px; align-items: center; background: var(--white); border: 2.5px solid var(--black); padding: 9px; box-shadow: 4px 4px 0 var(--black); }
+  .d-prod img { width: 62px; height: 74px; object-fit: cover; object-position: top center; border: 2px solid var(--black); }
+  .d-prod .fn { font-family: "Arial Black", sans-serif; font-size: 13px; text-transform: uppercase; line-height: 1.2; }
+  .d-prod .fm { font-family: Consolas, monospace; font-size: 10px; color: #5E594E; margin-top: 3px; }
+  .d-score { margin-left: auto; text-align: center; }
+  .d-score b { display: block; font-family: "Arial Black", sans-serif; font-size: 34px; line-height: 0.9; }
+  .d-score span { font-family: Consolas, monospace; font-size: 8px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .d-sub { font-family: Consolas, monospace; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin: 14px 0 7px; display: flex; align-items: center; gap: 6px; }
+  .d-sub::after { content: ""; flex: 1; border-top: 2px solid var(--black); }
+  .rrow { display: grid; grid-template-columns: 70px 1fr 46px; gap: 8px; align-items: center; margin-bottom: 5px; font-family: Consolas, monospace; font-size: 10.5px; }
+  .rrow .bar { height: 13px; border: 2px solid var(--black); background: var(--white); }
+  .rrow .bar i { display: block; height: 100%; background: var(--lime); }
+  .rrow.alt .bar i { background: var(--blue); }
+  .rrow b { text-align: right; }
+  .d-why { font-family: Consolas, monospace; font-size: 10px; color: #3C382F; line-height: 1.55; margin: 1px 0 8px; }
+  .d-hide { background: #FFE0D2; border: 2.5px solid var(--orange); padding: 9px 10px; font-family: Consolas, monospace; font-size: 10px; line-height: 1.5; margin-top: 8px; }
+  .d-hide b { font-family: "Arial Black", sans-serif; font-size: 10.5px; }
+  .d-actions { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+  .b-btn { font-family: "Arial Black", sans-serif; font-size: 10.5px; text-transform: uppercase; padding: 10px 12px; border: 2.5px solid var(--black); background: var(--white); box-shadow: 3px 3px 0 var(--black); }
+  .b-btn.lime { background: var(--lime); }
+  .b-btn.blue { background: var(--blue); color: #fff; }
+  .d-foot { font-family: Consolas, monospace; font-size: 9px; color: #5E594E; line-height: 1.55; margin-top: 9px; border-top: 2px solid var(--black); padding-top: 7px; }
+  .d-ba { background: var(--white); border: 2px solid var(--black); padding: 8px 10px; font-family: Consolas, monospace; font-size: 10px; line-height: 1.65; margin-top: 10px; }
+  .d-ba b { font-family: 'Arial Black', sans-serif; font-size: 9.5px; text-transform: uppercase; }
+
+  footer { border-top: 3px solid var(--black); margin-top: 24px; padding: 11px 0 18px; display: flex; justify-content: space-between; font-family: Consolas, monospace; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand"><span class="brand-mark">SM</span><b>SMARTMALL</b></a>
+    <nav class="nav"><a>Home</a><a class="on">Shop</a><a>Assistant</a><a>AI Agent</a><a>Feed</a><a>Stores</a><a>Wardrobe</a></nav>
+    <div class="top-right"><span class="tbtn">EN</span><span class="tbtn">♡ 1</span><span class="tbtn on">Bag · 2</span></div>
+  </div>
+</header>
+<div class="ticker"><div class="ticker-in">
+  <span>50 new clothes &amp; trousers just landed</span><span class="star">★</span>
+  <span>For you, explained</span><span class="star">★</span>
+  <span>Wheel → coupon + style boost</span><span class="star">★</span>
+  <span>3D turntable — built last</span><span class="star">★</span>
+  <span>107 pieces · 34 subcategories</span>
+</div></div>
+
+<main class="wrap">
+  <div class="head">
+    <h1>Shop.</h1>
+    <div class="for-you-box">FOR YOU ✦</div>
+    <div class="head-meta">
+      Sorted by 10 answers — not by bestsellers<br/>
+      Direction 07 / 10 · Acid Grid
+      <span class="sw"><i style="background:#D8FF3E"></i><i style="background:#0B0B0B"></i><i style="background:#F5F1E6"></i><i style="background:#2E4BFF"></i><i style="background:#FF5A26"></i></span>
+    </div>
+  </div>
+
+  <div class="profile-bar">
+    <span class="p-label">Profile</span>
+    <span class="chip on">Minimal</span><span class="chip on">Smart Casual</span><span class="chip on">Classic</span>
+    <span class="chip">Navy</span><span class="chip">Beige</span><span class="chip">White</span>
+    <span class="chip">Work</span><span class="chip">HK$300–1,500</span>
+    <span class="chip avoid">AVOID: PINK/CORAL/RED ×19</span>
+    <a class="edit">Edit profile ↗</a>
+  </div>
+
+  <div class="filters">
+    <span class="f-chip on">All · 107</span><span class="f-chip">Apparel · 84</span><span class="f-chip">Footwear</span><span class="f-chip">Accessories</span><span class="f-chip">Beauty</span><span class="f-chip">Winter</span>
+    <span class="sort">Sort: For you ▼</span>
+  </div>
+
+  <div class="grid">
+    <article class="card sel">
+      <div class="card-media"><img src="assets/p073.jpg" alt="" /><span class="badge">✦ 83 match</span><span class="c-why">WHY? →</span></div>
+      <div class="card-body"><div class="c-brand">Turtle Check</div><div class="c-name">Navy Oxford Shirt</div><div class="c-meta">Navy Blue · Shirt · HK$616</div>
+        <div class="c-row"><span class="c-price">HK$616</span><span class="c-reason">NAVY · WORK</span></div></div>
+    </article>
+    <article class="card">
+      <div class="card-media"><img src="assets/p069.jpg" alt="" /><span class="badge">✦ 81 match</span></div>
+      <div class="card-body"><div class="c-brand">Forever New</div><div class="c-name">Cream Trench Coat</div><div class="c-meta">Cream · Jacket · HK$1,474</div>
+        <div class="c-row"><span class="c-price">HK$1,474</span><span class="c-reason">CLASSIC · WORK</span></div></div>
+    </article>
+    <article class="card">
+      <div class="card-media"><img src="assets/p101.jpg" alt="" /><span class="badge">✦ 64 match</span><span class="badge new">NEW</span></div>
+      <div class="card-body"><div class="c-brand">Forever New</div><div class="c-name">Washed Blue Jacket</div><div class="c-meta">Blue · Jacket · HK$1,396</div>
+        <div class="c-row"><span class="c-price">HK$1,396</span><span class="c-reason">BLUE · NEW IN</span></div></div>
+    </article>
+    <article class="card">
+      <div class="card-media"><img src="assets/p013.jpg" alt="" /><span class="badge">✦ 68 match</span></div>
+      <div class="card-body"><div class="c-brand">Northward</div><div class="c-name">Leather Penny Loafers</div><div class="c-meta">Brown · Shoes · HK$1,030</div>
+        <div class="c-row"><span class="c-price">HK$1,030</span><span class="c-reason">CLASSIC · OFFICE</span></div></div>
+    </article>
+    <article class="card">
+      <div class="card-media"><img src="assets/p071.jpg" alt="" /><span class="badge">✦ 62 match</span></div>
+      <div class="card-body"><div class="c-brand">Benetton</div><div class="c-name">Blue Knit Sweater</div><div class="c-meta">Blue · Sweater · HK$694</div>
+        <div class="c-row"><span class="c-price">HK$694</span><span class="c-reason">MINIMAL · WORK</span></div></div>
+    </article>
+    <article class="card">
+      <div class="card-media"><img src="assets/p106.jpg" alt="" /><span class="badge">✦ 60 match</span><span class="badge new">NEW</span></div>
+      <div class="card-body"><div class="c-brand">Deni Yo</div><div class="c-name">White Jeans</div><div class="c-meta">White · Jeans · HK$616</div>
+        <div class="c-row"><span class="c-price">HK$616</span><span class="c-reason">WHITE · NEW IN</span></div></div>
+    </article>
+    <article class="card">
+      <div class="card-media"><img src="assets/p065.jpg" alt="" /><span class="badge">✦ 58 match</span></div>
+      <div class="card-body"><div class="c-brand">Forever New</div><div class="c-name">Black Midi Dress</div><div class="c-meta">Black · Dress · HK$928</div>
+        <div class="c-row"><span class="c-price">HK$928</span><span class="c-reason">CLASSIC · WORK</span></div></div>
+    </article>
+    <article class="card">
+      <div class="card-media"><img src="assets/p076.jpg" alt="" /><span class="badge">✦ 51 match</span><span class="badge new">NEW</span></div>
+      <div class="card-body"><div class="c-brand">s.Oliver</div><div class="c-name">Beige Striped Top</div><div class="c-meta">Beige · Top · HK$351</div>
+        <div class="c-row"><span class="c-price">HK$351</span><span class="c-reason">BEIGE · NEW IN</span></div></div>
+    </article>
+  </div>
+
+  <div class="new-ribbon"><span>✦ 50 new clothes &amp; trousers · p075–p124</span><span>25 women / 25 men · 17 colours · HK$195–HK$1,396</span></div>
+
+  <footer><span>SmartMall · FYP concept · Direction 07 — Acid Grid</span><span>#D8FF3E · #0B0B0B · #F5F1E6 · #2E4BFF · #FF5A26</span></footer>
+</main>
+
+<div class="backdrop"></div>
+<aside class="drawer">
+  <div class="d-head"><h3>Why this? ✕</h3><span class="mono" style="font-size:9.5px;font-weight:700">SPS = 83 / 100</span></div>
+  <div class="d-body">
+    <div class="d-prod">
+      <img src="assets/p073.jpg" alt="" />
+      <div><div class="fn">Navy Oxford Shirt</div><div class="fm">Turtle Check · Navy Blue · HK$616</div></div>
+      <div class="d-score"><b>83</b><span>match</span></div>
+    </div>
+
+    <div class="d-sub">Because you chose</div>
+    <div class="rrow"><span>STYLE</span><div class="bar"><i style="width:100%"></i></div><b>30 / 30</b></div>
+    <div class="d-why">Minimal + Smart Casual + Classic → both style tags match.</div>
+    <div class="rrow"><span>COLOUR</span><div class="bar"><i style="width:100%"></i></div><b>20 / 20</b></div>
+    <div class="d-why">Navy Blue is on your palette.</div>
+    <div class="rrow"><span>OCCASION</span><div class="bar"><i style="width:100%"></i></div><b>15 / 15</b></div>
+    <div class="d-why">Tagged Work — one of your occasions.</div>
+    <div class="rrow"><span>BUDGET</span><div class="bar"><i style="width:100%"></i></div><b>10 / 10</b></div>
+    <div class="d-why">HK$616 fits your HK$300–1,500 budget.</div>
+    <div class="rrow alt"><span>WARDROBE</span><div class="bar"><i style="width:50%"></i></div><b>5 / 10</b></div>
+    <div class="d-why">You own one shirt — this is a second, different cut.</div>
+    <div class="rrow alt"><span>BEHAVIOUR</span><div class="bar"><i style="width:20%"></i></div><b>3 / 15</b></div>
+    <div class="d-why">You viewed this once this week.</div>
+
+    <div class="d-hide"><b>✕ 19 ITEMS HIDDEN</b><br/>Pink, Coral and Red were left out of For You because you asked to avoid them. Still findable by search.</div>
+
+    <div class="d-sub">Before → after</div>
+    <div class="d-ba"><b>Default</b> &nbsp;p001 → p002 → p003<br/><b>For you</b> &nbsp;p073 → p069 → p101<br/><b>Hidden</b> &nbsp;19 pink / coral / red items</div>
+
+    <div class="d-actions">
+      <button class="b-btn lime">Not for me</button>
+      <button class="b-btn">♡ Save</button>
+      <button class="b-btn blue">Edit answers</button>
+    </div>
+    <div class="d-foot">Deterministic: same answers + wardrobe + views → same order. Scores are illustrative in this mockup.<br/>Reset personalisation · Show what changed</div>
+  </div>
+</aside>
+</body>
+</html>
