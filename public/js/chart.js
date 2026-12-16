@@ -49,7 +49,7 @@ export function renderPriceChart(container, history, forecast, options = {}) {
       forecast.map((f, i) => [x(nHist + i), y(f.upper * r)]));
     const dn = [[x(nHist - 1), y(hist[nHist - 1])]].concat(
       forecast.map((f, i) => [x(nHist + i), y(f.lower * r)]));
-    band = `<polygon points="${polyline(up)} ${polyline(dn.reverse())}" fill="rgba(255,138,102,0.18)" stroke="none"/>`;
+      band = `<polygon points="${polyline(up)} ${polyline(dn.reverse())}" fill="var(--acid-soft-orange)" stroke="none"/>`;
   }
 
   // Y gridlines + labels
@@ -59,8 +59,8 @@ export function renderPriceChart(container, history, forecast, options = {}) {
   for (let i = 0; i <= ticks; i++) {
     const v = lo + ((hi - lo) * i) / ticks;
     const yy = y(v);
-    grid += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
-    yLabels += `<text x="${padL - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#9AA3B2">${sym}${v.toFixed(0)}</text>`;
+      grid += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="var(--acid-divider)" stroke-width="1"/>`;
+      yLabels += `<text x="${padL - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--acid-muted)">${sym}${v.toFixed(0)}</text>`;
   }
 
   // X date labels (4 evenly spaced)
@@ -71,28 +71,28 @@ export function renderPriceChart(container, history, forecast, options = {}) {
     const idx = Math.min(i, dates.length - 1);
     const d = new Date(dates[idx].t);
     const text = d.toLocaleDateString(isZh() ? 'zh-HK' : 'en-US', { month: 'short', day: 'numeric' });
-    xLabels += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#9AA3B2">${text}</text>`;
+      xLabels += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="var(--acid-muted)">${text}</text>`;
   }
 
   // Marker for "now" (last history point).
   const nowX = x(nHist - 1);
   const nowY = y(hist[nHist - 1]);
-  const nowMarker = `<line x1="${nowX}" y1="${padT}" x2="${nowX}" y2="${H - padB}" stroke="rgba(255,255,255,0.26)" stroke-width="1" stroke-dasharray="3 3"/><text x="${nowX}" y="${padT - 4}" text-anchor="middle" font-size="10" fill="#9AA3B2" font-weight="700">NOW</text>`;
+    const nowMarker = `<line x1="${nowX}" y1="${padT}" x2="${nowX}" y2="${H - padB}" stroke="var(--acid-border)" stroke-width="1" stroke-dasharray="3 3"/><text x="${nowX}" y="${padT - 4}" text-anchor="middle" font-size="10" fill="var(--acid-muted)" font-weight="700">NOW</text>`;
 
   const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Price trend chart">
     <defs>
       <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#8B7BFF" stop-opacity="0.28"/>
-        <stop offset="100%" stop-color="#8B7BFF" stop-opacity="0"/>
+          <stop offset="0%" stop-color="var(--acid-blue)" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="var(--acid-blue)" stop-opacity="0"/>
       </linearGradient>
     </defs>
     ${grid}
     ${yLabels}
     <polygon points="${area(histPts, H - padB)}" fill="url(#areaGrad)"/>
     ${band}
-    <polyline points="${polyline(histPts)}" fill="none" stroke="#8B7BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-    <polyline points="${polyline(forePts)}" fill="none" stroke="#FF8A66" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${nowX}" cy="${nowY}" r="4.5" fill="#8B7BFF" stroke="#0A0C11" stroke-width="2"/>
+      <polyline points="${polyline(histPts)}" fill="none" stroke="var(--acid-blue)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="${polyline(forePts)}" fill="none" stroke="var(--acid-orange)" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="${nowX}" cy="${nowY}" r="4.5" fill="var(--acid-blue)" stroke="var(--acid-card)" stroke-width="2"/>
     ${nowMarker}
     ${xLabels}
   </svg>`;

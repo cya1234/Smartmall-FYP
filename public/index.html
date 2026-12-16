@@ -2,10 +2,22 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartMall — 香港時尚網購</title>
-  <meta name="description" content="描述場合就有搭配建議、上傳照片找同款、預測價格走勢、門市現貨導航。香港本地取貨與付款。" />
-  <link rel="stylesheet" href="/css/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F5F1E6" />
+    <script>
+      // Apply the saved theme before first paint (Acid Grid light is the default).
+      // ?theme=dark|light previews a theme without changing the saved preference.
+      try {
+        var qTheme = new URLSearchParams(location.search).get('theme');
+        if (qTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+        else if (qTheme === 'light') document.documentElement.removeAttribute('data-theme');
+        else if (localStorage.getItem('smartmall-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
+    <title>SmartMall — 香港時尚網購</title>
+    <meta name="description" content="描述場合就有搭配建議、上傳照片找同款、預測價格走勢、門市現貨導航。香港本地取貨與付款。" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/acid.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>" />
 </head>
 <body>
@@ -34,8 +46,9 @@
       <a href="#/memory" data-nav data-route="memory" data-i18n="nav.memory">我的</a>
     </nav>
 
-    <div class="topbar-actions">
-      <button class="lang-toggle" id="lang-toggle" title="Switch language / 切換語言">EN</button>
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" title="Dark mode / 深色模式" aria-label="Switch to dark mode / 切換深色模式" aria-pressed="false">☾</button>
+        <button class="lang-toggle" id="lang-toggle" title="Switch language / 切換語言">EN</button>
       <a href="#/login" id="account-link" class="lang-toggle" style="text-decoration:none" title="登入 / Log in">👤</a>
       <a href="#/notifications" class="lang-toggle" style="text-decoration:none;position:relative" title="通知 / Notifications" aria-label="通知">🔔<span class="badge" id="notif-count" style="display:none"></span></a>
       <a href="#/wishlist" class="lang-toggle" style="text-decoration:none" title="收藏 / Saved">❤</a>
@@ -45,9 +58,21 @@
       </a>
     </div>
     <button class="nav-toggle" id="nav-toggle" aria-label="Menu">☰</button>
-  </header>
+    </header>
 
-  <main id="app" class="app"></main>
+    <div class="acid-ticker" id="acid-ticker" aria-hidden="true">
+      <div class="tk">
+        <span>107 pieces in the catalogue</span><span class="px-dot"></span>
+        <span>50 new clothes &amp; trousers</span><span class="px-dot"></span>
+        <span>For you, explained</span><span class="px-dot"></span>
+        <span>Local AI try-on</span><span class="px-dot"></span>
+        <span>Acid Grid + pixel</span><span class="px-dot"></span>
+        <span>FYP demo · 8 Jan 2027</span><span class="px-dot"></span>
+      </div>
+    </div>
+    <div class="pixel-rule" aria-hidden="true"></div>
+
+    <main id="app" class="app"></main>
 
   <footer class="footer">
     <div class="footer-inner">
@@ -72,6 +97,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/js/app.js"></script>
-</body>
+    <script type="module" src="/js/pixel.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
 </html>
