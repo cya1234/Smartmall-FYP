@@ -130,11 +130,13 @@ def categories_of(ids):
         cats[pid] = prod.get("category")
     return cats
 
-# Discover a probe query that spans categories: after the catalogue became fashion-only,
-# "black" returns apparel almost exclusively, so preferring a category could not change
-# the order and the assertion depended on the catalogue rather than on the behaviour.
+# Discover a probe query that spans categories. With the 107-item catalogue (50 clothes
+# and trousers added 16 Dec), "black" and "shirt" return apparel only and "外套" is
+# apparel-only too, so the probe list includes queries that still cross categories
+# ("winter" -> Apparel + Winter & Snow, "cold" -> Footwear + Winter & Snow). The
+# assertion is about behaviour (a category preference reorders), not about a fixed query.
 probe = None
-for q in ("black", "bag", "shirt", "外套", "針織", "連身裙", "shoes"):
+for q in ("winter", "cold", "black", "bag", "shirt", "外套", "針織", "連身裙", "shoes"):
     ids = alternatives(q)
     if len(ids) >= 2 and len(set(categories_of(ids).values())) >= 2:
         probe = q

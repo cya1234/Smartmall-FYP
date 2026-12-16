@@ -126,10 +126,15 @@ print("\n== new CLIP visual search ==")
 st = get("/api/visual-search/status")
 clip_on = st.get("online") is True
 if clip_on:
-    check("clip online", True, f"{st.get('model')} on {st.get('gpu')}, {st.get('indexed')} indexed")
-    vs = post("/api/visual-search", {"query": "a blue ski jacket"})
-    check("clip retrieval", vs.get("engine") == "clip" and vs["results"][0]["id"] in ("p031", "p007"),
-          f"top={vs['results'][0]['id']} {vs.get('tookMs')}ms")
+       check("clip online", True, f"{st.get('model')} on {st.get('gpu')}, {st.get('indexed')} indexed")
+       vs = post("/api/visual-search", {"query": "a blue ski jacket"})
+       # Top-3 rather than top-1: with the 107-item catalogue (50 clothes/trousers
+       # added 16 Dec) a padded jacket can outrank the ski jacket on text similarity.
+       # This matches the retrieval criterion in tools/test_clip_search.py: an expected
+       # item (the blue ski jacket p031 or the navy puffer p007) in the top 3.
+       top3 = [r["id"] for r in vs.get("results", [])[:3]]
+       check("clip retrieval", vs.get("engine") == "clip" and any(pid in ("p031", "p007") for pid in top3),
+             f"top3={top3} {vs.get('tookMs')}ms")
 else:
     # CLIP is stopped on purpose (it holds ~640 MiB of VRAM). The site must
     # still answer visual search from the colour fallback.

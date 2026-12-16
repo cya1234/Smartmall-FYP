@@ -61,15 +61,20 @@ await check('English sizing question routes to size', async () => {
 });
 
 console.log('\n== the model never supplies numbers ==');
-await check('budget comes from extractEntities, not the model', async () => {
-  const r = await llm.routeWithLLM('幫我配一套，預算800蚊左右', 'zh');
-  assert.ok(r);
-  // 800 HKD -> ~102.56 USD by the deterministic extractor
-  assert.ok(r.entities.budget > 90 && r.entities.budget < 110, `budget=${r.entities.budget}`);
-  const outfit = r.plan.find((s) => s.tool === 'build_outfit');
-  assert.ok(outfit, 'expected build_outfit');
-  assert.ok(outfit.params.budget > 90, 'budget must flow through from the extractor');
-});
+  await check('budget comes from extractEntities, not the model', async () => {
+    const r = await llm.routeWithLLM('幫我配一套，預算800蚊左右', 'zh');
+    assert.ok(r);
+    // 800 HKD -> ~102.56 USD by the deterministic extractor
+    assert.ok(r.entities.budget > 90 && r.entities.budget < 110, `budget=${r.entities.budget}`);
+    // The outfit intent now recalls the wardrobe (build_outfit went with the blind box);
+    // a product request must carry the extracted budget into search_products.
+    const outfit = r.plan.find((s) => s.tool === 'recall_wardrobe');
+    assert.ok(outfit, 'expected the outfit plan (recall_wardrobe)');
+    const r2 = await llm.routeWithLLM('呢件羽絨幾時最平，預算800蚊左右', 'zh');
+    const find = r2 && r2.plan.find((s) => s.tool === 'search_products');
+    assert.ok(find, 'expected search_products for a priced product question');
+    assert.ok(find.params.maxPrice > 90 && find.params.maxPrice < 110, 'budget must reach the tool');
+  });
 
 await check('size comes from extractEntities', async () => {
   const r = await llm.routeWithLLM('我穿 M 碼，呢件合身嗎', 'zh');

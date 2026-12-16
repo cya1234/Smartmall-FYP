@@ -59,7 +59,7 @@ py -3.11 -m venv --system-site-packages .venv
 ```
 
 Then open **Visual Search**, drop in a photo and search. Verified on an RTX 4070:
-**19 ms per image embed**, **8–24 ms per query**, 36 products indexed.
+**19 ms per image embed**, **8–24 ms per query**, 105 products indexed (16 Dec 2026 index build; two flagged illustration placeholders kept out).
 
 > Why a separate process? It is the proposal's own architecture — ordinary web operations are
 > decoupled from high-dimensional inference, so the shop keeps serving if the model tier goes
@@ -174,7 +174,7 @@ SmartMall/
 | Query normalisation | **zh → en fashion glossary** (`data/fashion-glossary.json`) | the highest-impact change in the pipeline; without it the fashion encoders are unusable for Chinese |
 | Index | FAISS `IndexFlatIP`, 768-d, L2-normalised | exact cosine search — at 36–100k vectors a flat index is optimal; move to IVF/HNSW beyond that |
 | Fusion | weighted average of the image and text unit vectors | the proposal's "unified query embedding"; weight is `TEXT_WEIGHT` (0.55) or per-request `textWeight` |
-| Images | Myntra "Fashion Product Images" | 34/40 catalog items have a photo; the 6 that could not be matched faithfully keep an emoji placeholder rather than a misleading photo |
+| Images | Myntra "Fashion Product Images" | 34-photo probe set for the benchmark below. The live catalogue (107 items) indexes 105 photos — two flagged illustration placeholders are kept out of the retrieval index |
 
 ### Why the query is translated before it is embedded
 
@@ -655,13 +655,11 @@ how to reset between rounds. Short version:
 
 ## Catalogue and sizing
 
-57 products across five categories. The range is fashion only: apparel, footwear, accessories, winter wear and a small
-beauty corner. Every image is product photography with a source credit — there are no
-drawn or generated garment images left in the catalogue. The electronics and computer-accessory lines were removed so the catalogue stays about clothing.
+107 products across five categories — **84 apparel**, 5 footwear, 5 accessories, 10 winter & snow and 3 beauty. The range is fashion only: every image is real product photography with a source credit, and there are no drawn or generated garment images in the catalogue. Electronics and computer accessories were removed earlier so the catalogue stays about clothing.
 
-All product photos come from the Myntra fashion dataset, including the twelve garments added when the catalogue was re-focused on clothing.
-rather than pretending otherwise. `python tools/add_tech_products.py` regenerates both
-the records and the images; it is idempotent.
+On **16 Dec 2026** the catalogue grew from 57 to 107 with **50 new clothes and trousers** (p075–p124): 5 tops, 5 T-shirts, 6 shirts, 5 sweaters, 5 sweatshirts, 5 jackets, 5 jeans, 6 trousers, 4 track pants and 4 shorts. All come from the same Myntra source (`benitomartin/fashion-product-images-small-900x1200`, research/teaching use only); every item has unique image bytes, full metadata, a source credit and one colour per subcategory. `python tools/add_clothes_50.py` reproduces the batch (it checks colour/name uniqueness and duplicate images); `tools/add_fashion_products.py` and `tools/add_catalog_10.py` generated the earlier batches.
+
+Letter sizes (XS–XXL) now apply to every garment type, including tops, T-shirts, sweatshirts, jeans, shorts, leggings and track pants — these were added to the sizeable set on 16 Dec, so they show a size picker and feed return-risk and wardrobe advice.
 
 ### Shoes are sized the Hong Kong way
 

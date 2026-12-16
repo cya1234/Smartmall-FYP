@@ -171,9 +171,16 @@ def _holdout_comparison(df, holdout_days=30):
 
 
 def _upcoming_events(forecast_df, current):
-    """Sales inside the horizon, with the price Prophet expects that day."""
+    """Sales inside the forecast window, with the price Prophet expects that day.
+
+    The forecast window starts the day after the last observed price, so the
+    reference "today" is the day before the first forecast point (the data end),
+    not the wall clock. A synthetic history that ends in the past otherwise
+    reports no upcoming sales even when the forecast window clearly contains
+    them (e.g. Christmas inside a late-October 30-day window).
+    """
     out = []
-    today = date.today()
+    today = forecast_df["ds"].min().date() - timedelta(days=1)
     by_date = {r["ds"].date(): r for _, r in forecast_df.iterrows()}
     for name, md, lo, hi, label in SALES:
         for y in (today.year, today.year + 1):

@@ -3204,5 +3204,2861 @@
   "image": "/assets/products/p074.jpg",
   "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Black",
   "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p075",
+  "name": "Tonga Women Maroon Top",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Top",
+  "price": 39,
+  "currency": "USD",
+  "color": "#6E2231",
+  "colorName": "Maroon",
+  "material": "Viscose",
+  "style": [
+   "Casual",
+   "Minimal"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👚",
+  "rating": 4.4,
+  "reviews": 181,
+  "description": "Tonga Women Maroon Top. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "上衣，棗紅色。材質：Viscose。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "maroon",
+   "棗紅色",
+   "tops",
+   "上衣",
+   "off white",
+   "apparel",
+   "casual",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "棗紅色上衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p075.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tops / Maroon",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p076",
+  "name": "s.Oliver Women Stripes Beige Top",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Top",
+  "price": 45,
+  "currency": "USD",
+  "color": "#D8CBB4",
+  "colorName": "Beige",
+  "material": "Viscose",
+  "style": [
+   "Elegant",
+   "Casual"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Warm"
+  ],
+  "gender": "Women",
+  "emoji": "👚",
+  "rating": 4.4,
+  "reviews": 254,
+  "description": "s.Oliver Women Stripes Beige Top. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "上衣，米色。材質：Viscose。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tops",
+   "上衣",
+   "米色",
+   "beige",
+   "apparel",
+   "elegant",
+   "casual",
+   "fashion"
+  ],
+  "name_zh": "米色上衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p076.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tops / Beige",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p077",
+  "name": "Jealous 21 Women Uaine Purple Tops",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Top",
+  "price": 49,
+  "currency": "USD",
+  "color": "#5A3E75",
+  "colorName": "Purple",
+  "material": "Viscose",
+  "style": [
+   "Casual",
+   "Minimal"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Warm"
+  ],
+  "gender": "Women",
+  "emoji": "👚",
+  "rating": 4.6,
+  "reviews": 135,
+  "description": "Jealous 21 Women Uaine Purple Tops. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "上衣，紫色。材質：Viscose。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tops",
+   "上衣",
+   "紫色",
+   "purple",
+   "apparel",
+   "casual",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "紫色上衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p077.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tops / Purple",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p078",
+  "name": "ONLY Women Black Top",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Top",
+  "price": 55,
+  "currency": "USD",
+  "color": "#1F2328",
+  "colorName": "Black",
+  "material": "Viscose",
+  "style": [
+   "Elegant",
+   "Casual"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👚",
+  "rating": 4.5,
+  "reviews": 152,
+  "description": "ONLY Women Black Top. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "上衣，黑色。材質：Viscose。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tops",
+   "上衣",
+   "黑色",
+   "black",
+   "apparel",
+   "elegant",
+   "casual",
+   "fashion"
+  ],
+  "name_zh": "黑色上衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p078.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tops / Black",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p079",
+  "name": "Elle Women Dark Pink Top",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Top",
+  "price": 42,
+  "currency": "USD",
+  "color": "#E0919F",
+  "colorName": "Pink",
+  "material": "Viscose",
+  "style": [
+   "Casual",
+   "Minimal"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👚",
+  "rating": 4.2,
+  "reviews": 231,
+  "description": "Elle Women Dark Pink Top. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "上衣，粉紅色。材質：Viscose。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tops",
+   "上衣",
+   "粉紅色",
+   "pink",
+   "apparel",
+   "casual",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "粉紅色上衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p079.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tops / Pink",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p080",
+  "name": "Jealous 21 Women's Pink T-shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Tshirt",
+  "price": 25,
+  "currency": "USD",
+  "color": "#E0919F",
+  "colorName": "Pink",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Street"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👕",
+  "rating": 4.3,
+  "reviews": 150,
+  "description": "Jealous 21 Women's Pink T-shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "T裇，粉紅色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tshirts",
+   "T裇",
+   "粉紅色",
+   "pink",
+   "apparel",
+   "casual",
+   "street",
+   "fashion"
+  ],
+  "name_zh": "粉紅色T裇",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 9,
+  "image": "/assets/products/p080.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tshirts / Pink",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p081",
+  "name": "Nike Women Purple Polo T-shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Tshirt",
+  "price": 29,
+  "currency": "USD",
+  "color": "#5A3E75",
+  "colorName": "Purple",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Minimal"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👕",
+  "rating": 4.3,
+  "reviews": 344,
+  "description": "Nike Women Purple Polo T-shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "T裇，紫色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tshirts",
+   "T裇",
+   "紫色",
+   "purple",
+   "apparel",
+   "casual",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "紫色T裇",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 9,
+  "image": "/assets/products/p081.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tshirts / Purple",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p082",
+  "name": "Nike Women Black T-shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Tshirt",
+  "price": 35,
+  "currency": "USD",
+  "color": "#1F2328",
+  "colorName": "Black",
+  "material": "Cotton",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend",
+   "Gym"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Warm"
+  ],
+  "gender": "Women",
+  "emoji": "👕",
+  "rating": 4.4,
+  "reviews": 139,
+  "description": "Nike Women Black T-shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "T裇，黑色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tshirts",
+   "T裇",
+   "黑色",
+   "black",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "黑色T裇",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 9,
+  "image": "/assets/products/p082.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tshirts / Black",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p083",
+  "name": "Wrangler Men Motor Rider Red T-Shirts",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Tshirt",
+  "price": 29,
+  "currency": "USD",
+  "color": "#B03A2B",
+  "colorName": "Red",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Minimal"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Warm"
+  ],
+  "gender": "Men",
+  "emoji": "👕",
+  "rating": 4.5,
+  "reviews": 217,
+  "description": "Wrangler Men Motor Rider Red T-Shirts. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "T裇，紅色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tshirts",
+   "T裇",
+   "紅色",
+   "red",
+   "apparel",
+   "casual",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "紅色T裇",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 9,
+  "image": "/assets/products/p083.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tshirts / Red",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p084",
+  "name": "Classic Polo Men Vulcan White Polo Tshirts",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Tshirt",
+  "price": 32,
+  "currency": "USD",
+  "color": "#F2F3F5",
+  "colorName": "White",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Street"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Warm"
+  ],
+  "gender": "Men",
+  "emoji": "👕",
+  "rating": 4.6,
+  "reviews": 445,
+  "description": "Classic Polo Men Vulcan White Polo Tshirts. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "T裇，白色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "tshirts",
+   "T裇",
+   "白色",
+   "white",
+   "apparel",
+   "casual",
+   "street",
+   "fashion"
+  ],
+  "name_zh": "白色T裇",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 9,
+  "image": "/assets/products/p084.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Tshirts / White",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p085",
+  "name": "United Colors of Benetton Women Purple Shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shirt",
+  "price": 59,
+  "currency": "USD",
+  "color": "#5A3E75",
+  "colorName": "Purple",
+  "material": "Cotton",
+  "style": [
+   "Smart Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Office",
+   "Business",
+   "Interview"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👔",
+  "rating": 4.6,
+  "reviews": 582,
+  "description": "United Colors of Benetton Women Purple Shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "襯衫，紫色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shirts",
+   "襯衫",
+   "紫色",
+   "purple",
+   "apparel",
+   "smart casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "紫色襯衫",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 11,
+  "image": "/assets/products/p085.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shirts / Purple",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p086",
+  "name": "John Players Men Brown Shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shirt",
+  "price": 69,
+  "currency": "USD",
+  "color": "#6B4A2F",
+  "colorName": "Brown",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👔",
+  "rating": 4.3,
+  "reviews": 55,
+  "description": "John Players Men Brown Shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "襯衫，棕色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shirts",
+   "襯衫",
+   "棕色",
+   "brown",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "棕色襯衫",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 11,
+  "image": "/assets/products/p086.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shirts / Brown",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p087",
+  "name": "United Colors Of Benetton Men Red Check Shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shirt",
+  "price": 79,
+  "currency": "USD",
+  "color": "#B03A2B",
+  "colorName": "Red",
+  "material": "Cotton",
+  "style": [
+   "Smart Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Office",
+   "Business",
+   "Interview"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👔",
+  "rating": 4.2,
+  "reviews": 376,
+  "description": "United Colors Of Benetton Men Red Check Shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "襯衫，紅色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shirts",
+   "襯衫",
+   "紅色",
+   "red",
+   "apparel",
+   "smart casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "紅色襯衫",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 11,
+  "image": "/assets/products/p087.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shirts / Red",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p088",
+  "name": "United Colors of Benetton Men Pink Shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shirt",
+  "price": 64,
+  "currency": "USD",
+  "color": "#E0919F",
+  "colorName": "Pink",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👔",
+  "rating": 4.3,
+  "reviews": 245,
+  "description": "United Colors of Benetton Men Pink Shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "襯衫，粉紅色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shirts",
+   "襯衫",
+   "粉紅色",
+   "pink",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "粉紅色襯衫",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 11,
+  "image": "/assets/products/p088.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shirts / Pink",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p089",
+  "name": "Turtle Check Men Yellow Shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shirt",
+  "price": 74,
+  "currency": "USD",
+  "color": "#D9B23C",
+  "colorName": "Yellow",
+  "material": "Cotton",
+  "style": [
+   "Smart Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Office",
+   "Business",
+   "Interview"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👔",
+  "rating": 4.2,
+  "reviews": 56,
+  "description": "Turtle Check Men Yellow Shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "襯衫，黃色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shirts",
+   "襯衫",
+   "黃色",
+   "yellow",
+   "apparel",
+   "smart casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "黃色襯衫",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 11,
+  "image": "/assets/products/p089.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shirts / Yellow",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p090",
+  "name": "U.S. Polo Assn. Men White & Navy Blue Shirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shirt",
+  "price": 84,
+  "currency": "USD",
+  "color": "#F2F3F5",
+  "colorName": "White",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👔",
+  "rating": 4.5,
+  "reviews": 54,
+  "description": "U.S. Polo Assn. Men White & Navy Blue Shirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "襯衫，白色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shirts",
+   "襯衫",
+   "白色",
+   "white",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "白色襯衫",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 11,
+  "image": "/assets/products/p090.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shirts / White",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p091",
+  "name": "Wrangler Women Felt Grey Sweater",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweater",
+  "price": 79,
+  "currency": "USD",
+  "color": "#8A9099",
+  "colorName": "Grey",
+  "material": "Wool blend",
+  "style": [
+   "Cozy",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Work",
+   "Dinner"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "🧶",
+  "rating": 4.2,
+  "reviews": 65,
+  "description": "Wrangler Women Felt Grey Sweater. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "毛衣，灰色。材質：Wool blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "grey",
+   "灰色",
+   "sweaters",
+   "毛衣",
+   "red",
+   "apparel",
+   "cozy",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "灰色毛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p091.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweaters / Grey",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p092",
+  "name": "Flying Machine Women Solid Peach Sweaters",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweater",
+  "price": 89,
+  "currency": "USD",
+  "color": "#E8B49A",
+  "colorName": "Peach",
+  "material": "Wool blend",
+  "style": [
+   "Cozy",
+   "Minimal"
+  ],
+  "occasion": [
+   "Casual",
+   "Work",
+   "Dinner"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild",
+   "Cold"
+  ],
+  "gender": "Women",
+  "emoji": "🧶",
+  "rating": 4.4,
+  "reviews": 529,
+  "description": "Flying Machine Women Solid Peach Sweaters. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "毛衣，蜜桃色。材質：Wool blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweaters",
+   "毛衣",
+   "蜜桃色",
+   "peach",
+   "apparel",
+   "cozy",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "蜜桃色毛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p092.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweaters / Peach",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p093",
+  "name": "United Colors of Benetton Men Check Navy Blue Sweater",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweater",
+  "price": 99,
+  "currency": "USD",
+  "color": "#1F2E4D",
+  "colorName": "Navy Blue",
+  "material": "Wool blend",
+  "style": [
+   "Cozy",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Work",
+   "Dinner"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild",
+   "Cold"
+  ],
+  "gender": "Men",
+  "emoji": "🧶",
+  "rating": 4.6,
+  "reviews": 270,
+  "description": "United Colors of Benetton Men Check Navy Blue Sweater. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "毛衣，海軍藍。材質：Wool blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweaters",
+   "毛衣",
+   "海軍藍",
+   "navy blue",
+   "apparel",
+   "cozy",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "海軍藍毛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p093.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweaters / Navy Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p094",
+  "name": "s.Oliver Men Solid Purple Sweater",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweater",
+  "price": 84,
+  "currency": "USD",
+  "color": "#5A3E75",
+  "colorName": "Purple",
+  "material": "Wool blend",
+  "style": [
+   "Cozy",
+   "Minimal"
+  ],
+  "occasion": [
+   "Casual",
+   "Work",
+   "Dinner"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild",
+   "Cold"
+  ],
+  "gender": "Men",
+  "emoji": "🧶",
+  "rating": 4.7,
+  "reviews": 299,
+  "description": "s.Oliver Men Solid Purple Sweater. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "毛衣，紫色。材質：Wool blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweaters",
+   "毛衣",
+   "紫色",
+   "purple",
+   "apparel",
+   "cozy",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "紫色毛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p094.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweaters / Purple",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p095",
+  "name": "Scullers Men Stripes Green Sweaters",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweater",
+  "price": 94,
+  "currency": "USD",
+  "color": "#3C6E47",
+  "colorName": "Green",
+  "material": "Wool blend",
+  "style": [
+   "Cozy",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Work",
+   "Dinner"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild",
+   "Cold"
+  ],
+  "gender": "Men",
+  "emoji": "🧶",
+  "rating": 4.3,
+  "reviews": 180,
+  "description": "Scullers Men Stripes Green Sweaters. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "毛衣，綠色。材質：Wool blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweaters",
+   "毛衣",
+   "綠色",
+   "green",
+   "apparel",
+   "cozy",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "綠色毛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p095.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweaters / Green",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p096",
+  "name": "United Colors Of Benetton Women Light Winter Black Sweatshir",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweatshirt",
+  "price": 49,
+  "currency": "USD",
+  "color": "#1F2328",
+  "colorName": "Black",
+  "material": "Cotton fleece",
+  "style": [
+   "Casual",
+   "Street"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🧥",
+  "rating": 4.6,
+  "reviews": 519,
+  "description": "United Colors Of Benetton Women Light Winter Black Sweatshir. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "衛衣，黑色。材質：Cotton fleece。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweatshirts",
+   "衛衣",
+   "黑色",
+   "black",
+   "apparel",
+   "casual",
+   "street",
+   "fashion"
+  ],
+  "name_zh": "黑色衛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 8,
+  "image": "/assets/products/p096.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweatshirts / Black",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p097",
+  "name": "Puma Women Solid Pink Sweatshirts",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweatshirt",
+  "price": 59,
+  "currency": "USD",
+  "color": "#E0919F",
+  "colorName": "Pink",
+  "material": "Cotton fleece",
+  "style": [
+   "Casual",
+   "Sporty"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🧥",
+  "rating": 4.5,
+  "reviews": 547,
+  "description": "Puma Women Solid Pink Sweatshirts. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "衛衣，粉紅色。材質：Cotton fleece。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweatshirts",
+   "衛衣",
+   "粉紅色",
+   "pink",
+   "apparel",
+   "casual",
+   "sporty",
+   "fashion"
+  ],
+  "name_zh": "粉紅色衛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 8,
+  "image": "/assets/products/p097.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweatshirts / Pink",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p098",
+  "name": "ADIDAS Men Navy Blue Sweatshirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweatshirt",
+  "price": 65,
+  "currency": "USD",
+  "color": "#1F2E4D",
+  "colorName": "Navy Blue",
+  "material": "Cotton fleece",
+  "style": [
+   "Casual",
+   "Street"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🧥",
+  "rating": 4.6,
+  "reviews": 61,
+  "description": "ADIDAS Men Navy Blue Sweatshirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "衛衣，海軍藍。材質：Cotton fleece。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweatshirts",
+   "衛衣",
+   "海軍藍",
+   "navy blue",
+   "apparel",
+   "casual",
+   "street",
+   "fashion"
+  ],
+  "name_zh": "海軍藍衛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 8,
+  "image": "/assets/products/p098.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweatshirts / Navy Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p099",
+  "name": "Proline Men Green Printed Sweatshirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweatshirt",
+  "price": 55,
+  "currency": "USD",
+  "color": "#3C6E47",
+  "colorName": "Green",
+  "material": "Cotton fleece",
+  "style": [
+   "Casual",
+   "Sporty"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🧥",
+  "rating": 4.5,
+  "reviews": 149,
+  "description": "Proline Men Green Printed Sweatshirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "衛衣，綠色。材質：Cotton fleece。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweatshirts",
+   "衛衣",
+   "綠色",
+   "green",
+   "apparel",
+   "casual",
+   "sporty",
+   "fashion"
+  ],
+  "name_zh": "綠色衛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 8,
+  "image": "/assets/products/p099.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweatshirts / Green",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p100",
+  "name": "Puma Men Heritage Red Sweatshirt",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Sweatshirt",
+  "price": 69,
+  "currency": "USD",
+  "color": "#B03A2B",
+  "colorName": "Red",
+  "material": "Cotton fleece",
+  "style": [
+   "Casual",
+   "Street"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🧥",
+  "rating": 4.8,
+  "reviews": 318,
+  "description": "Puma Men Heritage Red Sweatshirt. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "衛衣，紅色。材質：Cotton fleece。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "sweatshirts",
+   "衛衣",
+   "紅色",
+   "red",
+   "apparel",
+   "casual",
+   "street",
+   "fashion"
+  ],
+  "name_zh": "紅色衛衣",
+  "slots": [
+   "top"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 8,
+  "image": "/assets/products/p100.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Sweatshirts / Red",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p101",
+  "name": "Forever New Women Washed Blue Jacket",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jacket",
+  "price": 139,
+  "currency": "USD",
+  "color": "#2B4C7E",
+  "colorName": "Blue",
+  "material": "Polyester",
+  "style": [
+   "Classic",
+   "Smart Casual"
+  ],
+  "occasion": [
+   "Casual",
+   "Outdoor"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cold",
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🧥",
+  "rating": 4.8,
+  "reviews": 614,
+  "description": "Forever New Women Washed Blue Jacket. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "外套，藍色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jackets",
+   "外套",
+   "藍色",
+   "blue",
+   "apparel",
+   "classic",
+   "smart casual",
+   "fashion"
+  ],
+  "name_zh": "藍色外套",
+  "slots": [
+   "outerwear"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p101.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p102",
+  "name": "Puma Men Heroes Red Jackets",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jacket",
+  "price": 149,
+  "currency": "USD",
+  "color": "#B03A2B",
+  "colorName": "Red",
+  "material": "Polyester",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend",
+   "Gym"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cold",
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🧥",
+  "rating": 4.5,
+  "reviews": 443,
+  "description": "Puma Men Heroes Red Jackets. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "外套，紅色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jackets",
+   "外套",
+   "紅色",
+   "red",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "紅色外套",
+  "slots": [
+   "outerwear"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p102.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / Red",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p103",
+  "name": "Nike Men Solid Grey Jacket",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jacket",
+  "price": 169,
+  "currency": "USD",
+  "color": "#8A9099",
+  "colorName": "Grey",
+  "material": "Polyester",
+  "style": [
+   "Classic",
+   "Smart Casual"
+  ],
+  "occasion": [
+   "Casual",
+   "Outdoor"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cold",
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🧥",
+  "rating": 4.8,
+  "reviews": 457,
+  "description": "Nike Men Solid Grey Jacket. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "外套，灰色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jackets",
+   "外套",
+   "灰色",
+   "grey",
+   "apparel",
+   "classic",
+   "smart casual",
+   "fashion"
+  ],
+  "name_zh": "灰色外套",
+  "slots": [
+   "outerwear"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p103.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / Grey",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p104",
+  "name": "Lotto Women Cathy Pink Jacket",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jacket",
+  "price": 159,
+  "currency": "USD",
+  "color": "#E0919F",
+  "colorName": "Pink",
+  "material": "Polyester",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Work",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cold",
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🧥",
+  "rating": 4.6,
+  "reviews": 607,
+  "description": "Lotto Women Cathy Pink Jacket. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "外套，粉紅色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jackets",
+   "外套",
+   "粉紅色",
+   "pink",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "粉紅色外套",
+  "slots": [
+   "outerwear"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p104.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / Pink",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p105",
+  "name": "ADIDAS Men Top White Jacket",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jacket",
+  "price": 179,
+  "currency": "USD",
+  "color": "#F2F3F5",
+  "colorName": "White",
+  "material": "Polyester",
+  "style": [
+   "Classic",
+   "Smart Casual"
+  ],
+  "occasion": [
+   "Casual",
+   "Outdoor"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Cold",
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🧥",
+  "rating": 4.3,
+  "reviews": 138,
+  "description": "ADIDAS Men Top White Jacket. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "外套，白色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jackets",
+   "外套",
+   "白色",
+   "white",
+   "apparel",
+   "classic",
+   "smart casual",
+   "fashion"
+  ],
+  "name_zh": "白色外套",
+  "slots": [
+   "outerwear"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "low"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p105.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jackets / White",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p106",
+  "name": "Deni Yo Men White Jeans",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jeans",
+  "price": 69,
+  "currency": "USD",
+  "color": "#F2F3F5",
+  "colorName": "White",
+  "material": "Denim",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.8,
+  "reviews": 542,
+  "description": "Deni Yo Men White Jeans. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "牛仔褲，白色。材質：Denim。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jeans",
+   "牛仔褲",
+   "白色",
+   "white",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "白色牛仔褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 14,
+  "image": "/assets/products/p106.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jeans / White",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p107",
+  "name": "Locomotive Men Washed Grey Jeans",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jeans",
+  "price": 79,
+  "currency": "USD",
+  "color": "#8A9099",
+  "colorName": "Grey",
+  "material": "Denim",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.7,
+  "reviews": 353,
+  "description": "Locomotive Men Washed Grey Jeans. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "牛仔褲，灰色。材質：Denim。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jeans",
+   "牛仔褲",
+   "灰色",
+   "grey",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "灰色牛仔褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 14,
+  "image": "/assets/products/p107.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jeans / Grey",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p108",
+  "name": "Locomotive Men Washed Blue Jeans",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jeans",
+  "price": 89,
+  "currency": "USD",
+  "color": "#2B4C7E",
+  "colorName": "Blue",
+  "material": "Denim",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.2,
+  "reviews": 486,
+  "description": "Locomotive Men Washed Blue Jeans. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "牛仔褲，藍色。材質：Denim。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jeans",
+   "牛仔褲",
+   "藍色",
+   "blue",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "洗水藍色牛仔褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 14,
+  "image": "/assets/products/p108.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jeans / Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p109",
+  "name": "Tokyo Talkies Women Navy Slim Fit Jeans",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jeans",
+  "price": 74,
+  "currency": "USD",
+  "color": "#1F2E4D",
+  "colorName": "Navy Blue",
+  "material": "Denim",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👖",
+  "rating": 4.2,
+  "reviews": 538,
+  "description": "Tokyo Talkies Women Navy Slim Fit Jeans. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "牛仔褲，海軍藍。材質：Denim。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jeans",
+   "牛仔褲",
+   "海軍藍",
+   "navy blue",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "修身海軍藍牛仔褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 14,
+  "image": "/assets/products/p109.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jeans / Navy Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p110",
+  "name": "Lee Men Blue Chicago Fit Jeans",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Jeans",
+  "price": 84,
+  "currency": "USD",
+  "color": "#2B4C7E",
+  "colorName": "Blue",
+  "material": "Denim",
+  "style": [
+   "Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.5,
+  "reviews": 249,
+  "description": "Lee Men Blue Chicago Fit Jeans. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "牛仔褲，藍色。材質：Denim。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "jeans",
+   "牛仔褲",
+   "藍色",
+   "blue",
+   "apparel",
+   "casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "男裝藍色牛仔褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 14,
+  "image": "/assets/products/p110.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Jeans / Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p111",
+  "name": "ONLY Women directoire blue Trousers",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Trousers",
+  "price": 69,
+  "currency": "USD",
+  "color": "#2B4C7E",
+  "colorName": "Blue",
+  "material": "Cotton blend",
+  "style": [
+   "Smart Casual",
+   "Classic"
+  ],
+  "occasion": [
+   "Office",
+   "Business",
+   "Casual"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👖",
+  "rating": 4.5,
+  "reviews": 575,
+  "description": "ONLY Women directoire blue Trousers. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "長褲，藍色。材質：Cotton blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "trousers",
+   "長褲",
+   "藍色",
+   "blue",
+   "apparel",
+   "smart casual",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "藍色長褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 13,
+  "image": "/assets/products/p111.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p112",
+  "name": "Elle Women Brown Trousers",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Trousers",
+  "price": 79,
+  "currency": "USD",
+  "color": "#6B4A2F",
+  "colorName": "Brown",
+  "material": "Cotton blend",
+  "style": [
+   "Classic",
+   "Minimal"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👖",
+  "rating": 4.5,
+  "reviews": 115,
+  "description": "Elle Women Brown Trousers. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "長褲，棕色。材質：Cotton blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "trousers",
+   "長褲",
+   "棕色",
+   "brown",
+   "apparel",
+   "classic",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "棕色長褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 13,
+  "image": "/assets/products/p112.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Brown",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p113",
+  "name": "John Miller Men Dark Grey Trousers",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Trousers",
+  "price": 89,
+  "currency": "USD",
+  "color": "#8A9099",
+  "colorName": "Grey",
+  "material": "Cotton blend",
+  "style": [
+   "Formal",
+   "Classic"
+  ],
+  "occasion": [
+   "Formal",
+   "Office",
+   "Business"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.6,
+  "reviews": 321,
+  "description": "John Miller Men Dark Grey Trousers. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "長褲，灰色。材質：Cotton blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "trousers",
+   "長褲",
+   "灰色",
+   "grey",
+   "apparel",
+   "formal",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "灰色長褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 13,
+  "image": "/assets/products/p113.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Grey",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p114",
+  "name": "ONLY Women Orange Trousers",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Trousers",
+  "price": 84,
+  "currency": "USD",
+  "color": "#D2732C",
+  "colorName": "Orange",
+  "material": "Cotton blend",
+  "style": [
+   "Classic",
+   "Minimal"
+  ],
+  "occasion": [
+   "Work",
+   "Dinner",
+   "Weekend"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "👖",
+  "rating": 4.6,
+  "reviews": 571,
+  "description": "ONLY Women Orange Trousers. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "長褲，橙色。材質：Cotton blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "trousers",
+   "長褲",
+   "橙色",
+   "orange",
+   "apparel",
+   "classic",
+   "minimal",
+   "fashion"
+  ],
+  "name_zh": "橙色長褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 13,
+  "image": "/assets/products/p114.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Orange",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p115",
+  "name": "Arrow Men Navy Blue Solid Trousers",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Trousers",
+  "price": 94,
+  "currency": "USD",
+  "color": "#1F2E4D",
+  "colorName": "Navy Blue",
+  "material": "Cotton blend",
+  "style": [
+   "Formal",
+   "Classic"
+  ],
+  "occasion": [
+   "Formal",
+   "Office",
+   "Business"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cold",
+   "Cool"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.5,
+  "reviews": 373,
+  "description": "Arrow Men Navy Blue Solid Trousers. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "長褲，海軍藍。材質：Cotton blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "trousers",
+   "長褲",
+   "海軍藍",
+   "navy blue",
+   "apparel",
+   "formal",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "海軍藍長褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 13,
+  "image": "/assets/products/p115.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Navy Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p116",
+  "name": "Peter England Men Stripes Charcoal Trouser",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Trousers",
+  "price": 74,
+  "currency": "USD",
+  "color": "#3A3F45",
+  "colorName": "Charcoal",
+  "material": "Cotton blend",
+  "style": [
+   "Formal",
+   "Classic"
+  ],
+  "occasion": [
+   "Formal",
+   "Office",
+   "Business"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "👖",
+  "rating": 4.5,
+  "reviews": 367,
+  "description": "Peter England Men Stripes Charcoal Trouser. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "長褲，炭灰色。材質：Cotton blend。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "trousers",
+   "長褲",
+   "炭灰色",
+   "charcoal",
+   "apparel",
+   "formal",
+   "classic",
+   "fashion"
+  ],
+  "name_zh": "炭灰色長褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 13,
+  "image": "/assets/products/p116.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Trousers / Charcoal",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p117",
+  "name": "Urban Yoga Women Black Track Pants",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Track Pants",
+  "price": 49,
+  "currency": "USD",
+  "color": "#1F2328",
+  "colorName": "Black",
+  "material": "Polyester",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend",
+   "Gym"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🩳",
+  "rating": 4.3,
+  "reviews": 177,
+  "description": "Urban Yoga Women Black Track Pants. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "運動褲，黑色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "track pants",
+   "運動褲",
+   "黑色",
+   "black",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "黑色運動褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "high"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p117.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Track Pants / Black",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p118",
+  "name": "ADIDAS Women Dark Grey Track Pant",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Track Pants",
+  "price": 55,
+  "currency": "USD",
+  "color": "#8A9099",
+  "colorName": "Grey",
+  "material": "Polyester",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Outdoor",
+   "Gym"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🩳",
+  "rating": 4.5,
+  "reviews": 368,
+  "description": "ADIDAS Women Dark Grey Track Pant. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "運動褲，灰色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "track pants",
+   "運動褲",
+   "灰色",
+   "grey",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "灰色運動褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "high"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p118.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Track Pants / Grey",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p119",
+  "name": "ADIDAS Men Solid Navy Blue Track Pant",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Track Pants",
+  "price": 59,
+  "currency": "USD",
+  "color": "#1F2E4D",
+  "colorName": "Navy Blue",
+  "material": "Polyester",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Outdoor",
+   "Gym"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Cool",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🩳",
+  "rating": 4.2,
+  "reviews": 538,
+  "description": "ADIDAS Men Solid Navy Blue Track Pant. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "運動褲，海軍藍。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "track pants",
+   "運動褲",
+   "海軍藍",
+   "navy blue",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "海軍藍運動褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "high"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p119.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Track Pants / Navy Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p120",
+  "name": "ADIDAS Women 3S Pink Track Pants",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Track Pants",
+  "price": 65,
+  "currency": "USD",
+  "color": "#E0919F",
+  "colorName": "Pink",
+  "material": "Polyester",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Outdoor",
+   "Gym"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🩳",
+  "rating": 4.7,
+  "reviews": 423,
+  "description": "ADIDAS Women 3S Pink Track Pants. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "運動褲，粉紅色。材質：Polyester。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "track pants",
+   "運動褲",
+   "粉紅色",
+   "pink",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "粉紅色運動褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "high"
+  },
+  "returnRate": 10,
+  "image": "/assets/products/p120.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Track Pants / Pink",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p121",
+  "name": "Nike Women Solid Pink Shorts",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shorts",
+  "price": 35,
+  "currency": "USD",
+  "color": "#E0919F",
+  "colorName": "Pink",
+  "material": "Cotton",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend",
+   "Gym"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Warm"
+  ],
+  "gender": "Women",
+  "emoji": "🩳",
+  "rating": 4.5,
+  "reviews": 119,
+  "description": "Nike Women Solid Pink Shorts. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "短褲，粉紅色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shorts",
+   "短褲",
+   "粉紅色",
+   "pink",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "粉紅色短褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p121.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shorts / Pink",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p122",
+  "name": "Allen Solly Women Red Shorts",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shorts",
+  "price": 39,
+  "currency": "USD",
+  "color": "#B03A2B",
+  "colorName": "Red",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Sporty"
+  ],
+  "occasion": [
+   "Outdoor",
+   "Casual"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Women",
+  "emoji": "🩳",
+  "rating": 4.6,
+  "reviews": 226,
+  "description": "Allen Solly Women Red Shorts. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "短褲，紅色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shorts",
+   "短褲",
+   "紅色",
+   "red",
+   "apparel",
+   "casual",
+   "sporty",
+   "fashion"
+  ],
+  "name_zh": "紅色短褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p122.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shorts / Red",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p123",
+  "name": "Nike Men's Tempo Blue Short",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shorts",
+  "price": 45,
+  "currency": "USD",
+  "color": "#2B4C7E",
+  "colorName": "Blue",
+  "material": "Cotton",
+  "style": [
+   "Sporty",
+   "Functional"
+  ],
+  "occasion": [
+   "Casual",
+   "Weekend",
+   "Gym"
+  ],
+  "season": [
+   "Spring",
+   "Summer"
+  ],
+  "climate": [
+   "Warm",
+   "Tropical",
+   "Mild"
+  ],
+  "gender": "Men",
+  "emoji": "🩳",
+  "rating": 4.4,
+  "reviews": 467,
+  "description": "Nike Men's Tempo Blue Short. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "短褲，藍色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shorts",
+   "短褲",
+   "藍色",
+   "blue",
+   "apparel",
+   "sporty",
+   "functional",
+   "fashion"
+  ],
+  "name_zh": "藍色短褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p123.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shorts / Blue",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
+ },
+ {
+  "id": "p124",
+  "name": "Jockey Women Grey Melange Shorts",
+  "brand": "Myntra",
+  "category": "Apparel",
+  "subcategory": "Shorts",
+  "price": 42,
+  "currency": "USD",
+  "color": "#9AA0A6",
+  "colorName": "Grey Melange",
+  "material": "Cotton",
+  "style": [
+   "Casual",
+   "Sporty"
+  ],
+  "occasion": [
+   "Outdoor",
+   "Casual"
+  ],
+  "season": [
+   "Autumn",
+   "Winter"
+  ],
+  "climate": [
+   "Mild",
+   "Warm"
+  ],
+  "gender": "Women",
+  "emoji": "🩳",
+  "rating": 4.2,
+  "reviews": 95,
+  "description": "Jockey Women Grey Melange Shorts. Photographed product shot from the Myntra catalogue.",
+  "description_zh": "短褲，混灰色。材質：Cotton。建議手洗或低溫機洗，不可漂白，陰涼處晾乾。",
+  "tags": [
+   "shorts",
+   "短褲",
+   "混灰色",
+   "grey melange",
+   "apparel",
+   "casual",
+   "sporty",
+   "fashion"
+  ],
+  "name_zh": "混灰色短褲",
+  "slots": [
+   "bottom"
+  ],
+  "fit": {
+   "runs": "true",
+   "stretch": "medium"
+  },
+  "returnRate": 12,
+  "image": "/assets/products/p124.jpg",
+  "imageCredit": "Myntra fashion product images (HuggingFace: benitomartin/fashion-product-images-small-900x1200) / Shorts / Grey Melange",
+  "careNotes": "手洗或低溫機洗；不可漂白；陰涼處晾乾。 / Hand wash or low-temperature machine wash; do not bleach; line dry."
  }
 ]

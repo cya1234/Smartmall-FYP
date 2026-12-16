@@ -1,8 +1,8 @@
 # SmartMall — FYP Product Plan (Sections 1–4)
 
 **Status:** Draft v1 for approval — Sections 5–9 to follow after confirmation
-**Date:** 16 Dec 2026 (v1.1) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan
-**Baseline:** the existing SmartMall build (57 products, local CatVTON, price forecast, assistant/agent, social, accounts)
+**Date:** 16 Dec 2026 (v1.2) · **Demo target:** 8 Jan 2027 · **Build freeze:** 5 Jan · **Rehearsal:** 6 Jan
+**Baseline:** the existing SmartMall build (**107 products** from 16 Dec — the original 57 plus 50 clothes & trousers, p075–p124; local CatVTON, price forecast, assistant/agent, social, accounts)
 **Language:** English (UI copy examples in HK English + Traditional Chinese)
 
 ---
@@ -34,7 +34,7 @@
 3. No paid cloud APIs. VTON and the local LLM run on the existing RTX 4070 (12 GB); CatVTON is single-image.
 4. "3D model VTON" means a **3D turntable preview** (VTON image presented on a rotatable 3D mannequin / depth card, 3–4 views) — not true 3D garment reconstruction.
 5. "Real-time camera VTON" means **webcam motion drives the 3D preview** (a "digital twin" preview, not a generative video); it is a future blueprint unless everything else is done.
-6. Catalogue stays at the current 57 fashion items; no new product photography.
+6. Catalogue is now **107 fashion items** (57 original + 50 clothes/trousers added 16 Dec, p075–p124) — all real product photography from the Myntra source; no generated or drawn imagery.
 7. No legal claims. PDPO considerations are flagged, not legal advice.
 8. Two demo accounts: **Person A (Chloe)** and **Person B (Marco)** — see §2 and §4.
 
@@ -89,7 +89,7 @@ Hong Kong online fashion shoppers face five recurring frictions:
 
 | Capability | Built today (16 Dec) | 8 Jan MVP | Future roadmap |
 |---|---|---|---|
-| Catalogue, search, PDP, filters (57 items, 33 subcategories) | ✅ | Polish copy + "For you" sort | Scale catalogue, richer facets |
+| Catalogue, search, PDP, filters (107 items, 34 subcategories) | ✅ | Polish copy + "For you" sort | Scale catalogue, richer facets |
 | First-visit onboarding (10 questions, per account) | ✅ | Connect to ranking + explanation | Adaptive question set |
 | **For You ranking + "because you chose…"** | ✏️ ranking only inside assistant | **✏️ SPS + Home/Shop "For You" + why panel + hidden avoids** | Learned weights from clicks; A/B-validated |
 | Coupon / style wheel | ✅ survey + prize wheel (HK$1–10) | **✏️ place after onboarding; add style boost + refreshed picks** | Dynamic offers, partner coupons |
@@ -136,7 +136,7 @@ Hong Kong online fashion shoppers face five recurring frictions:
 
 | Time | On screen | Do / say | Proof point | If it fails |
 |---|---|---|---|---|
-| 0:00–0:35 | Landing page | "This is SmartMall: a Hong Kong fashion store that learns your style, explains its picks, lets you try on, and connects to a store." Point to the first-visit questionnaire banner. | 57 items, bilingual UI | — |
+| 0:00–0:35 | Landing page | "This is SmartMall: a Hong Kong fashion store that learns your style, explains its picks, lets you try on, and connects to a store." Point to the first-visit questionnaire banner. | 107 items, bilingual UI | — |
 | 0:35–1:20 | `#/welcome` — Person A onboarding | Answer as Chloe: Minimal / Smart Casual; Navy, Beige, White; avoid Pink, Coral, Red; Work + Weekend; HK$300–1,500; a few "which looks more you?" pairs. Submit. | Answers stored per account; ~10 questions in ~45 s | Submit fails → retry once, then continue with a pre-answered account and show the saved answers |
 | 1:20–2:05 | Wheel → "For You" reveal (A) | Spin the wheel: coupon + **Style boost**. Close the wheel → landing "For You" updates. Open the first card's **"Why this?"** panel. | "Because you chose Minimal + Smart Casual + Classic and Navy/Beige → Style 30, Colour 20, Occasion 15." Pink/Coral items hidden. Before: generic order started with p001 pink dress; after: navy shirt, cream coat, loafers… | Wheel unavailable → show the server reward card + refreshed ranking; explain the wheel is optional |
 | 2:05–2:40 | `#/login` → `#/account` | Register/login A; tick consent; set "easy to walk in" + regular fit in the deeper survey. Show consent wording and private-account toggle. | Password policy, remember me, consent record | Login issue → use the prepared account; the auth tests are on the honesty slide |
@@ -313,7 +313,7 @@ Onboarding A → wheel + For You reveal (2:00) → Person B contrast (0:45) → 
 - **Personalisation effect:** advisory shown for viewed/saved items; reminder when a saved item is predicted to drop.
 - **Demo evidence:** open p031; show chart, advisory, honesty label, benchmark.
 - **Acceptance criteria:**
-  - Chart + advisory for all 57 items; synthetic source stated wherever shown; no certainty/live-price claims.
+  - Chart + advisory for every item (40 Prophet demo series; trend fallback for the rest); synthetic source stated wherever shown; no certainty/live-price claims.
   - Response < 2 s or a stated fallback line; forecast-offline falls back to trend line.
 
 ### 3.10 Wardrobe
@@ -458,7 +458,7 @@ Hidden by avoidance: p001 (Blush Pink), p008 (Cream), p010 (Beige), p012 (Sand),
 | Style match in top 5 | ~0–1 | 5/5 (Minimal/Smart Casual/Classic) | 5/5 (Street/Sporty/Casual) |
 | Avoided items visible | 4 | 0 | 0 |
 
-> Illustrative scores from the rule above on the current catalogue; final numbers come from the SPS implementation and will be captured in tests.
+> Illustrative scores from the rule above, computed on the 57-item catalogue before the 16 Dec expansion to 107 clothes & trousers; the SPS implementation will re-rank the full catalogue and the final numbers will be captured in tests.
 
 ## 4.4 "Why this recommendation" — what the shopper sees
 
@@ -584,3 +584,4 @@ Design language: the existing SmartMall dark palette (`#070A10` background, `#8B
 - Demo setup: one laptop, two browser windows.
 - Language: English plan/slides; UI copy remains bilingual (HK English + Traditional Chinese).
 - Delivery: reply + Google Drive Word document (plus this file in the repo).
+- Catalogue: expanded 16 Dec from 57 to 107 items (+50 clothes & trousers, p075–p124; Apparel 84 across 12 subcategories; 34 subcategories total). Added to the sizeable set: Top, Tshirt, Sweatshirt, Jeans, Shorts, Leggings, Track Pants. The CLIP visual index was rebuilt (105 photos indexed).

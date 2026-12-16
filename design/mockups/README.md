@@ -12,6 +12,8 @@ Static HTML design proposals for the 8 Jan demo. **These are concept mockups, no
 
 **Open:** double-click any `.html` (needs the `assets/` folder beside it). Screenshots live in `shots/` (also uploaded to Google Drive → `FYP/UI Concepts/`).
 
+**Snapshot note:** the figures in the mockups (match scores, hidden-item counts, rank arrows, “57 items”) are illustrative from the 57-item snapshot on 16 Dec, before the 50-item clothes/trousers expansion to 107; the real SPS implementation will regenerate them.
+
 **Design tokens:** background `#070A10`, surface `#10131B`, line `#252B38`, brand `#8B7BFF`, accent `#FF8A66`, text `#F3F5F9`, radius 16–18 px, system font stack. Product photography sits on light (`#EEF0F4`) surfaces, matching the current site.
 
 **Labels that must make it into the build:** avoided colours hidden note; “scores are deterministic”; “demo history — not live market”; “AI-generated”; “stretch goal” for 3D; “blueprint” for the live mirror.
